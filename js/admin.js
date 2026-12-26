@@ -16,6 +16,7 @@
     ["chat", "Chat"],
     ["faq", "Preguntas frecuentes"],
     ["resenas", "Reseñas"],
+    ["legal", "Datos legales"],
     ["avanzado", "Copia de seguridad"]
   ];
 
@@ -173,7 +174,8 @@
         tarjeta("Mensajes y opciones",
           campo("Saludo", "chat.saludo", { tipo: "textarea", filas: 2 }) +
           listaTextos("Opciones de «¿Para quién es la sesión?»", "chat.edades", { txt: "Agregar opción", ph: "Ej. Adulto mayor" }) +
-          listaTextos("Opciones de horario", "chat.franjas", { txt: "Agregar opción", ph: "Ej. Mañana" }));
+          listaTextos("Opciones de horario", "chat.franjas", { txt: "Agregar opción", ph: "Ej. Mañana" }) +
+          listaTextos("Opciones de «¿Quién escribe?»", "chat.quienEscribe", { txt: "Agregar opción", ph: "Ej. Soy el paciente", ayuda: "Queda escrito en el mensaje de WhatsApp como prueba de quién autoriza (paciente o representante)." }));
     },
 
     faq() {
@@ -185,6 +187,20 @@
       return cab("Reseñas", "Mientras no haya reseñas, la sección no aparece en la página publicada.") +
         `<div class="aviso">Solo reseñas reales y con permiso del paciente. Lo ideal es copiarlas de Google con su nombre como aparece allí. No incluyas diagnósticos ni datos de salud que el paciente no haya autorizado publicar.</div>` +
         listaObjetos("resenas", "resena", "Agregar reseña", q => `<div class="fila">${campo("Nombre", q + ".nombre", { ph: "Ej. Marta G." })}${campo("Detalle (opcional)", q + ".detalle", { ph: "Ej. Terapia respiratoria · Cúcuta" })}</div>${campo("Reseña", q + ".texto", { tipo: "textarea", filas: 3 })}`);
+    },
+
+    legal() {
+      return cab("Datos legales", "Estos datos completan la Política de tratamiento de datos, el aviso de privacidad del pie y la autorización del chat (Ley 1581 de 2012). Mientras falten, la política los muestra resaltados.") +
+        `<div class="aviso">La política es un <b>borrador</b> preparado con ayuda de IA: debe revisarlo un abogado antes del lanzamiento. Cuando esté aprobada, desmarca «Mostrar aviso de borrador». <a href="politica-datos.html" target="_blank" rel="noopener">Ver la política</a></div>` +
+        tarjeta("Responsable de los datos",
+          campo("Nombre completo", "legal.nombreCompleto", { ph: C.paola.nombre, ayuda: "Como aparece en la cédula. Si queda vacío se usa el nombre de «Sobre Paola»." }) +
+          `<div class="fila">${campo("Cédula o NIT", "legal.documento")}${campo("Dirección para notificaciones", "legal.direccion")}</div>` +
+          `<small>El correo, el horario y el WhatsApp se toman de la sección Contacto.</small>`) +
+        tarjeta("Política",
+          `<div class="fila">${campo("Fecha de entrada en vigencia", "legal.fechaVigencia", { ph: "Ej. 15 de enero de 2027" })}${campo("Versión", "legal.version", { ph: "1" })}</div>` +
+          `<div class="fila">${campo("Dónde se lleva la historia clínica", "legal.historiaClinica", { ph: "Ej. carpeta física bajo llave o software X" })}${campo("País del software (si aplica)", "legal.paisHistoriaClinica")}</div>` +
+          campo("Tiempo que se guardan los chats de WhatsApp", "legal.plazoChats", { ph: "El borrador propone 6 meses" }) +
+          `<label class="interruptor"><input type="checkbox" data-p="legal.borrador" ${C.legal.borrador !== false ? "checked" : ""}> Mostrar aviso de «Borrador pendiente de revisión por un abogado» en la política</label>`);
     },
 
     avanzado() {
@@ -307,6 +323,7 @@
     C.paola.credenciales = sinVacios(C.paola.credenciales);
     C.chat.edades = sinVacios(C.chat.edades);
     C.chat.franjas = sinVacios(C.chat.franjas);
+    C.chat.quienEscribe = sinVacios(C.chat.quienEscribe || []);
     C.servicios.items.forEach(s => { s.incluye = sinVacios(s.incluye); s.nombre = s.nombre.trim(); });
     C.faq = C.faq.filter(f => f.pregunta.trim() || f.respuesta.trim());
     C.resenas = C.resenas.filter(r => r.texto.trim() || r.nombre.trim());
@@ -329,8 +346,10 @@
     C.cobertura.zonas.forEach((z, i) => { if (!String(z.nombre).trim()) e.push(`La zona ${i + 1} no tiene nombre.`); });
     if (C.contacto.whatsapp && !/^573\d{9}$/.test(C.contacto.whatsapp)) e.push("El WhatsApp debe ser un celular colombiano de 10 dígitos (ej. 300 123 4567).");
     if (C.contacto.correo && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(C.contacto.correo)) e.push("El correo no parece válido.");
-    for (const [k, t] of [["instagram", "Instagram"], ["politicaDatosUrl", "Política de datos"]])
-      if (C.contacto[k] && !/^https:\/\//.test(C.contacto[k])) e.push(`El enlace de ${t} debe empezar por https://`);
+    if (C.contacto.instagram && !/^https:\/\//.test(C.contacto.instagram)) e.push("El enlace de Instagram debe empezar por https://");
+    // La política puede ser una página de este sitio (ej. politica-datos.html) o un enlace https://; nunca http: ni javascript:
+    const pol = C.contacto.politicaDatosUrl;
+    if (pol && !/^https:\/\//.test(pol) && !/^[\w./-]+(\.html?)?(#[\w-]*)?$/.test(pol)) e.push("El enlace de la Política de datos debe ser una página de este sitio (ej. politica-datos.html) o empezar por https://");
     if (!C.chat.edades.length) e.push("El chat necesita al menos una opción de «¿Para quién?».");
     if (!C.chat.franjas.length) e.push("El chat necesita al menos una opción de horario.");
     C.faq.forEach((f, i) => { if (!f.pregunta.trim() || !f.respuesta.trim()) e.push(`La pregunta frecuente ${i + 1} está incompleta.`); });
