@@ -249,21 +249,34 @@
     const cuerpo = pe.secs.map(k => `<section class="bloque-sec" id="sec-${k}">${VISTAS[k]().replace(/^<h1>(.*?)<\/h1>/, '<h2 class="sub-tit">$1</h2>')}</section>`).join("");
     principal.innerHTML = `<h1>${cat.titulo}</h1>` + pestanas + sinWa + cuerpo;
   }
-  function irA(k) {
+  // historial: "push" agrega la sección al historial (el botón atrás vuelve a la anterior), "replace" o "ninguno"
+  function irA(k, historial = "push") {
     let ancla = null;
     if (CATEGORIAS[k]) k = CATEGORIAS[k].pestanas[0][0];                  // "pagina" -> primera pestaña
     else if (VISTAS[k]) { ancla = k; k = pestanaDe(k); }                   // nombres anteriores (ej. #servicios, «Agregarlo en Contacto»)
     if (!PESTANAS[k] && !GESTION.includes(k)) k = "resumen";
-    seccion = k; renderNav(); render();
-    history.replaceState(null, "", "#" + k);
+    // Salir de «Mi página» o «Ajustes» con cambios sin guardar: avisar
+    if (C && !enGestion() && GESTION.includes(k) && sucio() &&
+        !confirm("Tienes cambios sin guardar en «Mi página». ¿Salir de todos modos?\n\nNo se pierden: siguen pendientes hasta que vuelvas y los guardes o descartes.")) return false;
+    const cambia = location.hash !== "#" + k;
+    seccion = k; renderNav(); render(); marcarCambio();
+    if (historial === "push" && cambia) history.pushState(null, "", "#" + k);
+    else if (historial !== "ninguno") history.replaceState(null, "", "#" + k);
     principal.focus({ preventScroll: true });
     const destino = ancla && PESTANAS[k].secs.indexOf(ancla) > 0 && document.getElementById("sec-" + ancla);
     if (destino) requestAnimationFrame(() => destino.scrollIntoView()); else scrollTo(0, 0);
   }
 
+  // Botón atrás del celular o del navegador: vuelve a la sección anterior sin salir del panel
+  addEventListener("popstate", () => {
+    if (!C) return;
+    if (irA(location.hash.slice(1) || "resumen", "ninguno") === false) history.pushState(null, "", "#" + seccion);
+  });
+
   /* ---------- Cambios ---------- */
   const sucio = () => JSON.stringify(C) !== guardado;
-  function marcarCambio() { $("#barra-guardar").classList.toggle("visible", sucio()); }
+  // La barra de guardar es de «Mi página» y «Ajustes»: no aparece en las secciones de gestión
+  function marcarCambio() { $("#barra-guardar").classList.toggle("visible", !!C && sucio() && !enGestion()); }
 
   principal.addEventListener("input", e => {
     const el = e.target; if (!el.dataset.p || el.type === "checkbox" || el.type === "file") return;
@@ -327,16 +340,29 @@
   function descargarCopia() {
     const blob = new Blob([JSON.stringify(C, null, 2)], { type: "application/json" });
     const a = document.createElement("a"); a.href = URL.createObjectURL(blob);
-    a.download = `soma-contenido-${new Date().toISOString().slice(0, 10)}.json`; a.click();
+    a.download = `soma-contenido-${new Date().toLocaleDateString("en-CA", { timeZone: "America/Bogota" })}.json`; a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   }
   async function cargarCopia(input) {
     try {
       const datos = JSON.parse(await input.files[0].text());
-      if (!datos || !datos.servicios || !datos.cobertura) throw new Error("El archivo no parece una copia del contenido de SOMA.");
+      if (!copiaValida(datos)) throw new Error("El archivo no parece una copia del contenido de SOMA.");
       C = D.fusionar(window.SOMA_BASE, datos); render(); marcarCambio();
       toast("Copia cargada. Revisa y guarda para aplicarla.");
     } catch (err) { aviso(err.message.startsWith("El archivo") ? err.message : "No se pudo leer el archivo de copia."); }
+  }
+  // Una copia es válida si tiene servicios y zonas, y cada parte tiene la misma forma que el contenido base
+  function copiaValida(d) {
+    const esObj = v => v && typeof v === "object" && !Array.isArray(v), B = window.SOMA_BASE;
+    if (!esObj(d) || !Array.isArray(d.servicios?.items) || !d.servicios.items.length || !Array.isArray(d.cobertura?.zonas)) return false;
+    if (!d.servicios.items.every(x => esObj(x) && typeof x.nombre === "string" && Array.isArray(x.precios))) return false;
+    if (!d.cobertura.zonas.every(z => esObj(z) && typeof z.nombre === "string")) return false;
+    return Object.keys(d).every(k => {
+      if (!(k in B)) return true;
+      if (Array.isArray(B[k])) return Array.isArray(d[k]);
+      if (esObj(B[k])) return esObj(d[k]) && Object.keys(d[k]).every(j => !(j in B[k]) || Array.isArray(B[k][j]) === Array.isArray(d[k][j]));
+      return typeof d[k] === typeof B[k];
+    });
   }
   function restablecer() {
     if (!confirm("¿Reemplazar todo por el contenido inicial? Se aplicará cuando guardes.")) return;
@@ -383,7 +409,7 @@
   $("#btn-guardar").addEventListener("click", async () => {
     limpiar();
     const errores = validar();
-    if (errores.length) { render(); return aviso("Antes de guardar, corrige esto:", errores); }
+    if (errores.length) { if (enGestion()) irA("pagina"); else render(); return aviso("Antes de guardar, corrige esto:", errores); }
     const btn = $("#btn-guardar"); btn.disabled = true; btn.textContent = "Guardando…";
     try {
       await D.guardar(C);
@@ -412,7 +438,7 @@
     C = await D.cargar(); guardado = JSON.stringify(C);
     $("#v-ingreso").hidden = true; $("#v-panel").hidden = false;
     $("#salir").hidden = D.modo === "local";
-    irA(location.hash.slice(1) || "resumen");
+    irA(location.hash.slice(1) || "resumen", "replace");
     if (!enGestion()) window.SomaGestion.cargar();   // para mostrar el número de solicitudes nuevas en el menú
   }
   function mostrarIngreso() { $("#v-ingreso").hidden = false; $("#v-panel").hidden = true; $("#f-ingreso").hidden = false; $("#f-nueva").hidden = true; $("#i-correo").focus(); }

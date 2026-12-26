@@ -58,7 +58,7 @@ window.SOMA_BASE = {
   },
 
   pasos: [
-    { titulo: "Cuéntanos", texto: "Escríbenos por el chat o WhatsApp: qué necesitas, para quién y en qué barrio o municipio." },
+    { titulo: "Cuéntanos", texto: "Escríbenos por el chat o por WhatsApp: elige tu zona y tu horario, y déjanos tu nombre y tu celular." },
     { titulo: "Acordamos", texto: "Paola te confirma el día, la hora y el valor final según tu zona." },
     { titulo: "Llegamos",  texto: "Recibes la sesión en casa, con los equipos indicados y sin salir de tu espacio." }
   ],

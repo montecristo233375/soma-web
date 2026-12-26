@@ -21,13 +21,15 @@ window.SomaGestion = (() => {
   const sumarDias = (dia, n) => { const d = mediodia(dia); d.setUTCDate(d.getUTCDate() + n); return diaLocal(d); };
   const lunesDe = dia => sumarDias(dia, -((mediodia(dia).getUTCDay() + 6) % 7));
   const fDia = dia => mediodia(dia).toLocaleDateString("es-CO", { timeZone: TZ, weekday: "long", day: "numeric", month: "long" });
-  const fCorta = iso => new Date(iso).toLocaleDateString("es-CO", { timeZone: TZ, day: "numeric", month: "short" });
+  const aFecha = v => /^\d{4}-\d{2}-\d{2}$/.test(v) ? mediodia(v) : new Date(v);   // "AAAA-MM-DD" solo, sin correrse un día
+  const fCorta = v => aFecha(v).toLocaleDateString("es-CO", { timeZone: TZ, day: "numeric", month: "short" });
   const fHora = iso => new Date(iso).toLocaleTimeString("es-CO", { timeZone: TZ, hour: "numeric", minute: "2-digit" });
   const nombreMes = () => mediodia(hoy()).toLocaleDateString("es-CO", { timeZone: TZ, month: "long" });
   const hace = iso => { const m = Math.round((Date.now() - new Date(iso)) / 60000); if (m < 1) return "ahora"; if (m < 60) return `hace ${m} min`; const h = Math.round(m / 60); return h < 24 ? `hace ${h} h` : fCorta(iso); };
 
   /* ---------- Utilidades ---------- */
-  const waNum = t => { let d = String(t || "").replace(/\D/g, ""); if (d.length === 10 && d.startsWith("3")) d = "57" + d; return d; };
+  const waNum = t => { let d = String(t || "").replace(/\D/g, "").replace(/^00/, "").replace(/^0(?=57)/, ""); if (d.length === 10 && d.startsWith("3")) d = "57" + d; return d; };
+  const sinTildes = t => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
   const waUrl = (t, texto) => `https://wa.me/${waNum(t)}?text=${encodeURIComponent(texto)}`;
   const primerNombre = n => String(n || "").trim().split(/\s+/)[0] || "";
   const paciente = id => G.pacientes.find(p => p.id === id);
@@ -66,7 +68,7 @@ window.SomaGestion = (() => {
 
   function tarjetaCita(c, { conFecha = false } = {}) {
     const p = paciente(c.paciente_id) || { nombre: "Paciente eliminado" };
-    const recordatorio = `Hola ${primerNombre(p.nombre)}, te recordamos tu cita de fisioterapia con SOMA el ${fDia(diaLocal(c.inicio))} a las ${fHora(c.inicio)}. Si necesitas cambiarla, escríbenos por aquí.`;
+    const recordatorio = `Hola ${primerNombre(p.nombre)}, te recordamos tu cita de fisioterapia con SOMA el ${fDia(diaLocal(c.inicio))} (${fHora(c.inicio)}). Si necesitas cambiarla, escríbenos por aquí.`;
     const cobro = c.estado === "realizada" ? (c.pagado ? ` · Pagada${c.medio_pago ? " (" + esc(c.medio_pago) + ")" : ""}` : " · <b>Por cobrar</b>") : "";
     return `<article class="g-cita ${c.estado}">
       <div class="g-cita-hora"><b>${fHora(c.inicio)}</b>${conFecha ? `<span>${fCorta(c.inicio)}</span>` : ""}</div>
@@ -165,13 +167,13 @@ window.SomaGestion = (() => {
   }
 
   function listaPacientes() {
-    const q = vista.busca.trim().toLowerCase(), qd = q.replace(/\D/g, "");
+    const q = sinTildes(vista.busca.trim()), qd = q.replace(/\D/g, "");
     const lista = G.pacientes.map(p => ({ p, s: statsPaciente(p) })).filter(({ p, s }) => {
       if (vista.filtroPac === "activos" && p.activo === false) return false;
       if (vista.filtroPac === "saldo" && !s.saldo) return false;
       if (vista.filtroPac === "inactivos" && p.activo !== false) return false;
       if (!q) return true;
-      return p.nombre.toLowerCase().includes(q) || (qd && String(p.telefono || "").replace(/\D/g, "").includes(qd));
+      return sinTildes(p.nombre).includes(q) || (qd && String(p.telefono || "").replace(/\D/g, "").includes(qd));
     });
     if (!lista.length) return `<div class="g-vacio">${G.pacientes.length ? "Ningún paciente coincide." : "Aún no tienes pacientes. Créalos aquí o desde una solicitud."}</div>`;
     return `<div class="g-lista">${lista.map(({ p, s }) => `<article class="g-tarjeta">
@@ -268,7 +270,7 @@ window.SomaGestion = (() => {
     return form;
   }
 
-  function formPaciente(p = {}, despues) {
+  function formPaciente(p = {}, despues, opciones = {}) {
     const zonas = (contenido().cobertura?.zonas || []).map(z => z.nombre);
     if (p.zona && !zonas.includes(p.zona)) zonas.push(p.zona);
     abrirDialogo(p.id ? "Editar paciente" : "Nuevo paciente", `
@@ -286,19 +288,21 @@ window.SomaGestion = (() => {
         datos.nombre = String(datos.nombre || "").trim();
         if (datos.nombre.length < 2) throw new Error("Escribe el nombre del paciente.");
         datos.telefono = String(datos.telefono || "").replace(/[^\d+ ]/g, "").trim();
-        if (!p.id && datos.telefono) {
-          const dup = G.pacientes.find(x => x.telefono && waNum(x.telefono) === waNum(datos.telefono));
+        const digitos = datos.telefono.replace(/\D/g, "").length;
+        if (datos.telefono && (digitos < 7 || digitos > 15)) throw new Error("El celular debe tener entre 7 y 15 dígitos (ej. 300 123 4567).");
+        if (datos.telefono && !opciones.sinDuplicado) {
+          const dup = G.pacientes.find(x => x.id !== p.id && x.telefono && waNum(x.telefono) === waNum(datos.telefono));
           if (dup && !confirm(`${dup.nombre} ya tiene ese celular en tu cartera. ¿Crear otro paciente de todos modos?`)) throw new Error("No se creó el paciente.");
         }
         const guardado = await D.crmGuardar("pacientes", { ...(p.id ? { id: p.id } : {}), ...datos });
         await refrescar(); ctx.toast(p.id ? "Paciente actualizado." : "Paciente creado.");
         return despues ? () => despues(guardado) : null;
       },
-      p.id ? { borrar: { pregunta: `¿Eliminar a ${p.nombre} y todas sus citas? No se puede deshacer.`,
+      p.id ? { borrar: { pregunta: `¿Eliminar a ${p.nombre}? Se borran también todas sus citas y su historial de pagos, y no se puede deshacer.\n\nSi ya no la atiendes, mejor cancela y desmarca «Paciente activo»: así conservas su historial.`,
         accion: async () => { await D.crmBorrar("pacientes", p.id); vista.pacienteId = null; await refrescar(); ctx.toast("Paciente eliminado."); } } } : {});
   }
 
-  function formCita(c = {}, { pacienteId } = {}) {
+  function formCita(c = {}, { pacienteId, alGuardar } = {}) {
     const ct = contenido();
     if (!G.pacientes.length && !c.id) { ctx.toast("Primero crea el paciente."); return formPaciente({}, g => formCita({}, { pacienteId: g.id })); }
     const pid = c.paciente_id || pacienteId || "";
@@ -343,6 +347,7 @@ window.SomaGestion = (() => {
           new Date(x.inicio).getTime() < fin && new Date(x.inicio).getTime() + (x.duracion_min || 60) * 60000 > ini);
         if (cruce && !confirm(`Se cruza con la cita de ${paciente(cruce.paciente_id)?.nombre || "otro paciente"} (${fHora(cruce.inicio)}). ¿Guardar de todos modos?`)) throw new Error("No se guardó la cita.");
         await D.crmGuardar("citas", fila);
+        if (alGuardar) await alGuardar(fila);
         await refrescar(); ctx.toast(c.id ? "Cita actualizada." : "Cita agendada.");
       },
       c.id ? { borrar: { pregunta: "¿Eliminar esta cita? Si solo se canceló, mejor cambia el estado a «Cancelada».",
@@ -356,18 +361,17 @@ window.SomaGestion = (() => {
       if (p.zona && !$f("zona").value) { $f("zona").value = p.zona; $f("zona").dispatchEvent(new Event("change")); }
       if (p.direccion && !$f("direccion").value) $f("direccion").value = p.direccion;
     });
-    form.querySelector(".g-nuevo-pac").onclick = () => { document.getElementById("g-dialogo").close(); formPaciente({}, g => formCita({ ...c, paciente_id: g.id })); };
+    form.querySelector(".g-nuevo-pac").onclick = () => { document.getElementById("g-dialogo").close(); formPaciente({}, g => formCita({ ...c, paciente_id: g.id }, { alGuardar })); };
   }
 
   async function agendarSolicitud(s) {
     const existente = G.pacientes.find(p => p.telefono && waNum(p.telefono) === waNum(s.telefono));
-    const seguir = async pac => {
-      await D.crmGuardar("solicitudes", { id: s.id, estado: "agendada", paciente_id: pac.id });
-      await refrescar();
-      formCita({ zona: s.zona }, { pacienteId: pac.id });
-    };
+    // La solicitud pasa a «Agendada» solo cuando la cita queda guardada; si se cancela, sigue pendiente
+    const seguir = pac => formCita({ zona: s.zona }, { pacienteId: pac.id,
+      alGuardar: () => D.crmGuardar("solicitudes", { id: s.id, estado: "agendada", paciente_id: pac.id }) });
     if (existente && confirm(`${existente.nombre} ya está en tu cartera con ese celular. ¿Agendar para esa persona?`)) return seguir(existente);
-    formPaciente({ nombre: s.nombre, telefono: s.telefono, zona: s.zona, origen: "chat" }, seguir);
+    // Si eligió no usar el paciente existente, no se vuelve a preguntar por el celular repetido
+    formPaciente({ nombre: s.nombre, telefono: s.telefono, zona: s.zona, origen: "chat" }, seguir, { sinDuplicado: !!existente });
   }
 
   function exportar() {

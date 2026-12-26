@@ -172,7 +172,11 @@ window.SomaDatos = (() => {
     return data;
   }
   async function crmBorrar(tabla, id) {
-    if (modo === "local") { escribirLocal(tabla, leerLocal(tabla).filter(x => x.id !== id)); return; }
+    if (modo === "local") {
+      escribirLocal(tabla, leerLocal(tabla).filter(x => x.id !== id));
+      if (tabla === "pacientes") escribirLocal("citas", leerLocal("citas").filter(c => c.paciente_id !== id));   // igual que "on delete cascade" en Supabase
+      return;
+    }
     const sb = await obtenerCliente();
     const { error } = await sb.from(tabla).delete().eq("id", id);
     if (error) throw new Error(error.message);

@@ -18,6 +18,14 @@ h2{font:400 28px/1.2 var(--f-secundaria);color:var(--carbon);margin:48px 0 12px;
 h3{font:500 17px/1.4 var(--f-texto);margin:28px 0 8px}
 p,li{font-size:16px;max-width:72ch}
 .tabla{overflow-x:auto;margin:16px 0}
+@media (max-width:600px){
+  .tabla table,.tabla tbody,.tabla tr,.tabla td{display:block;width:100%}
+  .tabla thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  .tabla tr{padding:10px 0;border-bottom:1px solid rgba(78,60,54,.15)}
+  .tabla td{border:none;padding:3px 14px}
+  .tabla td[data-col]::before{content:attr(data-col);display:block;font-weight:500;font-size:13px}
+  .tabla table.ficha td:first-child{font-weight:500}
+}
 table{border-collapse:collapse;width:100%;font-size:15px;background:var(--nude);border-radius:14px;overflow:hidden}
 th,td{text-align:left;vertical-align:top;padding:10px 14px;border-bottom:1px solid rgba(78,60,54,.15)}
 th{font-weight:500}
@@ -37,13 +45,8 @@ hr{border:none;border-top:1px solid rgba(78,60,54,.2);margin:32px 0}
 <p><strong>Página web y agendamiento</strong> · Versión 3 · Vigente desde: <span class="campo" data-campo="legal.fechaVigencia">[FECHA DE ENTRADA EN VIGENCIA]</span></p>
 <p>Esta página solo sirve para <strong>dar a conocer nuestros servicios y agendar citas</strong>. Aquí te contamos qué datos usamos para eso, para qué y cuáles son tus derechos.</p>
 <h2>1. Quién es la responsable de tus datos</h2>
-<div class="tabla"><table>
-<thead>
-<tr>
-<th></th>
-<th></th>
-</tr>
-</thead>
+<div class="tabla"><table class="ficha">
+
 <tbody>
 <tr>
 <td><strong>Responsable</strong></td>
@@ -79,20 +82,20 @@ hr{border:none;border-top:1px solid rgba(78,60,54,.2);margin:32px 0}
 </thead>
 <tbody>
 <tr>
-<td>Para agendar</td>
-<td>Municipio, horario que prefieres y, cuando se acuerda la cita, la fecha, la hora y la dirección donde será la atención</td>
+<td data-col="Datos">Para agendar</td>
+<td data-col="Ejemplos">Municipio, horario que prefieres y, cuando se acuerda la cita, la fecha, la hora y la dirección donde será la atención</td>
 </tr>
 <tr>
-<td>De contacto</td>
-<td>Tu nombre, tu número de celular o WhatsApp y tu correo, si nos escribes por ese medio</td>
+<td data-col="Datos">De contacto</td>
+<td data-col="Ejemplos">Tu nombre, tu número de celular o WhatsApp y tu correo, si nos escribes por ese medio</td>
 </tr>
 <tr>
-<td>De la cita</td>
-<td>Servicio, valor, estado de la cita (programada, realizada, cancelada) y si ya se pagó</td>
+<td data-col="Datos">De la cita</td>
+<td data-col="Ejemplos">Servicio, valor, estado de la cita (programada, realizada, cancelada) y si ya se pagó</td>
 </tr>
 <tr>
-<td>Técnicos de la página</td>
-<td>Dirección IP y tipo de navegador, que reciben los proveedores que alojan la página (sección 6)</td>
+<td data-col="Datos">Técnicos de la página</td>
+<td data-col="Ejemplos">Dirección IP y tipo de navegador, que reciben los proveedores que alojan la página (sección 6)</td>
 </tr>
 </tbody>
 </table></div>
@@ -124,22 +127,22 @@ hr{border:none;border-top:1px solid rgba(78,60,54,.2);margin:32px 0}
 </thead>
 <tbody>
 <tr>
-<td><strong>WhatsApp</strong> (Meta)</td>
-<td>Canal para agendar</td>
-<td>Tu número y tus mensajes</td>
-<td>Estados Unidos y otros países</td>
+<td data-col="Servicio"><strong>WhatsApp</strong> (Meta)</td>
+<td data-col="Para qué">Canal para agendar</td>
+<td data-col="Qué datos recibe">Tu número y tus mensajes</td>
+<td data-col="Dónde está">Estados Unidos y otros países</td>
 </tr>
 <tr>
-<td><strong>GitHub Pages</strong> (GitHub, Inc.)</td>
-<td>Alojar la página</td>
-<td>Datos técnicos de tu visita</td>
-<td>Estados Unidos</td>
+<td data-col="Servicio"><strong>GitHub Pages</strong> (GitHub, Inc.)</td>
+<td data-col="Para qué">Alojar la página</td>
+<td data-col="Qué datos recibe">Datos técnicos de tu visita</td>
+<td data-col="Dónde está">Estados Unidos</td>
 </tr>
 <tr>
-<td><strong>Supabase</strong> (Supabase, Inc.)</td>
-<td>Guardar los textos de la página y la agenda privada de la fisioterapeuta: solicitudes del chat, citas y pagos. <strong>No guarda información de salud ni la historia clínica</strong></td>
-<td>Tu nombre, celular, municipio, horario y los datos de tus citas</td>
-<td>Estados Unidos</td>
+<td data-col="Servicio"><strong>Supabase</strong> (Supabase, Inc.)</td>
+<td data-col="Para qué">Guardar los textos de la página y la agenda privada de la fisioterapeuta: solicitudes del chat, citas y pagos. <strong>No guarda información de salud ni la historia clínica</strong></td>
+<td data-col="Qué datos recibe">Tu nombre, celular, municipio, horario y los datos de tus citas</td>
+<td data-col="Dónde está">Estados Unidos</td>
 </tr>
 </tbody>
 </table></div>

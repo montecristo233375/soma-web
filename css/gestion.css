@@ -119,3 +119,18 @@ input[type=number],input[type=date],input[type=time],input[type=search]{width:10
   .pestanas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
   .pestana{padding:6px 8px;line-height:1.25}
 }
+
+/* Celular: botones de al menos 44 px para el dedo y barra de guardar que cabe en pantalla */
+@media (max-width:860px){
+  body .btn,body .btn-mini,body .g-chip,body .pestana{min-height:44px}
+  body .btn-icono{width:44px;min-height:44px}
+  body .g-cerrar{width:44px;height:44px}
+  body .guardar{flex-wrap:wrap;gap:8px;padding:10px 14px calc(10px + env(safe-area-inset-bottom))}
+  body .guardar .txt{flex-basis:100%;font-size:13px}
+  body .guardar .btn{flex:1;padding:0 10px}
+  .bloque-sec{scroll-margin-top:190px}
+  body .app .lateral button{min-height:44px}
+  /* El título de cada tarjeta va en su propia línea; los controles debajo */
+  .principal .tarjeta-cab{flex-wrap:wrap}
+  .principal .tarjeta-cab h2{flex-basis:100%;white-space:normal}
+}
