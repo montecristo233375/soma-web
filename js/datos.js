@@ -6,6 +6,9 @@ window.SomaDatos = (() => {
   const CFG = window.SOMA_CONFIG || {};
   const modo = CFG.supabaseUrl && CFG.supabaseAnonKey ? "supabase" : "local";
   const CLAVE_LOCAL = "soma-contenido-v1";
+  // Enlaces de los correos de Supabase (invitación o recuperación de contraseña). Se lee antes de
+  // que la librería procese y limpie la dirección.
+  const tipoEnlace = (location.hash.match(/type=(invite|recovery|signup)/) || [])[1] || "";
   const FILA = "sitio";
   let cliente = null;
 
@@ -139,6 +142,6 @@ window.SomaDatos = (() => {
   const textoRecargo = z => z.recargo === 0 ? "Sin recargo" : (z.recargo == null || z.recargo === "") ? "Recargo a confirmar" : "Recargo " + formatoPesos(z.recargo);
   const normalizarWhatsapp = t => { let d = String(t || "").replace(/\D/g, ""); if (d.length === 10 && d.startsWith("3")) d = "57" + d; return d; };
 
-  return { modo, cargar, guardar, restablecer, sesionActual, iniciarSesion, cerrarSesion, recuperarClave, alRecuperarClave, cambiarClave, subirFoto,
+  return { modo, tipoEnlace, cargar, guardar, restablecer, sesionActual, iniciarSesion, cerrarSesion, recuperarClave, alRecuperarClave, cambiarClave, subirFoto,
            formatoPesos, esc, textoRecargo, normalizarWhatsapp, fusionar, clonar };
 })();

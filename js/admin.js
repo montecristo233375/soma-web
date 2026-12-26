@@ -409,10 +409,17 @@
   });
 
   $("#modo").hidden = D.modo !== "local";
+  function pedirClave(titulo) {
+    $("#v-ingreso").hidden = false; $("#v-panel").hidden = true; $("#f-ingreso").hidden = true; $("#f-nueva").hidden = false;
+    $("#f-nueva h1").textContent = titulo; $("#i-nueva").focus();
+  }
   if (D.modo === "supabase") {
-    D.alRecuperarClave(() => { $("#v-ingreso").hidden = false; $("#v-panel").hidden = true; $("#f-ingreso").hidden = true; $("#f-nueva").hidden = false; $("#i-nueva").focus(); });
+    D.alRecuperarClave(() => pedirClave("Nueva contraseña"));
     try {
       const s = await D.sesionActual();
+      // Llegó desde el correo de invitación: primero crea su contraseña
+      if (s && D.tipoEnlace === "invite") { history.replaceState(null, "", location.pathname); return pedirClave("Crea tu contraseña"); }
+      if (s && D.tipoEnlace === "recovery") { history.replaceState(null, "", location.pathname); return pedirClave("Nueva contraseña"); }
       if (!s) return mostrarIngreso();
     } catch (err) { mostrarIngreso(); return errorEn("#e-ingreso", "No hay conexión con el servidor. Intenta de nuevo."); }
   }
