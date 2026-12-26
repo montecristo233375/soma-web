@@ -66,6 +66,10 @@ section{padding:96px 0}
 .foto-pendiente img{width:86px;opacity:.55;margin:0 auto 18px}
 .foto-pendiente small{display:block;font-size:13px;letter-spacing:.06em;max-width:240px;margin:auto}
 .franja .arco{background:var(--crema)}
+/* Sin foto real en la página publicada: panel de marca (patrón zen + isotipo claro), no un hueco */
+.arco.marca{background:var(--taupe) url("assets/patron.svg") center/auto 100% repeat-x}
+.arco.marca::after{border-color:rgba(236,234,226,.45)}
+.arco.marca .foto-pendiente img{width:112px;opacity:1}
 /* En el inicio el arco es un poco más bajo para no cortar las caras de la foto/video */
 .hero .arco{border-radius:50% 50% var(--radio) var(--radio) / 30% 30% var(--radio) var(--radio)}
 .hero .arco::after{border-radius:50% 50% 14px 14px / 30% 30% 14px 14px}
@@ -412,6 +416,10 @@ section{padding:96px 0}
     : `<div class="foto-pendiente"><div><img src="assets/isotipo.svg" alt="">${demo ? `<small>${nota}</small>` : ""}</div></div>`;
   foto($("#foto-inicio"), C.fotos.inicio, "Foto real: Paola llegando a casa de un paciente con sus equipos");
   foto($("#foto-paola"), C.fotos.paola, "Retrato real de Paola, luz natural y uniforme de la marca");
+  if (!C.fotos.paola && !demo) {
+    $("#foto-paola").classList.add("marca");
+    $("#foto-paola").innerHTML = '<div class="foto-pendiente"><img src="assets/isotipo-claro.svg" alt=""></div>';
+  }
 
   /* Video del inicio: se reproduce una sola vez sobre la foto y luego se funde de vuelta a ella.
      No se carga si la persona pidió menos movimiento o tiene activado el ahorro de datos. */
