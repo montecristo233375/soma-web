@@ -28,6 +28,8 @@ body{margin:0;background:var(--crema);color:var(--texto);font:300 17px/1.7 var(-
 img{max-width:100%;display:block}
 a{color:inherit}
 :focus-visible{outline:2px solid var(--texto);outline-offset:3px;border-radius:6px}
+::selection{background:var(--blush);color:var(--carbon)}
+html{accent-color:var(--texto);caret-color:var(--texto)}
 
 .rotulo{font:400 13px/1.4 var(--f-principal);letter-spacing:.42em;text-transform:uppercase;margin:0 0 18px}
 
