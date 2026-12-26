@@ -4,6 +4,15 @@
 @font-face { font-family: "Marisa";     src: url("../assets/fonts/marisa.woff2") format("woff2");     font-display: swap; }
 @font-face { font-family: "Aura Bella"; src: url("../assets/fonts/aura-bella.woff2") format("woff2"); font-display: swap; } */
 
+/* Fuentes servidas desde el propio sitio (licencia OFL, ver assets/fuentes/LICENCIAS.txt).
+   Así la IP de los visitantes no se envía a Google (docs/legal, riesgo R17). */
+@font-face { font-family: "Poppins"; font-weight: 300; font-style: normal; font-display: swap; src: url("../assets/fuentes/poppins-300.woff2") format("woff2"); }
+@font-face { font-family: "Poppins"; font-weight: 400; font-style: normal; font-display: swap; src: url("../assets/fuentes/poppins-400.woff2") format("woff2"); }
+@font-face { font-family: "Poppins"; font-weight: 500; font-style: normal; font-display: swap; src: url("../assets/fuentes/poppins-500.woff2") format("woff2"); }
+@font-face { font-family: "Poppins"; font-weight: 600; font-style: normal; font-display: swap; src: url("../assets/fuentes/poppins-600.woff2") format("woff2"); }
+@font-face { font-family: "Josefin Sans"; font-weight: 300 400; font-style: normal; font-display: swap; src: url("../assets/fuentes/josefin-sans-var.woff2") format("woff2"); }
+@font-face { font-family: "Italiana"; font-weight: 400; font-style: normal; font-display: swap; src: url("../assets/fuentes/italiana-400.woff2") format("woff2"); }
+
 :root{
   /* Paleta corporativa (manual, pág. 6) */
   --nude:#E7D7C8;   /* Warm Nude · principal */
