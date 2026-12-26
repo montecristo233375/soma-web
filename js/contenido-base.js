@@ -1,0 +1,122 @@
+/* Contenido inicial de la página SOMA.
+   Es solo el punto de partida: todo esto se edita desde el panel (admin.html).
+   Si el panel guardó cambios, esos cambios reemplazan estos valores. */
+window.SOMA_BASE = {
+  version: 1,
+
+  inicio: {
+    rotulo: "Fisioterapia a domicilio · Cúcuta",
+    titulo: "Conecta con tu calma, sin salir de casa",
+    subtitulo: "Terapia física, terapia respiratoria y descargas musculares para todas las edades. Llegamos a tu hogar con los equipos indicados y una atención hecha a tu medida, sin largas esperas por una cita.",
+    sellos: ["Todas las edades", "Equipos propios", "Atención personalizada"]
+  },
+
+  valores: {
+    titulo: "Un servicio especializado, llevado a tu hogar",
+    intro: "Recuperarte no debería depender de desplazamientos, salas de espera ni de agendas llenas por semanas.",
+    items: [
+      { icono: "casa",    titulo: "En tu casa",          texto: "Sin traslados: la sesión ocurre en tu espacio, con tu familia cerca." },
+      { icono: "equipo",  titulo: "Equipos indicados",   texto: "Llevamos los equipos que tu tratamiento necesita." },
+      { icono: "reloj",   titulo: "Sin largas esperas",  texto: "Coordinamos tu cita de forma directa, sin semanas de espera." },
+      { icono: "persona", titulo: "Personalizada",       texto: "Un plan pensado para ti, con la misma profesional en cada sesión." }
+    ]
+  },
+
+  servicios: {
+    titulo: "Tratamientos a domicilio",
+    intro: "Valores por sesión dentro de Cúcuta.",
+    items: [
+      { id: "fisica", activo: true, nombre: "Terapia física",
+        descripcion: "Rehabilitación y recuperación del movimiento, en casa.",
+        incluye: ["Valoración y plan personalizado", "Ejercicio terapéutico", "Para todas las edades"],
+        precios: [{ etiqueta: "Por sesión", valor: 60000 }],
+        foto: "assets/fotos/fisica.jpg", fotoEncuadre: "72% center" },
+      { id: "respiratoria", activo: true, nombre: "Terapia respiratoria",
+        descripcion: "Cuidado respiratorio especializado en el hogar.",
+        incluye: ["Pacientes traqueostomizados", "Ventilación mecánica", "Mal manejo de secreciones", "Lavados nasales y nebulizaciones"],
+        precios: [{ etiqueta: "Por sesión", valor: 60000 }],
+        avisoEmergencia: true,
+        foto: "assets/fotos/respiratoria.jpg", fotoEncuadre: "center 30%" },
+      { id: "descarga", activo: true, nombre: "Descargas musculares",
+        descripcion: "Liberan tensión y cansancio acumulado.",
+        incluye: ["Alivio de la sobrecarga muscular", "Sensación de ligereza y descanso"],
+        precios: [{ etiqueta: "Piernas", valor: 80000 }, { etiqueta: "Cuerpo completo", valor: 160000 }],
+        foto: "assets/fotos/descarga.jpg", fotoEncuadre: "center 55%" }
+    ]
+  },
+
+  edades: {
+    titulo: "Acompañamos todas las etapas de la vida",
+    intro: "Cada edad necesita un trato distinto. Adaptamos técnicas, ritmo y equipos a cada paciente.",
+    items: [
+      { titulo: "Bebés y niños",     texto: "Terapia respiratoria, lavados nasales y nebulizaciones." },
+      { titulo: "Adultos",           texto: "Recuperación de lesiones, dolor muscular y descargas." },
+      { titulo: "Adultos mayores",   texto: "Movilidad, fuerza y bienestar en la comodidad del hogar." },
+      { titulo: "Pacientes en casa", texto: "Manejo de traqueostomía, ventilación mecánica y secreciones." }
+    ]
+  },
+
+  pasos: [
+    { titulo: "Cuéntanos", texto: "Escríbenos por el chat o WhatsApp: qué necesitas, para quién y en qué barrio o municipio." },
+    { titulo: "Acordamos", texto: "Paola te confirma el día, la hora y el valor final según tu zona." },
+    { titulo: "Llegamos",  texto: "Recibes la sesión en casa, con los equipos indicados y sin salir de tu espacio." }
+  ],
+
+  paola: {
+    nombre: "Paola Pérez",
+    cargo: "Fisioterapeuta",
+    bio: "SOMA nace de una idea sencilla: el cuerpo y la calma van juntos. Por eso cada sesión combina técnica profesional con un trato cercano, en el lugar donde te sientes más tranquilo: tu casa.",
+    credenciales: []          // Ej. "Fisioterapeuta — Universidad …", "Registro ReTHUS …"
+  },
+
+  // URL o imagen subida desde el panel. Las de assets/fotos son imágenes generadas con IA (fotos de ambiente):
+  // no representan a Paola ni a pacientes reales. "paola" debe ser una foto real.
+  fotos: {
+    inicio: "assets/fotos/inicio.jpg",
+    videoInicio: "assets/fotos/inicio.mp4",   // se reproduce una vez sobre la foto de inicio; vacío = solo foto
+    comoFunciona: "assets/fotos/bodegon.jpg",
+    paola: ""
+  },
+
+  cobertura: {
+    titulo: "¿Hasta dónde llegamos?",
+    intro: "Atendemos en Cúcuta y municipios cercanos. Fuera de la ciudad se suma un recargo por movilidad que te confirmamos antes de la cita.",
+    // recargo: 0 = sin recargo · número = recargo en pesos · null = se confirma al agendar
+    zonas: [
+      { nombre: "Cúcuta",            recargo: 0 },
+      { nombre: "Villa del Rosario", recargo: null },
+      { nombre: "Los Patios",        recargo: null },
+      { nombre: "Otro municipio",    recargo: null }
+    ]
+  },
+
+  chat: {
+    saludo: "Hola, soy el asistente de SOMA. Te ayudo a solicitar tu sesión a domicilio en menos de un minuto.",
+    edades: ["Bebé o niño", "Adulto", "Adulto mayor"],
+    franjas: ["Mañana", "Tarde", "Lo antes posible"]
+  },
+
+  resenas: [],   // Solo reseñas reales, con permiso: { nombre, texto, detalle }
+
+  faq: [
+    { pregunta: "¿Atienden fuera de Cúcuta?", respuesta: "Sí. Atendemos en Villa del Rosario, Los Patios y otros municipios cercanos con un recargo por movilidad, que te confirmamos antes de agendar." },
+    { pregunta: "¿Para qué edades es el servicio?", respuesta: "Para todas: bebés, niños, adultos y adultos mayores. Adaptamos cada sesión a la edad y condición del paciente." },
+    { pregunta: "¿Qué incluye la terapia respiratoria?", respuesta: "Manejo de pacientes traqueostomizados, con ventilación mecánica o con mal manejo de secreciones, además de lavados nasales y nebulizaciones." },
+    { pregunta: "¿Debo tener equipos en casa?", respuesta: "No. Llevamos los equipos indicados para tu tratamiento." },
+    { pregunta: "¿Cómo agendo una sesión?", respuesta: "Desde el chat de esta página o por WhatsApp. Te confirmamos día, hora y valor final según tu zona." },
+    { pregunta: "¿Es un servicio de urgencias?", respuesta: "No. Si se trata de una emergencia, comunícate de inmediato con la línea 123." }
+  ],
+
+  contacto: {
+    whatsapp: "",      // Solo dígitos con indicativo, ej. 573001234567
+    correo: "",
+    horario: "",
+    instagram: "",     // URL completa
+    politicaDatosUrl: ""
+  },
+
+  cierre: {
+    titulo: "Agenda tu sesión en casa",
+    texto: "Cuéntanos qué necesitas y te respondemos con disponibilidad y valor."
+  }
+};

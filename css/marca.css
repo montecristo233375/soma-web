@@ -1,0 +1,41 @@
+/* Elementos de marca compartidos por la página y el panel (Manual de marca SOMA). */
+
+/* Cuando lleguen las fuentes con licencia web, ponerlas en assets/fonts/ y descomentar:
+@font-face { font-family: "Marisa";     src: url("../assets/fonts/marisa.woff2") format("woff2");     font-display: swap; }
+@font-face { font-family: "Aura Bella"; src: url("../assets/fonts/aura-bella.woff2") format("woff2"); font-display: swap; } */
+
+:root{
+  /* Paleta corporativa (manual, pág. 6) */
+  --nude:#E7D7C8;   /* Warm Nude · principal */
+  --blush:#D4B2A8;  /* Dusty Blush · complementario */
+  --gray:#CDC6C3;   /* Warm Gray · neutro */
+  --taupe:#A38F85;  /* Earth Taupe · profundidad */
+  /* Usados en el manual pero no declarados en la paleta (confirmar con Axis Studio) */
+  --crema:#ECEAE2;  /* fondo de páginas del manual */
+  --texto:#4E3C36;  /* texto del manual */
+  --carbon:#363636; /* letras SOMA del logotipo */
+
+  /* Principal = Marisa · Secundaria = Aura Bella · Texto = Poppins (usada en el manual).
+     Josefin Sans e Italiana son PROVISIONALES hasta tener la licencia web. */
+  --f-principal:"Marisa","Josefin Sans",system-ui,sans-serif;
+  --f-secundaria:"Aura Bella","Italiana",Georgia,serif;
+  --f-texto:"Poppins",system-ui,-apple-system,"Segoe UI",sans-serif;
+
+  --radio:22px;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--crema);color:var(--texto);font:300 17px/1.7 var(--f-texto);-webkit-font-smoothing:antialiased}
+img{max-width:100%;display:block}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--texto);outline-offset:3px;border-radius:6px}
+
+.rotulo{font:400 13px/1.4 var(--f-principal);letter-spacing:.42em;text-transform:uppercase;margin:0 0 18px}
+
+/* Botones: texto siempre oscuro o fondo oscuro (contraste AA) */
+.btn{white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:50px;padding:0 28px;border-radius:999px;border:1px solid var(--texto);font:500 15px/1 var(--f-texto);letter-spacing:.04em;text-decoration:none;cursor:pointer;transition:background .25s,color .25s,border-color .25s}
+.btn-oscuro{background:var(--texto);color:var(--crema)}
+.btn-oscuro:hover{background:var(--carbon)}
+.btn-suave{background:transparent;color:var(--texto)}
+.btn-suave:hover{background:var(--blush);border-color:var(--blush)}
+.btn[disabled],.btn[aria-disabled="true"]{opacity:.45;pointer-events:none}
+.pendiente{background:rgba(212,178,168,.45);border-radius:6px;padding:0 6px}

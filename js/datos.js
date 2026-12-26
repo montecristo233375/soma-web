@@ -1,0 +1,144 @@
+/* Capa de datos de SOMA: la usan la página pública (leer) y el panel (leer, guardar, fotos, sesión).
+   Dos modos:
+   - "local": demostración, guarda en localStorage de este navegador.
+   - "supabase": tabla public.contenido (una fila id='sitio'), Auth para el panel y Storage 'fotos'. */
+window.SomaDatos = (() => {
+  const CFG = window.SOMA_CONFIG || {};
+  const modo = CFG.supabaseUrl && CFG.supabaseAnonKey ? "supabase" : "local";
+  const CLAVE_LOCAL = "soma-contenido-v1";
+  const FILA = "sitio";
+  let cliente = null;
+
+  const clonar = o => JSON.parse(JSON.stringify(o));
+  const esObjeto = v => v && typeof v === "object" && !Array.isArray(v);
+
+  /* Mezcla lo guardado sobre la base: así un campo nuevo de la base aparece aunque
+     el contenido guardado sea de una versión anterior. Las listas se reemplazan completas. */
+  function fusionar(base, guardado) {
+    if (!esObjeto(base) || !esObjeto(guardado)) return guardado === undefined ? clonar(base) : guardado;
+    const r = clonar(base);
+    for (const k of Object.keys(guardado)) r[k] = k in base ? fusionar(base[k], guardado[k]) : guardado[k];
+    return r;
+  }
+
+  async function obtenerCliente() {
+    if (modo !== "supabase") return null;
+    if (cliente) return cliente;
+    if (!window.supabase) {
+      await new Promise((ok, mal) => {
+        const s = document.createElement("script");
+        s.src = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2";
+        s.onload = ok; s.onerror = () => mal(new Error("No se pudo cargar la librería de Supabase."));
+        document.head.appendChild(s);
+      });
+    }
+    cliente = window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseAnonKey);
+    return cliente;
+  }
+
+  async function cargar() {
+    const base = window.SOMA_BASE;
+    try {
+      if (modo === "supabase") {
+        // Lectura pública por REST, sin cargar la librería completa (página más rápida).
+        const url = `${CFG.supabaseUrl}/rest/v1/contenido?id=eq.${FILA}&select=datos`;
+        // Las claves publicables (sb_publishable_…) van solo en "apikey", no como Bearer.
+        const r = await fetch(url, { headers: { apikey: CFG.supabaseAnonKey } });
+        if (!r.ok) throw new Error("HTTP " + r.status);
+        const filas = await r.json();
+        return fusionar(base, filas[0] ? filas[0].datos : {});
+      }
+      const txt = localStorage.getItem(CLAVE_LOCAL);
+      return fusionar(base, txt ? JSON.parse(txt) : {});
+    } catch (e) {
+      console.warn("SOMA: se usa el contenido base por un error al cargar:", e);
+      return clonar(base);
+    }
+  }
+
+  async function guardar(datos) {
+    if (modo === "supabase") {
+      const sb = await obtenerCliente();
+      const { error } = await sb.from("contenido").upsert({ id: FILA, datos, actualizado: new Date().toISOString() });
+      if (error) throw new Error(error.message);
+      return;
+    }
+    try { localStorage.setItem(CLAVE_LOCAL, JSON.stringify(datos)); }
+    catch (e) { throw new Error("El navegador no tiene espacio para guardar (las fotos en modo demostración ocupan mucho). Usa fotos más livianas o conecta Supabase."); }
+  }
+
+  async function restablecer() {
+    if (modo === "local") localStorage.removeItem(CLAVE_LOCAL);
+    else await guardar(clonar(window.SOMA_BASE));
+  }
+
+  /* ---- Sesión (solo modo supabase; en modo local el panel está abierto) ---- */
+  async function sesionActual() {
+    if (modo === "local") return { local: true };
+    const sb = await obtenerCliente();
+    const { data } = await sb.auth.getSession();
+    return data.session;
+  }
+  async function iniciarSesion(correo, clave) {
+    const sb = await obtenerCliente();
+    const { data, error } = await sb.auth.signInWithPassword({ email: correo, password: clave });
+    if (error) throw new Error(error.message === "Invalid login credentials" ? "Correo o contraseña incorrectos." : error.message);
+    return data.session;
+  }
+  async function cerrarSesion() { if (modo === "supabase") await (await obtenerCliente()).auth.signOut(); }
+  async function recuperarClave(correo) {
+    const sb = await obtenerCliente();
+    const { error } = await sb.auth.resetPasswordForEmail(correo, { redirectTo: location.href.split("#")[0] });
+    if (error) throw new Error(error.message);
+  }
+
+  async function alRecuperarClave(cb) {
+    if (modo === "local") return;
+    const sb = await obtenerCliente();
+    sb.auth.onAuthStateChange(ev => { if (ev === "PASSWORD_RECOVERY") cb(); });
+  }
+  async function cambiarClave(nueva) {
+    const sb = await obtenerCliente();
+    const { error } = await sb.auth.updateUser({ password: nueva });
+    if (error) throw new Error(error.message);
+  }
+
+  /* ---- Fotos: se reducen en el navegador antes de guardarlas ---- */
+  function reducirImagen(archivo, max = 1600, calidad = 0.82) {
+    return new Promise((ok, mal) => {
+      if (!/^image\/(jpeg|png|webp)$/.test(archivo.type)) return mal(new Error("Usa una foto JPG, PNG o WEBP."));
+      if (archivo.size > 15 * 1024 * 1024) return mal(new Error("La foto pesa más de 15 MB."));
+      const img = new Image();
+      img.onload = () => {
+        const k = Math.min(1, max / Math.max(img.width, img.height));
+        const c = document.createElement("canvas");
+        c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+        c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+        c.toBlob(b => b ? ok(b) : mal(new Error("No se pudo procesar la foto.")), "image/jpeg", calidad);
+        URL.revokeObjectURL(img.src);
+      };
+      img.onerror = () => mal(new Error("No se pudo leer la foto."));
+      img.src = URL.createObjectURL(archivo);
+    });
+  }
+  async function subirFoto(archivo, nombre) {
+    const blob = await reducirImagen(archivo, modo === "local" ? 1000 : 1600, modo === "local" ? 0.72 : 0.82);
+    if (modo === "local") {
+      return await new Promise(ok => { const fr = new FileReader(); fr.onload = () => ok(fr.result); fr.readAsDataURL(blob); });
+    }
+    const sb = await obtenerCliente();
+    const ruta = `${nombre}-${Date.now()}.jpg`;
+    const { error } = await sb.storage.from("fotos").upload(ruta, blob, { contentType: "image/jpeg", upsert: false });
+    if (error) throw new Error(error.message);
+    return sb.storage.from("fotos").getPublicUrl(ruta).data.publicUrl;
+  }
+
+  /* ---- Utilidades compartidas ---- */
+  const formatoPesos = v => "$" + Number(v || 0).toLocaleString("es-CO");
+  const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const textoRecargo = z => z.recargo === 0 ? "Sin recargo" : (z.recargo == null || z.recargo === "") ? "Recargo a confirmar" : "Recargo " + formatoPesos(z.recargo);
+  const normalizarWhatsapp = t => { let d = String(t || "").replace(/\D/g, ""); if (d.length === 10 && d.startsWith("3")) d = "57" + d; return d; };
+
+  return { modo, cargar, guardar, restablecer, sesionActual, iniciarSesion, cerrarSesion, recuperarClave, alRecuperarClave, cambiarClave, subirFoto,
+           formatoPesos, esc, textoRecargo, normalizarWhatsapp, fusionar, clonar };
+})();
