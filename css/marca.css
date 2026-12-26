@@ -30,6 +30,8 @@ a{color:inherit}
 :focus-visible{outline:2px solid var(--texto);outline-offset:3px;border-radius:6px}
 ::selection{background:var(--blush);color:var(--carbon)}
 html{accent-color:var(--texto);caret-color:var(--texto)}
+/* Página y panel: sin animaciones si la persona pidió reducir el movimiento */
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 
 .rotulo{font:400 13px/1.4 var(--f-principal);letter-spacing:.42em;text-transform:uppercase;margin:0 0 18px}
 
