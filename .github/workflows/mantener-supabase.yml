@@ -22,7 +22,7 @@ jobs:
       - name: Leer el contenido de la página en Supabase
         run: |
           URL=$(grep -o 'https://[a-z0-9]*\.supabase\.co' js/config.js | head -1)
-          KEY=$(grep -o 'sb_publishable_[A-Za-z0-9_-]*' js/config.js | head -1)
+          KEY=$(grep -o 'sb_publishable_[A-Za-z0-9_-]\{20,\}' js/config.js | head -1)
           if [ -z "$URL" ] || [ -z "$KEY" ]; then echo "No encontré la URL o la clave en js/config.js"; exit 1; fi
           CODIGO=$(curl -s -o respuesta.json -w "%{http_code}" -H "apikey: $KEY" "$URL/rest/v1/contenido?id=eq.sitio&select=id")
           echo "Respuesta de Supabase: HTTP $CODIGO"
