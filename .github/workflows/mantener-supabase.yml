@@ -1,0 +1,33 @@
+# Consulta diaria a Supabase para que el proyecto gratuito no se pause por inactividad.
+# Supabase pausa los proyectos gratuitos con muy poca actividad durante una semana:
+# https://supabase.com/docs/guides/platform/free-project-pausing
+# Solo LEE el contenido público de la página (la misma consulta que hace cada visitante).
+# Usa la URL y la clave publicable que ya están en js/config.js (son públicas por diseño).
+name: Mantener Supabase activo
+
+on:
+  schedule:
+    - cron: "17 11 * * *"   # todos los días, 11:17 UTC (6:17 a. m. en Colombia)
+  workflow_dispatch:          # permite ejecutarla a mano desde la pestaña Actions
+
+permissions:
+  contents: read
+
+jobs:
+  consulta:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Leer el contenido de la página en Supabase
+        run: |
+          URL=$(grep -o 'https://[a-z0-9]*\.supabase\.co' js/config.js | head -1)
+          KEY=$(grep -o 'sb_publishable_[A-Za-z0-9_-]*' js/config.js | head -1)
+          if [ -z "$URL" ] || [ -z "$KEY" ]; then echo "No encontré la URL o la clave en js/config.js"; exit 1; fi
+          CODIGO=$(curl -s -o respuesta.json -w "%{http_code}" -H "apikey: $KEY" "$URL/rest/v1/contenido?id=eq.sitio&select=id")
+          echo "Respuesta de Supabase: HTTP $CODIGO"
+          cat respuesta.json; echo
+          if [ "$CODIGO" != "200" ]; then
+            echo "::error::Supabase no respondió bien (HTTP $CODIGO). Si el proyecto está pausado, reactívalo en el panel de Supabase."
+            exit 1
+          fi
