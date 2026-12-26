@@ -116,7 +116,7 @@ window.SOMA_BASE = {
   ],
 
   contacto: {
-    whatsapp: "",      // Solo dígitos con indicativo, ej. 573001234567
+    whatsapp: "573142718326",   // WhatsApp de Paola (57 + celular). Se cambia desde el panel → Contacto
     correo: "",
     horario: "",
     instagram: "",     // URL completa
