@@ -214,6 +214,7 @@ section{padding:96px 0}
 .consent{display:flex;gap:10px;align-items:flex-start;font-size:13px;line-height:1.45;margin:10px 0}
 .consent input{margin-top:3px;width:18px;height:18px;accent-color:var(--texto);flex:none}
 .resumen .btn{width:100%;min-height:46px}
+.ayuda-envio{display:block;text-align:center;font-size:13px;margin-top:8px}
 .chat-pie{padding:10px 16px 14px;font-size:12px;border-top:1px solid rgba(163,143,133,.3)}
 .aviso-demo{position:fixed;left:16px;bottom:16px;z-index:44;background:var(--crema);border:1px solid var(--taupe);border-radius:12px;padding:8px 14px;font-size:12px;max-width:280px}
 @media (max-width:760px){.aviso-demo{bottom:84px}}
@@ -587,12 +588,14 @@ section{padding:96px 0}
     r.innerHTML = `<dl><dt>Servicio</dt><dd>${esc(detalle)}</dd><dt>Paciente</dt><dd>${esc(edad)}</dd><dt>Zona</dt><dd>${esc(zona.nombre)}</dd><dt>Horario</dt><dd>${esc(franja)}</dd><dt>Valor</dt><dd>${esc(valor)}</dd></dl>
       <label class="consent"><input type="checkbox"> <span>Autorizo a SOMA a usar estos datos solo para gestionar mi cita, según la ${ct.politicaDatosUrl ? `<a href="${esc(ct.politicaDatosUrl)}" target="_blank" rel="noopener">Política de tratamiento de datos</a>` : "Política de tratamiento de datos"}.</span></label>
       <a class="btn btn-oscuro" aria-disabled="true" target="_blank" rel="noopener">Enviar por WhatsApp</a>
+      <small class="ayuda-envio" aria-live="polite">Marca la casilla de autorización para poder enviar.</small>
       <div class="opciones" style="margin-top:8px"><button type="button">Empezar de nuevo</button></div>`;
     cuerpo.appendChild(r); bajar();
     const texto = `Hola Paola, quiero agendar una sesión a domicilio.\n• Servicio: ${detalle}\n• Paciente: ${edad}\n• Zona: ${zona.nombre}\n• Horario preferido: ${franja}\n• Valor de referencia: ${valor}`;
     const enviar = r.querySelector("a.btn"), acepto = r.querySelector("input");
     enviar.href = waLink(texto);
-    acepto.addEventListener("change", () => enviar.setAttribute("aria-disabled", acepto.checked ? "false" : "true"));
+    const ayuda = r.querySelector(".ayuda-envio");
+    acepto.addEventListener("change", () => { enviar.setAttribute("aria-disabled", acepto.checked ? "false" : "true"); ayuda.hidden = acepto.checked; });
     r.querySelector(".opciones button").onclick = () => iniciar();
   }
   function preguntas() {
