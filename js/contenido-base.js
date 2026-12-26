@@ -101,6 +101,7 @@ window.SOMA_BASE = {
   chat: {
     saludo: "Hola, soy el asistente de SOMA. Te ayudo a solicitar tu sesión a domicilio en menos de un minuto.",
     edades: ["Bebé o niño", "Adulto", "Adulto mayor"],
+    quienEscribe: ["Soy el paciente", "Soy su representante o familiar autorizado"],
     franjas: ["Mañana", "Tarde", "Lo antes posible"]
   },
 
@@ -112,7 +113,7 @@ window.SOMA_BASE = {
     { pregunta: "¿Qué incluye la terapia respiratoria?", respuesta: "Manejo de pacientes traqueostomizados, con ventilación mecánica o con mal manejo de secreciones, además de lavados nasales y nebulizaciones." },
     { pregunta: "¿Debo tener equipos en casa?", respuesta: "No. Llevamos los equipos indicados para tu tratamiento." },
     { pregunta: "¿Cómo agendo una sesión?", respuesta: "Desde el chat de esta página o por WhatsApp. Te confirmamos día, hora y valor final según tu zona." },
-    { pregunta: "¿Es un servicio de urgencias?", respuesta: "No. Si se trata de una emergencia, comunícate de inmediato con la línea 123." }
+    { pregunta: "¿Es un servicio de urgencias?", respuesta: "No. SOMA presta terapias programadas a domicilio y no atiende WhatsApp las 24 horas. Si se trata de una emergencia, llama de inmediato a la línea 123 o acude al servicio de urgencias más cercano." }
   ],
 
   contacto: {
@@ -120,7 +121,20 @@ window.SOMA_BASE = {
     correo: "",
     horario: "",
     instagram: "",     // URL completa
-    politicaDatosUrl: ""
+    politicaDatosUrl: "politica-datos.html"
+  },
+
+  // Datos legales (Ley 1581/2012, Decreto 1377/2013). Llenan la política y los avisos. Ver docs/legal/.
+  legal: {
+    borrador: true,                 // true = la política muestra "Borrador pendiente de revisión por un abogado"
+    nombreCompleto: "",             // Nombre completo de la responsable (vacío = se usa paola.nombre en los avisos)
+    documento: "",                  // Cédula o NIT
+    direccion: "",                  // Dirección para notificaciones
+    fechaVigencia: "",              // Ej. "15 de enero de 2027"
+    version: "1",
+    historiaClinica: "",            // Medio donde se lleva la historia clínica
+    paisHistoriaClinica: "",        // País del software de historia clínica, si aplica
+    plazoChats: ""                  // Plazo de conservación de chats de WhatsApp (el borrador propone 6 meses)
   },
 
   cierre: {

@@ -224,6 +224,18 @@ section{padding:96px 0}
 .consent input{margin-top:3px;width:18px;height:18px;accent-color:var(--texto);flex:none}
 .resumen .btn{width:100%;min-height:46px}
 .ayuda-envio{display:block;text-align:center;font-size:13px;margin-top:8px}
+.consent b{font-weight:500}
+.detalles-datos{font-size:13px;line-height:1.5;margin:0 0 12px}
+.detalles-datos summary{cursor:pointer;text-decoration:underline;text-underline-offset:3px;min-height:32px;display:flex;align-items:center}
+.detalles-datos ul{padding-left:18px;margin:6px 0 0}
+.detalles-datos li{margin-bottom:6px}
+.detalles-datos p{margin:6px 0 0}
+/* Rótulo de imágenes generadas con IA (Ley 1480 art. 30: evitar que se tomen por pacientes reales) */
+.rotulo-ia{position:absolute;left:14px;bottom:14px;z-index:2;background:rgba(236,234,226,.9);color:var(--texto);font:400 12px/1 var(--f-texto);padding:7px 10px;border-radius:999px}
+.arco .rotulo-ia{left:50%;transform:translateX(-50%);bottom:22px}
+.servicio-foto{position:relative}
+.aviso-privacidad{grid-column:1/-1;font-size:13px;line-height:1.6;margin:0;max-width:820px}
+.aviso-privacidad a{text-decoration:underline;text-underline-offset:3px}
 .chat-pie{padding:10px 16px 14px;font-size:12px;border-top:1px solid rgba(163,143,133,.3)}
 .aviso-demo{position:fixed;left:16px;bottom:16px;z-index:44;background:var(--crema);border:1px solid var(--taupe);border-radius:12px;padding:8px 14px;font-size:12px;max-width:280px}
 @media (max-width:760px){.aviso-demo{bottom:84px}}
@@ -270,7 +282,7 @@ section{padding:96px 0}
         </div>
         <ul class="sellos" id="sellos"></ul>
       </div>
-      <div class="arco" id="foto-inicio" role="img" aria-label="Fisioterapeuta atendiendo a un paciente en su casa"></div>
+      <div class="arco" id="foto-inicio" role="img" aria-label="Imagen ilustrativa: fisioterapeuta atendiendo a un paciente en su casa"></div>
     </div>
   </section>
 
@@ -382,7 +394,8 @@ section{padding:96px 0}
       <h4>SOMA</h4>
       <ul id="enlaces"></ul>
     </div>
-    <p class="legal">© <span id="anio"></span> SOMA · <span data-t="paola.nombre"></span>. En caso de emergencia médica llama a la línea 123.</p>
+    <p class="aviso-privacidad" id="aviso-privacidad"></p>
+    <p class="legal">© <span id="anio"></span> SOMA · <span id="identidad"></span>. Algunas imágenes son ilustrativas y fueron creadas con inteligencia artificial; la foto de «Sobre Paola» es real. En caso de emergencia médica llama a la línea 123.</p>
   </div>
 </footer>
 
@@ -401,7 +414,7 @@ section{padding:96px 0}
     <button class="cerrar" id="cerrar-chat" aria-label="Cerrar chat">×</button>
   </div>
   <div class="chat-cuerpo" id="chat-cuerpo" aria-live="polite"></div>
-  <div class="chat-pie">Este chat no reemplaza una valoración profesional. Emergencias: línea 123.</div>
+  <div class="chat-pie" id="chat-pie">Este chat no reemplaza una valoración profesional ni es un servicio de urgencias. En una emergencia llama a la línea 123.</div>
 </div>
 
 <script src="js/config.js"></script>
@@ -428,6 +441,10 @@ section{padding:96px 0}
     ? `<img src="${esc(url)}" alt="">`
     : `<div class="foto-pendiente"><div><img src="assets/isotipo.svg" alt="">${demo ? `<small>${nota}</small>` : ""}</div></div>`;
   foto($("#foto-inicio"), C.fotos.inicio, "Foto real: Paola llegando a casa de un paciente con sus equipos");
+  // Fotos generadas con IA que vienen con el sitio: se rotulan. Si Paola sube fotos reales desde el panel, el rótulo desaparece solo.
+  const ILUSTRATIVAS = new Set(["assets/fotos/inicio.jpg", "assets/fotos/fisica.jpg", "assets/fotos/respiratoria.jpg", "assets/fotos/descarga.jpg"]);
+  const rotuloIA = url => ILUSTRATIVAS.has(url) ? `<span class="rotulo-ia" title="Imagen ilustrativa creada con inteligencia artificial. No muestra a pacientes reales ni a la fisioterapeuta de SOMA.">Imagen ilustrativa</span>` : "";
+  $("#foto-inicio").insertAdjacentHTML("beforeend", rotuloIA(C.fotos.inicio));
   foto($("#foto-paola"), C.fotos.paola, "Retrato real de Paola, luz natural y uniforme de la marca");
   if (!C.fotos.paola && !demo) {
     $("#foto-paola").classList.add("marca");
@@ -476,7 +493,7 @@ section{padding:96px 0}
 
   $("#lista-servicios").innerHTML = servicios.map(s => `
     <article class="servicio">
-      ${s.foto ? `<div class="servicio-foto"><img src="${esc(s.foto)}" alt="" loading="lazy" style="object-position:${esc(s.fotoEncuadre || "center")}"></div>` : ""}
+      ${s.foto ? `<div class="servicio-foto"><img src="${esc(s.foto)}" alt="" loading="lazy" style="object-position:${esc(s.fotoEncuadre || "center")}">${rotuloIA(s.foto)}</div>` : ""}
       <h3>${esc(s.nombre)}</h3>
       <p>${esc(s.descripcion)}</p>
       <ul>${(s.incluye || []).filter(Boolean).map(i => `<li>${esc(i)}</li>`).join("")}</ul>
@@ -525,6 +542,13 @@ section{padding:96px 0}
   $("#enlaces").innerHTML = `<li><a href="#servicios">Servicios</a></li><li><a href="#cobertura">Cobertura</a></li>` +
     (ct.politicaDatosUrl ? `<li><a href="${esc(ct.politicaDatosUrl)}">Política de tratamiento de datos</a></li>` : "") +
     (ct.instagram ? `<li><a href="${esc(ct.instagram)}" target="_blank" rel="noopener">Instagram</a></li>` : "");
+
+  /* Identificación y aviso de privacidad (Ley 1480 art. 50; Decreto 1377 arts. 14-15) */
+  const lg = C.legal || {}, responsable = lg.nombreCompleto || C.paola.nombre;
+  $("#identidad").textContent = [responsable + (C.paola.cargo ? ", " + C.paola.cargo.toLowerCase() : ""), lg.documento, lg.direccion].filter(Boolean).join(" · ");
+  const enlacePolitica = ct.politicaDatosUrl ? `<a href="${esc(ct.politicaDatosUrl)}">Política de tratamiento de datos</a>` : "Política de tratamiento de datos";
+  $("#aviso-privacidad").innerHTML = `<b>Aviso de privacidad.</b> Tus datos los trata ${esc(responsable)} (SOMA)${lg.documento ? ", " + esc(lg.documento) : ""}, solo para agendar y prestar tu terapia. Darnos datos de salud es voluntario. Esta página no guarda tus datos; los recibimos por WhatsApp (servidores fuera de Colombia). Conoce tus derechos en la ${enlacePolitica}${ct.correo ? " · " + esc(ct.correo) : ""}.`;
+  if (ct.horario) $("#chat-pie").textContent = `Este chat no reemplaza una valoración profesional ni es un servicio de urgencias. Respondemos WhatsApp en ${ct.horario}. En una emergencia llama a la línea 123.`;
   // Sin número configurado, wa.me abre WhatsApp sin destinatario: se ocultan esos botones (queda el chat)
   document.querySelectorAll("[data-wa]").forEach(a => {
     if (!wa) { a.hidden = true; return; }
@@ -569,12 +593,24 @@ section{padding:96px 0}
     preguntarServicio();
   }
   function preguntarServicio() {
+    // Camino sin datos sensibles (Decreto 1377 art. 6): agendar no puede depender de contar la condición de salud
+    if (wa) msj("Si prefieres no contarnos aquí qué servicio necesitas, puedes escribirnos directo por WhatsApp. Te damos información general y precios.");
     msj("¿Qué necesitas?");
-    opciones([...servicios.map(s => ({ t: s.nombre, v: s })), { t: "Tengo una pregunta", v: "faq" }], v => v === "faq" ? preguntas() : elegirServicio(v));
+    opciones([...servicios.map(s => ({ t: s.nombre, v: s })), { t: "Tengo una pregunta", v: "faq" }, ...(wa ? [{ t: "Prefiero escribir por WhatsApp", v: "wa" }] : [])], v => {
+      if (v === "faq") return preguntas();
+      if (v === "wa") return enlaceWhatsapp("Hola Paola, quiero información sobre las terapias a domicilio de SOMA.");
+      elegirServicio(v);
+    });
+  }
+  function enlaceWhatsapp(texto) {
+    msj("Te dejo el enlace directo:");
+    const a = document.createElement("a"); a.className = "btn btn-oscuro"; a.style.alignSelf = "flex-start";
+    a.textContent = "Abrir WhatsApp"; a.href = waLink(texto); a.target = "_blank"; a.rel = "noopener";
+    cuerpo.appendChild(a); bajar();
   }
   function elegirServicio(s) {
     estado.servicio = s;
-    if (s.avisoEmergencia) msj("Si el paciente presenta dificultad respiratoria grave en este momento, llama de inmediato a la línea 123.", "bot", "aviso");
+    if (s.avisoEmergencia) msj("Si el paciente presenta dificultad respiratoria grave en este momento, llama de inmediato a la línea 123. SOMA no atiende urgencias y no responde WhatsApp las 24 horas. Si el paciente usa ventilador u oxígeno en casa, ten a mano el plan de emergencia de su EPS o de su proveedor de equipos.", "bot", "aviso");
     if (s.precios.length > 1) { msj("¿Qué opción prefieres?"); opciones(s.precios.map(p => ({ t: `${p.etiqueta} · ${fmt(p.valor)}`, v: p })), p => { estado.precio = p; preguntarEdad(); }); }
     else { estado.precio = s.precios[0]; preguntarEdad(); }
   }
@@ -588,21 +624,42 @@ section{padding:96px 0}
       preguntarFranja();
     });
   }
-  function preguntarFranja() { msj("¿Qué horario te queda mejor?"); opciones(C.chat.franjas.filter(Boolean), v => { estado.franja = v; resumen(); }); }
+  function preguntarFranja() { msj("¿Qué horario te queda mejor?"); opciones(C.chat.franjas.filter(Boolean), v => { estado.franja = v; preguntarQuien(); }); }
+  // Quién autoriza (Ley 1581 art. 7 y Decreto 1377 art. 12: menores y terceros)
+  function preguntarQuien() {
+    const quien = (C.chat.quienEscribe || []).filter(Boolean);
+    if (!quien.length) { estado.quien = ""; return resumen(); }
+    msj("¿Quién escribe?"); opciones(quien, v => { estado.quien = v; resumen(); });
+  }
   function resumen() {
-    const { servicio, precio, edad, zona, franja } = estado;
+    const { servicio, precio, edad, zona, franja, quien } = estado;
+    const lg = C.legal || {}, responsable = lg.nombreCompleto || C.paola.nombre;
+    const politica = ct.politicaDatosUrl ? `<a href="${esc(ct.politicaDatosUrl)}" target="_blank" rel="noopener">Política de datos</a>` : "Política de datos";
+    const datoResp = [responsable + ", fisioterapeuta, marca SOMA", lg.documento, lg.direccion, ct.correo, wa ? "WhatsApp +" + wa.replace(/^(57)(\d{3})(\d{3})(\d{4})$/, "$1 $2 $3 $4") : ""].filter(Boolean).map(esc).join(" · ");
     const detalle = servicio.precios.length > 1 ? `${servicio.nombre} (${precio.etiqueta})` : servicio.nombre;
     const valor = zona.recargo > 0 ? `${fmt(precio.valor + Number(zona.recargo))} (incluye recargo de ${fmt(zona.recargo)})`
                 : zona.recargo == null ? `${fmt(precio.valor)} + recargo por movilidad` : fmt(precio.valor);
     msj("Listo. Revisa tu solicitud y envíala por WhatsApp; Paola te confirma día y hora.");
     const r = document.createElement("div"); r.className = "resumen";
     r.innerHTML = `<dl><dt>Servicio</dt><dd>${esc(detalle)}</dd><dt>Paciente</dt><dd>${esc(edad)}</dd><dt>Zona</dt><dd>${esc(zona.nombre)}</dd><dt>Horario</dt><dd>${esc(franja)}</dd><dt>Valor</dt><dd>${esc(valor)}</dd></dl>
-      <label class="consent"><input type="checkbox"> <span>Autorizo a SOMA a usar estos datos solo para gestionar mi cita, según la ${ct.politicaDatosUrl ? `<a href="${esc(ct.politicaDatosUrl)}" target="_blank" rel="noopener">Política de tratamiento de datos</a>` : "Política de tratamiento de datos"}.</span></label>
+      <label class="consent"><input type="checkbox"> <span>Autorizo a ${esc(responsable)} (SOMA) a tratar los datos de esta solicitud, <b>incluidos datos de salud</b> (el servicio que necesito y para quién es), para agendar y prestar la terapia, y a recibirlos por <b>WhatsApp</b>, cuyos servidores están fuera de Colombia. Sé que <b>darlos es voluntario</b>. Si la sesión es para otra persona o para un menor, declaro que soy su representante o que tengo su autorización. ${politica}</span></label>
+      <details class="detalles-datos"><summary>Ver detalles</summary>
+        <p><b>Lo que debes saber antes de enviar</b></p>
+        <ul>
+          <li><b>Quién recibe tus datos:</b> ${datoResp}.</li>
+          <li><b>Qué datos son sensibles:</b> el tipo de terapia y para quién es pueden revelar una condición de salud. No estás obligado a darlos: puedes escribirnos por WhatsApp sin indicar el servicio.</li>
+          <li><b>Para qué:</b> solo para coordinar tu cita, prestarte el servicio, llevar tu historia clínica y comunicarnos contigo sobre tu atención. No los vendemos ni los usamos para publicidad.</li>
+          <li><b>Cómo viajan:</b> esta página no guarda tus datos. Al tocar «Enviar por WhatsApp» se abre WhatsApp con un mensaje que tú envías. WhatsApp (Meta) procesa los mensajes en servidores fuera de Colombia.</li>
+          <li><b>Tus derechos:</b> conocer, actualizar, corregir y pedir que borremos tus datos; pedir prueba de esta autorización; revocarla; y quejarte ante la Superintendencia de Industria y Comercio${ct.correo ? `. Escríbenos a ${esc(ct.correo)} o por WhatsApp` : ". Escríbenos por WhatsApp"}.</li>
+        </ul>
+      </details>
       <a class="btn btn-oscuro" aria-disabled="true" target="_blank" rel="noopener">Enviar por WhatsApp</a>
       <small class="ayuda-envio" aria-live="polite">Marca la casilla de autorización para poder enviar.</small>
       <div class="opciones" style="margin-top:8px"><button type="button">Empezar de nuevo</button></div>`;
     cuerpo.appendChild(r); bajar();
-    const texto = `Hola Paola, quiero agendar una sesión a domicilio.\n• Servicio: ${detalle}\n• Paciente: ${edad}\n• Zona: ${zona.nombre}\n• Horario preferido: ${franja}\n• Valor de referencia: ${valor}`;
+    // La última línea queda en el chat de WhatsApp como prueba de la autorización (Ley 1581 art. 9)
+    const autorizo = `• Autorizo el tratamiento de estos datos, incluidos datos de salud, según la Política de datos de SOMA (v${lg.version || "1"}${lg.fechaVigencia ? ", " + lg.fechaVigencia : ""}).${quien ? " Escribo como: " + quien + "." : ""}`;
+    const texto = `Hola Paola, quiero agendar una sesión a domicilio.\n• Servicio: ${detalle}\n• Paciente: ${edad}\n• Zona: ${zona.nombre}\n• Horario preferido: ${franja}\n• Valor de referencia: ${valor}\n${autorizo}`;
     const enviar = r.querySelector("a.btn"), acepto = r.querySelector("input");
     enviar.href = waLink(texto);
     const ayuda = r.querySelector(".ayuda-envio");
