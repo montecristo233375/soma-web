@@ -97,8 +97,25 @@ input[type=number],input[type=date],input[type=time],input[type=search]{width:10
 
 /* Insignia de solicitudes nuevas en el menú */
 .insignia{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 6px;border-radius:999px;background:var(--texto);color:var(--crema);font:500 12px/1 var(--f-texto);margin-left:auto}
-.grupo-nav{font:400 11px/1 var(--f-principal);letter-spacing:.28em;text-transform:uppercase;margin:16px 14px 6px;color:var(--texto);opacity:.8}
-.grupo-nav:first-child{margin-top:2px}
-@media (max-width:860px){.grupo-nav{align-self:center;margin:0 4px 0 10px;white-space:nowrap}}
 .g-alinea{padding-top:28px}
 @media (max-width:640px){.g-alinea{padding-top:0;justify-items:start}}
+
+/* Menú corto: separador, pestañas de categoría y secciones apiladas */
+.sep-nav{border:none;border-top:1px solid rgba(163,143,133,.45);margin:10px 14px;width:auto}
+.pestanas{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 26px;padding-bottom:16px;border-bottom:1px solid rgba(163,143,133,.35)}
+.pestana{border:1px solid rgba(78,60,54,.35);background:transparent;color:var(--texto);border-radius:999px;padding:0 16px;min-height:40px;font:400 14px var(--f-texto);cursor:pointer}
+.pestana:hover{background:var(--nude)}
+.pestana[aria-selected="true"]{background:var(--texto);color:var(--crema);border-color:var(--texto)}
+.bloque-sec{margin:0 0 40px;scroll-margin-top:90px}
+.bloque-sec + .bloque-sec{padding-top:30px;border-top:1px solid rgba(163,143,133,.35)}
+.sub-tit{font:400 13px/1.4 var(--f-principal);letter-spacing:.28em;text-transform:uppercase;color:var(--texto);margin:0 0 6px}
+.bloque-sec > p.ayuda{margin:0 0 20px;max-width:640px}
+@media (max-width:860px){
+  /* En celular todo el menú queda a la vista: 6 opciones en 3 columnas, sin deslizar */
+  .app .lateral nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;overflow:visible}
+  .app .lateral button{justify-content:center;padding:9px 4px;white-space:nowrap}
+  .lateral .insignia{margin-left:2px;min-width:20px;height:20px}
+  .sep-nav{display:none}
+  .pestanas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+  .pestana{padding:6px 8px;line-height:1.25}
+}

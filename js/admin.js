@@ -4,30 +4,36 @@
   const D = window.SomaDatos, esc = D.esc, fmt = D.formatoPesos;
   const $ = s => document.querySelector(s);
   const principal = $("#principal");
+  history.scrollRestoration = "manual";   // el panel decide dónde queda el scroll al abrir una sección
   let C = null, guardado = "", seccion = "resumen";
 
-  // Gestión diaria (js/gestion.js): Resumen es la entrada del panel
+  // Menú corto: 4 herramientas del día a día + 2 categorías con pestañas
   const GESTION = ["resumen", "solicitudes", "agenda", "pacientes"];
-  const SECCIONES = [
-    ["#", "Mi consulta"],
+  const MENU = [
     ["resumen", "Resumen"],
     ["solicitudes", "Solicitudes"],
     ["agenda", "Agenda"],
-    ["pacientes", "Pacientes y cartera"],
-    ["#", "Página web"],
-    ["servicios", "Servicios y precios"],
-    ["zonas", "Zonas y recargos"],
-    ["contacto", "Contacto"],
-    ["paola", "Sobre Paola"],
-    ["fotos", "Fotos"],
-    ["textos", "Textos de la página"],
-    ["chat", "Chat"],
-    ["faq", "Preguntas frecuentes"],
-    ["resenas", "Reseñas"],
-    ["#", "Configuración"],
-    ["legal", "Datos legales"],
-    ["avanzado", "Copia de seguridad"]
+    ["pacientes", "Pacientes"],
+    ["#", ""],
+    ["pagina", "Mi página"],
+    ["ajustes", "Ajustes"]
   ];
+  // Cada pestaña agrupa secciones del editor (VISTAS) que se muestran una debajo de otra
+  const CATEGORIAS = {
+    pagina: { titulo: "Mi página", ayuda: "Lo que cambies aquí se ve en la página web cuando pulses «Guardar cambios».", pestanas: [
+      ["p-servicios", "Servicios y zonas", ["servicios", "zonas"]],
+      ["p-sobre", "Sobre mí y fotos", ["paola", "fotos"]],
+      ["p-textos", "Textos y preguntas", ["textos", "faq", "resenas"]],
+      ["p-contacto", "Contacto y chat", ["contacto", "chat"]]
+    ] },
+    ajustes: { titulo: "Ajustes", ayuda: "Datos para la política de privacidad y copias de seguridad del contenido.", pestanas: [
+      ["a-legal", "Datos legales", ["legal"]],
+      ["a-copia", "Copia de seguridad", ["avanzado"]]
+    ] }
+  };
+  const PESTANAS = {};   // id de pestaña -> { cat, titulo, secs }
+  for (const [cat, c] of Object.entries(CATEGORIAS)) for (const [id, t, secs] of c.pestanas) PESTANAS[id] = { cat, titulo: t, secs };
+  const pestanaDe = sec => Object.keys(PESTANAS).find(id => PESTANAS[id].secs.includes(sec));
 
   const NUEVOS = {
     texto: () => "",
@@ -179,7 +185,7 @@
     },
 
     chat() {
-      return cab("Chat", "El chat muestra servicios, precios y preguntas frecuentes, y para agendar solo pide zona y horario. El mensaje a WhatsApp no lleva datos de salud: los detalles del caso se hablan directamente contigo.") +
+      return cab("Chat", "El chat muestra servicios, precios y preguntas frecuentes. Para agendar pide zona, horario, nombre y celular: la solicitud llega a «Solicitudes» y a tu WhatsApp. No pide datos de salud.") +
         tarjeta("Mensajes y opciones",
           campo("Saludo", "chat.saludo", { tipo: "textarea", filas: 2 }) +
           listaTextos("Opciones de horario", "chat.franjas", { txt: "Agregar opción", ph: "Ej. Mañana" }));
@@ -224,24 +230,35 @@
 
   /* ---------- Render ---------- */
   function renderNav() {
-    $("#nav").innerHTML = SECCIONES.map(([k, t]) => k === "#" ? `<p class="grupo-nav">${t}</p>`
-      : `<button type="button" data-sec="${k}" ${k === seccion ? 'aria-current="true"' : ""}>${t}</button>`).join("");
+    const actual = enGestion() ? seccion : PESTANAS[seccion]?.cat;
+    $("#nav").innerHTML = MENU.map(([k, t]) => k === "#" ? `<hr class="sep-nav">`
+      : `<button type="button" data-sec="${k}" ${k === actual ? 'aria-current="true"' : ""}>${t}</button>`).join("");
     window.SomaGestion.actualizarInsignia();
   }
   const enGestion = () => GESTION.includes(seccion);
   const ctxGestion = { contenido: () => C, toast: m => toast(m), irA: k => irA(k), activo: () => enGestion() };
   function render() {
     if (enGestion()) return window.SomaGestion.montar(seccion, principal, ctxGestion);
-    const sinWa = !D.normalizarWhatsapp(C.contacto.whatsapp)
-      ? `<div class="aviso alerta" role="status"><b>Falta el número de WhatsApp.</b> Sin él, los botones de WhatsApp no aparecen en la página y el chat no puede enviar solicitudes. ${seccion === "contacto" ? "Agrégalo abajo." : `<button type="button" class="enlace" data-sec-ir="contacto" style="display:inline;margin:0;padding:0">Agregarlo en Contacto</button>`}</div>`
+    const pe = PESTANAS[seccion], cat = CATEGORIAS[pe.cat];
+    const sinWa = pe.cat === "pagina" && !D.normalizarWhatsapp(C.contacto.whatsapp)
+      ? `<div class="aviso alerta" role="status"><b>Falta el número de WhatsApp.</b> Sin él, los botones de WhatsApp no aparecen en la página y el chat no puede enviar solicitudes. ${pe.secs.includes("contacto") ? "Agrégalo abajo." : `<button type="button" class="enlace" data-sec-ir="contacto" style="display:inline;margin:0;padding:0">Agregarlo en Contacto</button>`}</div>`
       : "";
-    principal.innerHTML = sinWa + VISTAS[seccion]();
+    const pestanas = `<div class="pestanas" role="tablist" aria-label="${cat.titulo}">${cat.pestanas.map(([id, t]) =>
+      `<button type="button" role="tab" class="pestana" data-sec-ir="${id}" aria-selected="${id === seccion}">${t}</button>`).join("")}</div>`;
+    // Cada sección conserva su texto de ayuda; su título pasa a ser subtítulo
+    const cuerpo = pe.secs.map(k => `<section class="bloque-sec" id="sec-${k}">${VISTAS[k]().replace(/^<h1>(.*?)<\/h1>/, '<h2 class="sub-tit">$1</h2>')}</section>`).join("");
+    principal.innerHTML = `<h1>${cat.titulo}</h1>` + pestanas + sinWa + cuerpo;
   }
   function irA(k) {
-    if (!VISTAS[k] && !GESTION.includes(k)) k = "resumen";
+    let ancla = null;
+    if (CATEGORIAS[k]) k = CATEGORIAS[k].pestanas[0][0];                  // "pagina" -> primera pestaña
+    else if (VISTAS[k]) { ancla = k; k = pestanaDe(k); }                   // nombres anteriores (ej. #servicios, «Agregarlo en Contacto»)
+    if (!PESTANAS[k] && !GESTION.includes(k)) k = "resumen";
     seccion = k; renderNav(); render();
     history.replaceState(null, "", "#" + k);
-    principal.focus({ preventScroll: true }); scrollTo(0, 0);
+    principal.focus({ preventScroll: true });
+    const destino = ancla && PESTANAS[k].secs.indexOf(ancla) > 0 && document.getElementById("sec-" + ancla);
+    if (destino) requestAnimationFrame(() => destino.scrollIntoView()); else scrollTo(0, 0);
   }
 
   /* ---------- Cambios ---------- */
