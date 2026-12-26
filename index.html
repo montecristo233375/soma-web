@@ -513,7 +513,11 @@ section{padding:96px 0}
   $("#enlaces").innerHTML = `<li><a href="#servicios">Servicios</a></li><li><a href="#cobertura">Cobertura</a></li>` +
     (ct.politicaDatosUrl ? `<li><a href="${esc(ct.politicaDatosUrl)}">Política de tratamiento de datos</a></li>` : "") +
     (ct.instagram ? `<li><a href="${esc(ct.instagram)}" target="_blank" rel="noopener">Instagram</a></li>` : "");
-  document.querySelectorAll("[data-wa]").forEach(a => { a.href = waLink("Hola Paola, quiero información sobre las terapias a domicilio de SOMA."); a.target = "_blank"; a.rel = "noopener"; });
+  // Sin número configurado, wa.me abre WhatsApp sin destinatario: se ocultan esos botones (queda el chat)
+  document.querySelectorAll("[data-wa]").forEach(a => {
+    if (!wa) { a.hidden = true; return; }
+    a.href = waLink("Hola Paola, quiero información sobre las terapias a domicilio de SOMA."); a.target = "_blank"; a.rel = "noopener";
+  });
 
   if (demo) document.body.insertAdjacentHTML("beforeend", '<div class="aviso-demo">Modo demostración: el contenido viene de este navegador. <a href="admin.html">Abrir panel</a></div>');
 

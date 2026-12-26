@@ -204,7 +204,12 @@
   function renderNav() {
     $("#nav").innerHTML = SECCIONES.map(([k, t]) => `<button type="button" data-sec="${k}" ${k === seccion ? 'aria-current="true"' : ""}>${t}</button>`).join("");
   }
-  function render() { principal.innerHTML = VISTAS[seccion](); }
+  function render() {
+    const sinWa = !D.normalizarWhatsapp(C.contacto.whatsapp)
+      ? `<div class="aviso alerta" role="status"><b>Falta el número de WhatsApp.</b> Sin él, los botones de WhatsApp no aparecen en la página y el chat no puede enviar solicitudes. ${seccion === "contacto" ? "Agrégalo abajo." : `<button type="button" class="enlace" data-sec-ir="contacto" style="display:inline;margin:0;padding:0">Agregarlo en Contacto</button>`}</div>`
+      : "";
+    principal.innerHTML = sinWa + VISTAS[seccion]();
+  }
   function irA(k) {
     if (!VISTAS[k]) k = "servicios";
     seccion = k; renderNav(); render();
@@ -238,6 +243,7 @@
   });
 
   principal.addEventListener("click", async e => {
+    const ir = e.target.closest("[data-sec-ir]"); if (ir) return irA(ir.dataset.secIr);
     const b = e.target.closest("[data-acc]"); if (!b) return;
     const acc = b.dataset.acc, p = b.dataset.p, i = +b.dataset.i;
     if (acc === "descargar") return descargarCopia();
