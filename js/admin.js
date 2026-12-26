@@ -170,12 +170,10 @@
     },
 
     chat() {
-      return cab("Chat", "El chat guía al paciente: servicio → para quién → zona → horario, y arma el mensaje de WhatsApp. Los servicios y zonas salen de sus propias secciones.") +
+      return cab("Chat", "El chat muestra servicios, precios y preguntas frecuentes, y para agendar solo pide zona y horario. El mensaje a WhatsApp no lleva datos de salud: los detalles del caso se hablan directamente contigo.") +
         tarjeta("Mensajes y opciones",
           campo("Saludo", "chat.saludo", { tipo: "textarea", filas: 2 }) +
-          listaTextos("Opciones de «¿Para quién es la sesión?»", "chat.edades", { txt: "Agregar opción", ph: "Ej. Adulto mayor" }) +
-          listaTextos("Opciones de horario", "chat.franjas", { txt: "Agregar opción", ph: "Ej. Mañana" }) +
-          listaTextos("Opciones de «¿Quién escribe?»", "chat.quienEscribe", { txt: "Agregar opción", ph: "Ej. Soy el paciente", ayuda: "Queda escrito en el mensaje de WhatsApp como prueba de quién autoriza (paciente o representante)." }));
+          listaTextos("Opciones de horario", "chat.franjas", { txt: "Agregar opción", ph: "Ej. Mañana" }));
     },
 
     faq() {
@@ -321,9 +319,7 @@
     const sinVacios = a => a.map(t => typeof t === "string" ? t.trim() : t).filter(Boolean);
     C.inicio.sellos = sinVacios(C.inicio.sellos);
     C.paola.credenciales = sinVacios(C.paola.credenciales);
-    C.chat.edades = sinVacios(C.chat.edades);
     C.chat.franjas = sinVacios(C.chat.franjas);
-    C.chat.quienEscribe = sinVacios(C.chat.quienEscribe || []);
     C.servicios.items.forEach(s => { s.incluye = sinVacios(s.incluye); s.nombre = s.nombre.trim(); });
     C.faq = C.faq.filter(f => f.pregunta.trim() || f.respuesta.trim());
     C.resenas = C.resenas.filter(r => r.texto.trim() || r.nombre.trim());
@@ -350,7 +346,6 @@
     // La política puede ser una página de este sitio (ej. politica-datos.html) o un enlace https://; nunca http: ni javascript:
     const pol = C.contacto.politicaDatosUrl;
     if (pol && !/^https:\/\//.test(pol) && !/^[\w./-]+(\.html?)?(#[\w-]*)?$/.test(pol)) e.push("El enlace de la Política de datos debe ser una página de este sitio (ej. politica-datos.html) o empezar por https://");
-    if (!C.chat.edades.length) e.push("El chat necesita al menos una opción de «¿Para quién?».");
     if (!C.chat.franjas.length) e.push("El chat necesita al menos una opción de horario.");
     C.faq.forEach((f, i) => { if (!f.pregunta.trim() || !f.respuesta.trim()) e.push(`La pregunta frecuente ${i + 1} está incompleta.`); });
     C.resenas.forEach((r, i) => { if (!r.texto.trim() || !r.nombre.trim()) e.push(`La reseña ${i + 1} necesita nombre y texto.`); });

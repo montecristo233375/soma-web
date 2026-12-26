@@ -101,8 +101,7 @@ window.SOMA_BASE = {
 
   chat: {
     saludo: "Hola, soy el asistente de SOMA. Te ayudo a solicitar tu sesión a domicilio en menos de un minuto.",
-    edades: ["Bebé o niño", "Adulto", "Adulto mayor"],
-    quienEscribe: ["Soy el paciente", "Soy su representante o familiar autorizado"],
+    // El chat ya no pregunta servicio ni para quién es: el mensaje a WhatsApp solo lleva zona y horario (sin datos de salud)
     franjas: ["Mañana", "Tarde", "Lo antes posible"]
   },
 
