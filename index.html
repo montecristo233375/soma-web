@@ -175,6 +175,7 @@ section{padding:96px 0}
 .pie ul{list-style:none;padding:0;margin:0;display:grid;gap:8px;font-size:15px}
 .pie a{text-decoration:none}.pie a:hover{text-decoration:underline}
 .pie .pendiente{color:var(--texto)}
+.enlace-chat{background:none;border:none;padding:0;color:inherit;font:inherit;cursor:pointer;text-decoration:underline;text-underline-offset:4px}
 .pie .legal{grid-column:1/-1;border-top:1px solid rgba(236,234,226,.2);padding-top:22px;font-size:13px}
 @media (max-width:760px){.pie .contenedor{grid-template-columns:1fr}}
 
@@ -505,6 +506,7 @@ section{padding:96px 0}
   const ct = C.contacto, wa = D.normalizarWhatsapp(ct.whatsapp);
   const pend = t => demo ? `<li><span class="pendiente">${t} pendiente</span></li>` : "";
   $("#contacto").innerHTML =
+    `<li><button type="button" class="enlace-chat" data-abrir-chat>Agendar por el chat</button></li>` +
     (wa ? `<li><a data-wa href="#">WhatsApp +${wa.replace(/^(57)(\d{3})(\d{3})(\d{4})$/, "$1 $2 $3 $4")}</a></li>` : pend("WhatsApp")) +
     (ct.correo ? `<li><a href="mailto:${esc(ct.correo)}">${esc(ct.correo)}</a></li>` : pend("Correo")) +
     (ct.horario ? `<li>${esc(ct.horario)}</li>` : pend("Horario"));
