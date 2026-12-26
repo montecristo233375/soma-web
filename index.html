@@ -40,8 +40,13 @@ section{padding:96px 0}
 .menu a{white-space:nowrap;text-decoration:none;font:400 12px/1 var(--f-principal);letter-spacing:.28em;text-transform:uppercase;padding:8px 0;border-bottom:1px solid transparent}
 .menu a:hover{border-color:var(--texto)}
 .cabecera .btn{min-height:44px;padding:0 22px}
-@media (max-width:1120px){.menu{display:none}}
-@media (max-width:560px){.cabecera .btn{display:none}.cabecera .contenedor{height:72px}.cabecera .logo img{height:40px}}
+.cabecera .acciones-cab{display:flex;gap:10px;align-items:center}
+.menu-boton{display:none}
+.menu-movil{position:absolute;left:0;right:0;top:100%;background:var(--crema);border-bottom:1px solid rgba(163,143,133,.35);box-shadow:0 18px 30px rgba(78,60,54,.12);padding:8px 24px 20px}
+.menu-movil a{display:flex;align-items:center;min-height:52px;text-decoration:none;font:400 13px/1 var(--f-principal);letter-spacing:.28em;text-transform:uppercase;border-bottom:1px solid rgba(78,60,54,.12)}
+@media (max-width:1120px){.menu{display:none}.menu-boton{display:inline-flex}}
+@media (min-width:1121px){.menu-movil{display:none!important}}
+@media (max-width:560px){.cabecera .btn-oscuro{display:none}.cabecera .contenedor{height:72px}.cabecera .logo img{height:40px}}
 
 /* Hero */
 .hero{padding:72px 0 96px}
@@ -222,8 +227,18 @@ section{padding:96px 0}
         <li><a href="#preguntas">Preguntas</a></li>
       </ul>
     </nav>
-    <button class="btn btn-oscuro" data-abrir-chat>Agendar sesión</button>
+    <div class="acciones-cab">
+      <button class="btn btn-oscuro" data-abrir-chat>Agendar sesión</button>
+      <button class="btn btn-suave menu-boton" id="menu-boton" aria-expanded="false" aria-controls="menu-movil">Menú</button>
+    </div>
   </div>
+  <nav class="menu-movil" id="menu-movil" aria-label="Menú" hidden>
+    <a href="#servicios">Servicios</a>
+    <a href="#como">Cómo funciona</a>
+    <a href="#paola">Sobre Paola</a>
+    <a href="#cobertura">Cobertura</a>
+    <a href="#preguntas">Preguntas</a>
+  </nav>
 </header>
 
 <main id="inicio">
@@ -490,6 +505,13 @@ section{padding:96px 0}
   document.querySelectorAll("[data-wa]").forEach(a => { a.href = waLink("Hola Paola, quiero información sobre las terapias a domicilio de SOMA."); a.target = "_blank"; a.rel = "noopener"; });
 
   if (demo) document.body.insertAdjacentHTML("beforeend", '<div class="aviso-demo">Modo demostración: el contenido viene de este navegador. <a href="admin.html">Abrir panel</a></div>');
+
+  /* ---------- Menú en celular y tableta ---------- */
+  const menuBtn = $("#menu-boton"), menuMovil = $("#menu-movil");
+  const ponerMenu = abierto => { menuMovil.hidden = !abierto; menuBtn.setAttribute("aria-expanded", String(abierto)); menuBtn.textContent = abierto ? "Cerrar" : "Menú"; };
+  menuBtn.addEventListener("click", () => ponerMenu(menuMovil.hidden));
+  menuMovil.addEventListener("click", e => { if (e.target.closest("a")) ponerMenu(false); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && !menuMovil.hidden) { ponerMenu(false); menuBtn.focus(); } });
 
   /* ---------- Chat guiado ---------- */
   const chat = $("#chat"), cuerpo = $("#chat-cuerpo"), lanzador = $("#lanzador");
