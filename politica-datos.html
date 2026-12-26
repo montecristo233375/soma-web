@@ -49,19 +49,11 @@ hr{border:none;border-top:1px solid rgba(78,60,54,.2);margin:32px 0}
 <tbody>
 <tr>
 <td><strong>Responsable</strong></td>
-<td>&lt;span class="campo" data-campo="legal.nombreCompleto</td>
-</tr>
-<tr>
-<td><strong>Documento</strong></td>
-<td><span class="campo" data-campo="legal.documento">[CÉDULA O NIT]</span></td>
+<td><span class="campo" data-campo="legal.nombreCompleto;paola.nombre">[NOMBRE COMPLETO]</span>, persona natural, que usa la marca SOMA</td>
 </tr>
 <tr>
 <td><strong>Domicilio</strong></td>
 <td>Cúcuta, Norte de Santander, Colombia</td>
-</tr>
-<tr>
-<td><strong>Dirección para notificaciones</strong></td>
-<td><span class="campo" data-campo="legal.direccion">[DIRECCIÓN PARA NOTIFICACIONES]</span></td>
 </tr>
 <tr>
 <td><strong>Correo electrónico</strong></td>
@@ -77,7 +69,7 @@ hr{border:none;border-top:1px solid rgba(78,60,54,.2);margin:32px 0}
 </tr>
 </tbody>
 </table></div>
-<p>En esta política, "SOMA", "nosotros" o "la responsable" se refieren a <span class="campo" data-campo="legal.nombreCompleto|paola.nombre">[NOMBRE COMPLETO]</span>.</p>
+<p>En esta política, "SOMA", "nosotros" o "la responsable" se refieren a <span class="campo" data-campo="legal.nombreCompleto;paola.nombre">[NOMBRE COMPLETO]</span>.</p>
 <h2>2. A quién aplica</h2>
 <p>A todas las personas cuyos datos personales recibe SOMA:
 - pacientes y posibles pacientes;
@@ -146,7 +138,7 @@ hr{border:none;border-top:1px solid rgba(78,60,54,.2);margin:32px 0}
 </tr>
 </tbody>
 </table></div>
-<p><strong>La página no guarda tus datos ni te pide datos de salud.</strong> El chat solo arma un mensaje con tu municipio y el horario que prefieres, que <strong>tú</strong> envías por WhatsApp. Si no lo envías, no recibimos nada. Los detalles de tu salud los hablas directamente con la fisioterapeuta por WhatsApp o en la visita, y antes de pedírtelos te solicitamos tu autorización.</p>
+<p><strong>La página web solo sirve para dar a conocer nuestros servicios y agendar citas. Por ella no recibimos ni tratamos datos sensibles, y no guarda tus datos.</strong> El chat solo arma un mensaje con tu municipio y el horario que prefieres, que <strong>tú</strong> envías por WhatsApp. Si no lo envías, no recibimos nada. Los detalles de tu salud los hablas directamente con la fisioterapeuta por WhatsApp o en la visita, y antes de pedírtelos te solicitamos tu autorización.</p>
 <p><strong>No pedimos más datos de los necesarios.</strong> Por WhatsApp solo te pediremos lo indispensable para coordinar la cita. Los detalles clínicos se toman en la primera visita.</p>
 <h2>5. Para qué usamos tus datos (finalidades)</h2>
 <ol>
@@ -282,11 +274,10 @@ hr{border:none;border-top:1px solid rgba(78,60,54,.2);margin:32px 0}
 - tu representante o apoderado, mostrando la representación o el poder;
 - para los menores de edad, sus representantes legales.</p>
 <h2>13. Quién atiende tus solicitudes y cómo hacerlas</h2>
-<p><strong>Responsable de atender peticiones, consultas y reclamos:</strong> <span class="campo" data-campo="legal.nombreCompleto|paola.nombre">[NOMBRE COMPLETO]</span>, directamente.</p>
+<p><strong>Responsable de atender peticiones, consultas y reclamos:</strong> <span class="campo" data-campo="legal.nombreCompleto;paola.nombre">[NOMBRE COMPLETO]</span>, directamente.</p>
 <p><strong>Canales:</strong>
 - Correo: <span class="campo" data-campo="contacto.correo">[CORREO DE CONTACTO]</span>, con el asunto "Datos personales".
-- WhatsApp: +57 314 271 8326, escribiendo "Datos personales".
-- Por escrito, en <span class="campo" data-campo="legal.direccion">[DIRECCIÓN PARA NOTIFICACIONES]</span>.</p>
+- WhatsApp: +57 314 271 8326, escribiendo "Datos personales".</p>
 <p>Horario de atención: <span class="campo" data-campo="contacto.horario">[HORARIO DE ATENCIÓN]</span>. Los plazos se cuentan en <strong>días hábiles</strong>.</p>
 <p><strong>Tu solicitud debe incluir:</strong> tu nombre y documento (o el del paciente y tu calidad de representante), qué pides, la dirección o el medio para responderte y los documentos que quieras aportar.</p>
 <h2>14. Procedimiento y plazos</h2>
@@ -339,7 +330,7 @@ hr{border:none;border-top:1px solid rgba(78,60,54,.2);margin:32px 0}
   const leer = r => r.split(".").reduce((o, k) => o?.[k], C);
   document.querySelectorAll("[data-campo]").forEach(el => {
     const ruta = el.dataset.campo;
-    const v = ruta === "@url" ? location.href.split("#")[0] : ruta.split("|").map(leer).find(x => x);
+    const v = ruta === "@url" ? location.href.split("#")[0] : ruta.split(";").map(leer).find(x => x);
     if (v) el.textContent = v; else el.classList.add("vacio");
   });
   if (C.legal && C.legal.borrador === false) document.getElementById("borrador").hidden = true;

@@ -535,9 +535,9 @@ section{padding:96px 0}
 
   /* Identificación y aviso de privacidad (Ley 1480 art. 50; Decreto 1377 arts. 14-15) */
   const lg = C.legal || {}, responsable = lg.nombreCompleto || C.paola.nombre;
-  $("#identidad").textContent = [responsable + (C.paola.cargo ? ", " + C.paola.cargo.toLowerCase() : ""), lg.documento, lg.direccion].filter(Boolean).join(" · ");
+  $("#identidad").textContent = responsable + (C.paola.cargo ? ", " + C.paola.cargo.toLowerCase() : "");
   const enlacePolitica = ct.politicaDatosUrl ? `<a href="${esc(ct.politicaDatosUrl)}">Política de tratamiento de datos</a>` : "Política de tratamiento de datos";
-  $("#aviso-privacidad").innerHTML = `<b>Aviso de privacidad.</b> Esta página no guarda ni pide datos de salud. Si nos escribes por WhatsApp, tus datos los trata ${esc(responsable)} (SOMA)${lg.documento ? ", " + esc(lg.documento) : ""}, solo para agendar y prestar tu terapia; WhatsApp procesa los mensajes en servidores fuera de Colombia. Conoce tus derechos en la ${enlacePolitica}${ct.correo ? " · " + esc(ct.correo) : ""}.`;
+  $("#aviso-privacidad").innerHTML = `<b>Aviso de privacidad.</b> Esta página solo sirve para dar a conocer nuestros servicios y agendar; no guarda ni pide datos de salud. Si nos escribes por WhatsApp, tus datos los trata ${esc(responsable)} (SOMA), solo para agendar y prestar tu terapia; WhatsApp procesa los mensajes en servidores fuera de Colombia. Conoce tus derechos en la ${enlacePolitica}${ct.correo ? " · " + esc(ct.correo) : ""}.`;
   if (ct.horario) $("#chat-pie").textContent = `Este chat no reemplaza una valoración profesional ni es un servicio de urgencias. Respondemos WhatsApp en ${ct.horario}. En una emergencia llama a la línea 123.`;
   // Sin número configurado, wa.me abre WhatsApp sin destinatario: se ocultan esos botones (queda el chat)
   document.querySelectorAll("[data-wa]").forEach(a => {

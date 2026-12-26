@@ -188,12 +188,11 @@
     },
 
     legal() {
-      return cab("Datos legales", "Estos datos completan la Política de tratamiento de datos, el aviso de privacidad del pie y la autorización del chat (Ley 1581 de 2012). Mientras falten, la política los muestra resaltados.") +
+      return cab("Datos legales", "Estos datos completan la Política de tratamiento de datos y el aviso de privacidad del pie (Ley 1581 de 2012). Mientras falten, la política los muestra resaltados.") +
         `<div class="aviso">La política es un <b>borrador</b> preparado con ayuda de IA: debe revisarlo un abogado antes del lanzamiento. Cuando esté aprobada, desmarca «Mostrar aviso de borrador». <a href="politica-datos.html" target="_blank" rel="noopener">Ver la política</a></div>` +
         tarjeta("Responsable de los datos",
           campo("Nombre completo", "legal.nombreCompleto", { ph: C.paola.nombre, ayuda: "Como aparece en la cédula. Si queda vacío se usa el nombre de «Sobre Paola»." }) +
-          `<div class="fila">${campo("Cédula o NIT", "legal.documento")}${campo("Dirección para notificaciones", "legal.direccion")}</div>` +
-          `<small>El correo, el horario y el WhatsApp se toman de la sección Contacto.</small>`) +
+          `<small>Como contacto, la política muestra solo el correo y el teléfono de la sección Contacto.</small>`) +
         tarjeta("Política",
           `<div class="fila">${campo("Fecha de entrada en vigencia", "legal.fechaVigencia", { ph: "Ej. 15 de enero de 2027" })}${campo("Versión", "legal.version", { ph: "1" })}</div>` +
           `<div class="fila">${campo("Dónde se lleva la historia clínica", "legal.historiaClinica", { ph: "Ej. carpeta física bajo llave o software X" })}${campo("País del software (si aplica)", "legal.paisHistoriaClinica")}</div>` +

@@ -79,7 +79,8 @@ window.SOMA_BASE = {
   },
 
   // URL o imagen subida desde el panel. inicio/videoInicio/comoFunciona son imágenes generadas con IA (ambiente):
-  // no representan a Paola ni a pacientes reales. "paola" es su foto real, retocada (fondo y color del uniforme).
+  // no representan a Paola ni a pacientes reales. "paola" es su foto real, retocada (fondo y color del uniforme),
+  // aprobada por ella el 26-dic-2026.
   fotos: {
     inicio: "assets/fotos/inicio.jpg",
     videoInicio: "assets/fotos/inicio.mp4",   // se reproduce una vez sobre la foto de inicio; vacío = solo foto
@@ -128,8 +129,7 @@ window.SOMA_BASE = {
   legal: {
     borrador: true,                 // true = la política muestra "Borrador pendiente de revisión por un abogado"
     nombreCompleto: "",             // Nombre completo de la responsable (vacío = se usa paola.nombre en los avisos)
-    documento: "",                  // Cédula o NIT
-    direccion: "",                  // Dirección para notificaciones
+    // Por decisión de Paola (26-dic-2026) la política solo muestra correo y teléfono: sin cédula ni dirección
     fechaVigencia: "",              // Ej. "15 de enero de 2027"
     version: "1",
     historiaClinica: "",            // Medio donde se lleva la historia clínica
