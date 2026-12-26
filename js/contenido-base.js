@@ -65,8 +65,16 @@ window.SOMA_BASE = {
   paola: {
     nombre: "Paola Pérez",
     cargo: "Fisioterapeuta",
-    bio: "SOMA nace de una idea sencilla: el cuerpo y la calma van juntos. Por eso cada sesión combina técnica profesional con un trato cercano, en el lugar donde te sientes más tranquilo: tu casa.",
-    credenciales: []          // Ej. "Fisioterapeuta — Universidad …", "Registro ReTHUS …"
+    bio: "Soy fisioterapeuta con 12 años de experiencia, gran parte de ellos en cuidados intensivos y en la rehabilitación de pacientes con condiciones complejas. Con SOMA llevo esa experiencia clínica a tu casa: atención cercana, con los equipos indicados y un plan pensado para ti.",
+    tituloCredenciales: "Áreas de experiencia",
+    credenciales: [           // Pendiente agregar: título, universidad y registro profesional (ReTHUS)
+      "Cuidados intensivos",
+      "Patologías osteomusculares",
+      "Pacientes neurológicos: secuelas de enfermedad cerebrovascular (ECV) y trauma craneoencefálico",
+      "Parálisis facial",
+      "Recuperación posoperatoria",
+      "Desacondicionamiento físico después de una hospitalización"
+    ]
   },
 
   // URL o imagen subida desde el panel. Las de assets/fotos son imágenes generadas con IA (fotos de ambiente):

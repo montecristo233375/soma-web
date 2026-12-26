@@ -131,7 +131,8 @@
         tarjeta("Presentación",
           `<div class="fila">${campo("Nombre", "paola.nombre")}${campo("Profesión", "paola.cargo")}</div>` +
           campo("Texto de presentación", "paola.bio", { tipo: "textarea", filas: 5 }) +
-          listaTextos("Credenciales", "paola.credenciales", { txt: "Agregar credencial", ph: "Ej. Fisioterapeuta — Universidad de Pamplona", ayuda: "Título, universidad, especializaciones, registro profesional (ReTHUS), años de experiencia." }));
+          campo("Título de la lista", "paola.tituloCredenciales", { ph: "Áreas de experiencia" }) +
+          listaTextos("Lista de experiencia y credenciales", "paola.credenciales", { txt: "Agregar punto", ph: "Ej. Cuidados intensivos", ayuda: "Áreas de experiencia, título, universidad, especializaciones y registro profesional (ReTHUS)." }));
     },
 
     fotos() {

@@ -130,6 +130,8 @@ section{padding:96px 0}
 .sobre .contenedor{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:72px;align-items:center}
 .sobre .arco{aspect-ratio:3/4}
 .sobre .cargo{display:block;margin-top:10px;font:400 13px/1.4 var(--f-principal);letter-spacing:.32em;text-transform:uppercase;color:var(--texto)}
+.titulo-cred{margin:28px 0 0;font-weight:500;font-size:16px}
+.titulo-cred + .credenciales{margin-top:12px}
 .credenciales{list-style:none;padding:0;margin:26px 0 34px;display:grid;gap:10px}
 .credenciales li{display:flex;gap:14px;align-items:baseline;font-size:16px}
 .credenciales li::before{content:"";flex:none;width:9px;height:9px;border-radius:50%;background:var(--taupe);transform:translateY(-2px)}
@@ -315,6 +317,7 @@ section{padding:96px 0}
         <p class="rotulo">Sobre Paola</p>
         <h2 class="titulo-sec" id="paola-t"></h2>
         <p data-t="paola.bio"></p>
+        <p class="titulo-cred" id="titulo-cred" hidden></p>
         <ul class="credenciales" id="credenciales"></ul>
         <button class="btn btn-oscuro" data-abrir-chat>Hablar con Paola</button>
       </div>
@@ -490,6 +493,7 @@ section{padding:96px 0}
   $("#pasos").innerHTML = C.pasos.map((p, i) => `<li><div class="piedra"><span>${i + 1}</span></div><h3>${esc(p.titulo)}</h3><p>${esc(p.texto)}</p></li>`).join("");
 
   const cred = C.paola.credenciales.filter(Boolean);
+  if (cred.length && C.paola.tituloCredenciales) { $("#titulo-cred").textContent = C.paola.tituloCredenciales; $("#titulo-cred").hidden = false; }
   $("#credenciales").innerHTML = cred.length
     ? cred.map(c => `<li><span>${esc(c)}</span></li>`).join("")
     : demo ? ["Título profesional y universidad", "Especializaciones o cursos", "Registro profesional (ReTHUS)", "Años de experiencia"].map(c => `<li><span class="pendiente">${c}</span></li>`).join("") : "";
