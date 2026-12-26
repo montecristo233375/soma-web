@@ -600,6 +600,8 @@ section{padding:96px 0}
     enviar.href = waLink(texto);
     const ayuda = r.querySelector(".ayuda-envio");
     acepto.addEventListener("change", () => { enviar.setAttribute("aria-disabled", acepto.checked ? "false" : "true"); ayuda.hidden = acepto.checked; });
+    // Mientras esté desactivado, el enlace no abre WhatsApp: se señala la casilla que falta
+    enviar.addEventListener("click", e => { if (enviar.getAttribute("aria-disabled") === "true") { e.preventDefault(); acepto.focus(); } });
     r.querySelector(".opciones button").onclick = () => iniciar();
   }
   function preguntas() {

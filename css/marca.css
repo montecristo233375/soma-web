@@ -39,5 +39,7 @@ html{accent-color:var(--texto);caret-color:var(--texto)}
 .btn-oscuro:hover{background:var(--carbon)}
 .btn-suave{background:transparent;color:var(--texto)}
 .btn-suave:hover{background:var(--blush);border-color:var(--blush)}
-.btn[disabled],.btn[aria-disabled="true"]{opacity:.45;pointer-events:none}
+/* Desactivado: relleno, texto y cursor propios (no solo transparencia). Texto oscuro sobre Warm Gray = 7,3:1 */
+.btn[disabled],.btn[aria-disabled="true"],
+.btn[disabled]:hover,.btn[aria-disabled="true"]:hover{background:var(--gray);border-color:var(--gray);color:var(--texto);cursor:not-allowed}
 .pendiente{background:rgba(212,178,168,.45);border-radius:6px;padding:0 6px}
