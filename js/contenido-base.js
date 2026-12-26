@@ -120,7 +120,7 @@ window.SOMA_BASE = {
   contacto: {
     whatsapp: "573142718326",   // WhatsApp de Paola (57 + celular). Se cambia desde el panel → Contacto
     correo: "fisioterapeuta.pao@icloud.com",
-    horario: "",
+    horario: "lunes a sábado, de 6:00 a. m. a 6:00 p. m.",
     instagram: "",     // URL completa
     politicaDatosUrl: "politica-datos.html"
   },

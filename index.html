@@ -528,7 +528,7 @@ section{padding:96px 0}
     `<li><button type="button" class="enlace-chat" data-abrir-chat>Agendar por el chat</button></li>` +
     (wa ? `<li><a data-wa href="#">WhatsApp +${wa.replace(/^(57)(\d{3})(\d{3})(\d{4})$/, "$1 $2 $3 $4")}</a></li>` : pend("WhatsApp")) +
     (ct.correo ? `<li><a href="mailto:${esc(ct.correo)}">${esc(ct.correo)}</a></li>` : pend("Correo")) +
-    (ct.horario ? `<li>${esc(ct.horario)}</li>` : pend("Horario"));
+    (ct.horario ? `<li>Horario: ${esc(ct.horario)}</li>` : pend("Horario"));
   $("#enlaces").innerHTML = `<li><a href="#servicios">Servicios</a></li><li><a href="#cobertura">Cobertura</a></li>` +
     (ct.politicaDatosUrl ? `<li><a href="${esc(ct.politicaDatosUrl)}">Política de tratamiento de datos</a></li>` : "") +
     (ct.instagram ? `<li><a href="${esc(ct.instagram)}" target="_blank" rel="noopener">Instagram</a></li>` : "");
@@ -538,7 +538,7 @@ section{padding:96px 0}
   $("#identidad").textContent = responsable + (C.paola.cargo ? ", " + C.paola.cargo.toLowerCase() : "");
   const enlacePolitica = ct.politicaDatosUrl ? `<a href="${esc(ct.politicaDatosUrl)}">Política de tratamiento de datos</a>` : "Política de tratamiento de datos";
   $("#aviso-privacidad").innerHTML = `<b>Aviso de privacidad.</b> Esta página solo sirve para dar a conocer nuestros servicios y agendar; no guarda ni pide datos de salud. Si nos escribes por WhatsApp, tus datos los trata ${esc(responsable)} (SOMA), solo para agendar y prestar tu terapia; WhatsApp procesa los mensajes en servidores fuera de Colombia. Conoce tus derechos en la ${enlacePolitica}${ct.correo ? " · " + esc(ct.correo) : ""}.`;
-  if (ct.horario) $("#chat-pie").textContent = `Este chat no reemplaza una valoración profesional ni es un servicio de urgencias. Respondemos WhatsApp en ${ct.horario}. En una emergencia llama a la línea 123.`;
+  if (ct.horario) $("#chat-pie").textContent = `Este chat no reemplaza una valoración profesional ni es un servicio de urgencias. Horario de WhatsApp: ${ct.horario.replace(/\.?$/, ".")} En una emergencia llama a la línea 123.`;
   // Sin número configurado, wa.me abre WhatsApp sin destinatario: se ocultan esos botones (queda el chat)
   document.querySelectorAll("[data-wa]").forEach(a => {
     if (!wa) { a.hidden = true; return; }
