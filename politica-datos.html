@@ -34,7 +34,7 @@ hr{border:none;border-top:1px solid rgba(78,60,54,.2);margin:32px 0}
 <main>
   <div class="borrador" id="borrador" role="note"><b>Borrador pendiente de revisión por un abogado.</b> Los datos resaltados aún no se han completado.</div>
 <h1>Política de Tratamiento de Datos Personales de SOMA</h1>
-<p><strong>Página web y agendamiento</strong> · Versión 2 · Vigente desde: <span class="campo" data-campo="legal.fechaVigencia">[FECHA DE ENTRADA EN VIGENCIA]</span></p>
+<p><strong>Página web y agendamiento</strong> · Versión 3 · Vigente desde: <span class="campo" data-campo="legal.fechaVigencia">[FECHA DE ENTRADA EN VIGENCIA]</span></p>
 <p>Esta página solo sirve para <strong>dar a conocer nuestros servicios y agendar citas</strong>. Aquí te contamos qué datos usamos para eso, para qué y cuáles son tus derechos.</p>
 <h2>1. Quién es la responsable de tus datos</h2>
 <div class="tabla"><table>
@@ -80,11 +80,15 @@ hr{border:none;border-top:1px solid rgba(78,60,54,.2);margin:32px 0}
 <tbody>
 <tr>
 <td>Para agendar</td>
-<td>Municipio, horario que prefieres y, cuando se acuerda la cita por WhatsApp, la dirección donde será la atención</td>
+<td>Municipio, horario que prefieres y, cuando se acuerda la cita, la fecha, la hora y la dirección donde será la atención</td>
 </tr>
 <tr>
 <td>De contacto</td>
-<td>Tu nombre, tu número de WhatsApp y tu correo, si nos escribes por ese medio</td>
+<td>Tu nombre, tu número de celular o WhatsApp y tu correo, si nos escribes por ese medio</td>
+</tr>
+<tr>
+<td>De la cita</td>
+<td>Servicio, valor, estado de la cita (programada, realizada, cancelada) y si ya se pagó</td>
 </tr>
 <tr>
 <td>Técnicos de la página</td>
@@ -92,12 +96,13 @@ hr{border:none;border-top:1px solid rgba(78,60,54,.2);margin:32px 0}
 </tr>
 </tbody>
 </table></div>
-<p><strong>No pedimos datos sensibles.</strong> La página no pide ni guarda información de salud. El chat solo arma un mensaje con tu municipio y tu horario, que <strong>tú</strong> envías por WhatsApp; si no lo envías, no recibimos nada.</p>
+<p><strong>No pedimos datos sensibles.</strong> La página no pide ni guarda información de salud. Para agendar, el chat te pide <strong>tu nombre y tu celular</strong>, además del municipio y el horario. Cuando marcas la casilla de autorización y pulsas «Enviar por WhatsApp», guardamos esa solicitud en la agenda privada de la fisioterapeuta y se abre WhatsApp con el mensaje listo. Si no pulsas el botón, no recibimos nada.</p>
 <h2>4. Para qué los usamos</h2>
 <ul>
 <li>Responder tus preguntas sobre servicios, precios y cobertura.</li>
 <li>Agendar, confirmar, reprogramar o cancelar tu cita, y recordártela.</li>
 <li>Informarte el valor total, incluido el recargo por movilidad si aplica.</li>
+<li>Llevar la agenda de citas y el registro de pagos de la consulta.</li>
 </ul>
 <p>No vendemos tus datos ni los usamos para publicidad.</p>
 <h2>5. Información de salud y menores de edad</h2>
@@ -132,22 +137,22 @@ hr{border:none;border-top:1px solid rgba(78,60,54,.2);margin:32px 0}
 </tr>
 <tr>
 <td><strong>Supabase</strong> (Supabase, Inc.)</td>
-<td>Guardar los textos y precios de la página. No guarda datos de visitantes ni de pacientes</td>
-<td>Datos técnicos de tu visita</td>
+<td>Guardar los textos de la página y la agenda privada de la fisioterapeuta: solicitudes del chat, citas y pagos. <strong>No guarda información de salud ni la historia clínica</strong></td>
+<td>Tu nombre, celular, municipio, horario y los datos de tus citas</td>
 <td>Estados Unidos</td>
 </tr>
 </tbody>
 </table></div>
-<p>Al escribirnos por WhatsApp después de conocer esta política, aceptas que tus datos de agendamiento pasen por esos servicios, solo para las finalidades de la sección 4.</p>
+<p>Al marcar la casilla de autorización del chat, o al escribirnos por WhatsApp después de conocer esta política, aceptas que tus datos de agendamiento pasen por esos servicios, solo para las finalidades de la sección 4.</p>
 <h2>7. Cuánto tiempo guardamos tus datos</h2>
 <ul>
-<li>Mensajes de agendamiento de personas que <strong>no</strong> llegaron a ser pacientes: <span class="campo" data-campo="legal.plazoChats">[PLAZO DE CONSERVACIÓN DE CHATS]</span> desde el último mensaje. Después se borran.</li>
+<li>Mensajes y solicitudes de agendamiento de personas que <strong>no</strong> llegaron a ser pacientes: <span class="campo" data-campo="legal.plazoChats">[PLAZO DE CONSERVACIÓN DE CHATS]</span> desde el último mensaje o la solicitud. Después se borran.</li>
 <li>Si te conviertes en paciente, tus datos se rigen por el aviso de privacidad para la atención.</li>
 </ul>
 <h2>8. Cómo los protegemos</h2>
 <ul>
 <li>El celular de atención tiene bloqueo, y WhatsApp tiene verificación en dos pasos.</li>
-<li>Solo la fisioterapeuta tiene acceso a los mensajes y a la administración de la página.</li>
+<li>Solo la fisioterapeuta y la persona que administra técnicamente la página tienen acceso a los mensajes, a la agenda y a la administración, con usuario y contraseña propios. Los visitantes de la página no pueden ver las solicitudes de otras personas.</li>
 <li>No reenviamos tus datos a otras personas sin tu autorización, salvo los casos que la ley permite.</li>
 </ul>
 <h2>9. Tus derechos</h2>

@@ -219,6 +219,14 @@ section{padding:96px 0}
 .resumen dt{font-weight:500}.resumen dd{margin:0}
 .resumen .btn{width:100%;min-height:46px}
 .nota-privacidad{font-size:13px;line-height:1.5;margin:10px 0 0}
+.campo-chat{display:grid;gap:4px;margin:0 0 10px;font-size:13px;font-weight:500}
+.campo-chat input{font:400 15px/1.4 var(--f-texto);color:var(--texto);background:var(--crema);border:1px solid rgba(78,60,54,.35);border-radius:12px;padding:10px 12px;min-height:44px}
+.campo-chat input:focus{outline:2px solid var(--texto);outline-offset:1px}
+.trampa{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.consent-corto{display:flex;gap:10px;align-items:flex-start;font-size:13px;line-height:1.45;margin:4px 0 12px}
+.consent-corto input{margin-top:2px;width:20px;height:20px;flex:none}
+.consent-corto a{text-decoration:underline;text-underline-offset:3px}
+.ayuda-envio{display:block;text-align:center;font-size:13px;margin-top:8px}
 .nota-privacidad a{text-decoration:underline;text-underline-offset:3px}
 /* Rótulo de imágenes generadas con IA (Ley 1480 art. 30: evitar que se tomen por pacientes reales) */
 .rotulo-ia{position:absolute;left:14px;bottom:14px;z-index:2;background:rgba(236,234,226,.9);color:var(--texto);font:400 12px/1 var(--f-texto);padding:7px 10px;border-radius:999px}
@@ -619,14 +627,33 @@ section{padding:96px 0}
     const politica = ct.politicaDatosUrl ? `<a href="${esc(ct.politicaDatosUrl)}" target="_blank" rel="noopener">Política de datos</a>` : "Política de datos";
     const movilidad = zona.recargo > 0 ? `Recargo de ${fmt(zona.recargo)}` : zona.recargo == null ? "Recargo a confirmar" : "Sin recargo";
     if (!wa) { msj("Pronto podrás escribirnos por WhatsApp. Mientras tanto, vuelve a intentarlo más tarde."); return; }
-    msj("Listo. Envía tu solicitud por WhatsApp y Paola te confirma día, hora y valor.");
+    msj("Listo. Déjanos tu nombre y tu celular, y envía la solicitud por WhatsApp. Paola te confirma día, hora y valor.");
     const r = document.createElement("div"); r.className = "resumen";
     r.innerHTML = `<dl><dt>Zona</dt><dd>${esc(zona.nombre)}</dd><dt>Horario</dt><dd>${esc(franja)}</dd><dt>Movilidad</dt><dd>${esc(movilidad)}</dd></dl>
-      <a class="btn btn-oscuro" target="_blank" rel="noopener">Enviar por WhatsApp</a>
-      <p class="nota-privacidad">Se abrirá WhatsApp para escribirle a ${esc(responsable)}. Tus datos solo se usan para agendar y atender tu cita. ${politica}.</p>
+      <label class="campo-chat"><span>Tu nombre</span><input type="text" name="nombre" autocomplete="name" maxlength="80" required></label>
+      <label class="campo-chat"><span>Tu celular</span><input type="tel" name="telefono" autocomplete="tel" inputmode="tel" maxlength="20" placeholder="300 123 4567" required></label>
+      <label class="trampa" aria-hidden="true">No llenar<input type="text" name="sitio" tabindex="-1" autocomplete="off"></label>
+      <label class="consent-corto"><input type="checkbox" name="acepto"> <span>Acepto que ${esc(responsable)} (SOMA) use estos datos para agendar mi cita. ${politica}.</span></label>
+      <a class="btn btn-oscuro" aria-disabled="true" target="_blank" rel="noopener">Enviar por WhatsApp</a>
+      <small class="ayuda-envio" aria-live="polite">Escribe tu nombre y celular y marca la casilla.</small>
       <div class="opciones" style="margin-top:8px"><button type="button">Empezar de nuevo</button></div>`;
     cuerpo.appendChild(r); bajar();
-    r.querySelector("a.btn").href = waLink(`Hola Paola, quiero agendar una sesión a domicilio.\n• Zona: ${zona.nombre}\n• Horario preferido: ${franja}`);
+    const nombre = r.querySelector("[name=nombre]"), tel = r.querySelector("[name=telefono]"), acepto = r.querySelector("[name=acepto]");
+    const trampa = r.querySelector("[name=sitio]"), enviar = r.querySelector("a.btn"), ayuda = r.querySelector(".ayuda-envio");
+    const telDigitos = () => tel.value.replace(/\D/g, "");
+    const valido = () => nombre.value.trim().length >= 2 && telDigitos().length >= 7 && telDigitos().length <= 15 && acepto.checked;
+    const actualizar = () => {
+      const ok = valido();
+      enviar.setAttribute("aria-disabled", ok ? "false" : "true"); ayuda.hidden = ok;
+      enviar.href = waLink(`Hola Paola, soy ${nombre.value.trim() || "…"}. Quiero agendar una sesión a domicilio.\n• Zona: ${zona.nombre}\n• Horario preferido: ${franja}`);
+    };
+    [nombre, tel, acepto].forEach(el => el.addEventListener("input", actualizar));
+    acepto.addEventListener("change", actualizar); actualizar();
+    enviar.addEventListener("click", e => {
+      if (!valido()) { e.preventDefault(); (nombre.value.trim().length < 2 ? nombre : telDigitos().length < 7 ? tel : acepto).focus(); return; }
+      // Si un robot llenó el campo oculto, no se guarda nada en el panel (WhatsApp se abre igual)
+      if (!trampa.value) D.enviarSolicitud({ nombre: nombre.value.trim(), telefono: telDigitos(), zona: zona.nombre, franja });
+    });
     r.querySelector(".opciones button").onclick = () => iniciar();
   }
   function enlaceWhatsapp(texto) {

@@ -131,7 +131,7 @@ window.SOMA_BASE = {
     nombreCompleto: "",             // Nombre completo de la responsable (vacío = se usa paola.nombre en los avisos)
     // Por decisión de Paola (26-dic-2026) la política solo muestra correo y teléfono: sin cédula ni dirección
     fechaVigencia: "",              // Ej. "15 de enero de 2027"
-    version: "2",                   // v2: política corta, solo página web y agendamiento
+    version: "3",                   // v3: el chat pide nombre y celular y guarda la solicitud en el panel
     plazoChats: ""                  // Plazo de conservación de los chats de agendamiento (el borrador propone 6 meses)
     // La historia clínica y los datos de salud van en el aviso impreso de la primera visita (docs/legal/Aviso-privacidad-atencion.md)
   },

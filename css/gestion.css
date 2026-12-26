@@ -1,0 +1,104 @@
+/* Panel de gestión de SOMA: Resumen, Solicitudes, Agenda y Pacientes. Usa la paleta de css/marca.css. */
+
+input[type=number],input[type=date],input[type=time],input[type=search]{width:100%;font:400 15px/1.4 var(--f-texto);color:var(--texto);background:var(--crema);border:1px solid rgba(78,60,54,.3);border-radius:12px;padding:11px 13px;min-height:46px}
+
+.g-cab{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:14px;margin:0 0 22px}
+.g-cab h1{margin:0}
+.g-cab p{margin:4px 0 0}
+.g-acciones{display:flex;flex-wrap:wrap;gap:8px}
+.g-cargando{padding:40px 0;font-size:15px}
+
+/* Indicadores */
+.g-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0 0 26px}
+.g-kpi{background:var(--nude);border-radius:18px;padding:16px 18px;text-align:left;border:none;color:var(--texto);font:inherit;cursor:pointer}
+.g-kpi:hover{outline:1px solid rgba(78,60,54,.35)}
+.g-kpi b{display:block;font:400 30px/1.1 var(--f-secundaria);color:var(--carbon);margin-bottom:4px}
+.g-kpi span{font-size:13px}
+.g-kpi.alerta{background:var(--blush)}
+@media (max-width:640px){.g-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.g-kpi b{font-size:26px}}
+
+.g-bloque{margin:0 0 28px}
+.g-bloque h2{font:400 24px/1.2 var(--f-secundaria);color:var(--carbon);margin:0 0 12px;display:flex;align-items:center;gap:10px}
+.g-bloque h2 .g-ver{margin-left:auto;font:400 13px var(--f-texto)}
+.g-vacio{border:1px dashed rgba(78,60,54,.3);border-radius:16px;padding:18px;font-size:14px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.g-lista{display:grid;gap:10px}
+
+/* Tarjeta de cita */
+.g-cita{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;background:var(--nude);border-radius:16px;padding:14px 16px}
+.g-cita-hora{min-width:76px}
+.g-cita-hora b{display:block;font:500 16px/1.2 var(--f-texto);white-space:nowrap}
+.g-cita-hora span{font-size:12px}
+.g-cita-info{display:grid;gap:2px;font-size:14px;min-width:0}
+.g-cita-info .g-enlace{font-size:16px}
+.g-cita-acc{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.g-cita.cancelada,.g-cita.no_asistio{opacity:.6}
+.g-cita.cancelada .g-enlace{text-decoration:line-through}
+
+/* Tarjeta de solicitud y de paciente */
+.g-tarjeta{background:var(--nude);border-radius:16px;padding:14px 16px;display:grid;gap:4px;font-size:14px}
+.g-tarjeta-cab{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.g-tarjeta-cab b,.g-tarjeta-cab .g-enlace{font-size:16px;font-weight:500}
+.g-tarjeta-cab .g-cuando{margin-left:auto;font-size:12px}
+.g-tarjeta .g-cita-acc{margin-top:6px}
+.g-datos{display:flex;flex-wrap:wrap;gap:4px 14px}
+.g-saldo{font-weight:500}
+
+/* Estados */
+.g-estado{display:inline-block;justify-self:start;font:500 11px/1 var(--f-texto);letter-spacing:.06em;text-transform:uppercase;padding:6px 9px;border-radius:999px;background:var(--gray);color:var(--texto)}
+.g-confirmada,.g-contactada{background:var(--blush)}
+.g-realizada,.g-agendada{background:var(--texto);color:var(--crema)}
+.g-cancelada,.g-descartada,.g-no_asistio{background:transparent;border:1px solid rgba(78,60,54,.4)}
+.g-nueva{background:var(--blush);color:var(--carbon)}
+
+.g-enlace{background:none;border:none;padding:0;font:inherit;color:var(--carbon);text-align:left;cursor:pointer;text-decoration:underline;text-decoration-color:rgba(78,60,54,.35);text-underline-offset:4px}
+.g-enlace:hover{text-decoration-color:var(--texto)}
+
+/* Filtros y búsqueda */
+.g-filtros{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 16px}
+.g-chip{border:1px solid rgba(78,60,54,.35);background:transparent;color:var(--texto);border-radius:999px;padding:0 14px;min-height:38px;font:400 13px var(--f-texto);cursor:pointer}
+.g-chip[aria-pressed="true"]{background:var(--texto);color:var(--crema);border-color:var(--texto)}
+.g-busca{flex:1;min-width:200px}
+.g-semana{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.g-semana b{font-weight:500;font-size:15px;min-width:200px}
+
+/* Agenda por días */
+.g-dia{margin:0 0 18px}
+.g-dia h3{font:400 13px/1.4 var(--f-principal);letter-spacing:.24em;text-transform:uppercase;margin:0 0 8px;display:flex;gap:10px;align-items:center}
+.g-dia h3 .g-hoy{font:500 11px var(--f-texto);letter-spacing:.06em;background:var(--blush);padding:4px 8px;border-radius:999px}
+.g-dia .g-sin{font-size:13px;padding:6px 0 0}
+
+/* Ficha del paciente */
+.g-ficha{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:20px;align-items:start}
+@media (max-width:860px){.g-ficha{grid-template-columns:minmax(0,1fr)}}
+.g-ficha dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0;font-size:14px}
+.g-ficha dt{font-weight:500}
+.g-ficha dd{margin:0;overflow-wrap:anywhere}
+.g-notas{white-space:pre-wrap}
+
+/* Diálogo de formularios */
+.g-dialogo{border:none;border-radius:22px;padding:0;width:min(640px,calc(100% - 24px));max-height:calc(100dvh - 24px);background:var(--crema);color:var(--texto);box-shadow:0 24px 60px rgba(78,60,54,.35)}
+.g-dialogo::backdrop{background:rgba(54,54,54,.45)}
+.g-form{display:flex;flex-direction:column;max-height:calc(100dvh - 24px)}
+.g-form-cab{display:flex;align-items:center;gap:12px;padding:18px 20px;border-bottom:1px solid rgba(163,143,133,.35)}
+.g-form-cab h2{font:400 24px/1.2 var(--f-secundaria);color:var(--carbon);margin:0;flex:1}
+.g-cerrar{width:44px;height:44px;border-radius:50%;border:none;background:var(--nude);color:var(--texto);font-size:22px;cursor:pointer}
+.g-form-cuerpo{padding:18px 20px;overflow-y:auto}
+.g-form .aviso{margin:0 20px 12px}
+.g-form-pie{display:flex;align-items:center;gap:8px;padding:14px 20px;border-top:1px solid rgba(163,143,133,.35)}
+.g-form-pie span{flex:1}
+.g-grupo{border:1px solid rgba(78,60,54,.2);border-radius:14px;padding:12px 14px 2px;margin:0 0 16px}
+.g-grupo legend{font-size:13px;font-weight:500;padding:0 6px}
+.g-activo{align-self:center;margin-top:18px}
+@media (max-width:560px){
+  .g-dialogo{width:100%;max-width:100%;max-height:100dvh;height:100dvh;border-radius:0;margin:0}
+  .g-form{max-height:100dvh;height:100%}
+  .g-form-cuerpo{flex:1}
+}
+
+/* Insignia de solicitudes nuevas en el menú */
+.insignia{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 6px;border-radius:999px;background:var(--texto);color:var(--crema);font:500 12px/1 var(--f-texto);margin-left:auto}
+.grupo-nav{font:400 11px/1 var(--f-principal);letter-spacing:.28em;text-transform:uppercase;margin:16px 14px 6px;color:var(--texto);opacity:.8}
+.grupo-nav:first-child{margin-top:2px}
+@media (max-width:860px){.grupo-nav{align-self:center;margin:0 4px 0 10px;white-space:nowrap}}
+.g-alinea{padding-top:28px}
+@media (max-width:640px){.g-alinea{padding-top:0;justify-items:start}}

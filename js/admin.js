@@ -4,9 +4,17 @@
   const D = window.SomaDatos, esc = D.esc, fmt = D.formatoPesos;
   const $ = s => document.querySelector(s);
   const principal = $("#principal");
-  let C = null, guardado = "", seccion = "servicios";
+  let C = null, guardado = "", seccion = "resumen";
 
+  // Gestión diaria (js/gestion.js): Resumen es la entrada del panel
+  const GESTION = ["resumen", "solicitudes", "agenda", "pacientes"];
   const SECCIONES = [
+    ["#", "Mi consulta"],
+    ["resumen", "Resumen"],
+    ["solicitudes", "Solicitudes"],
+    ["agenda", "Agenda"],
+    ["pacientes", "Pacientes y cartera"],
+    ["#", "Página web"],
     ["servicios", "Servicios y precios"],
     ["zonas", "Zonas y recargos"],
     ["contacto", "Contacto"],
@@ -16,6 +24,7 @@
     ["chat", "Chat"],
     ["faq", "Preguntas frecuentes"],
     ["resenas", "Reseñas"],
+    ["#", "Configuración"],
     ["legal", "Datos legales"],
     ["avanzado", "Copia de seguridad"]
   ];
@@ -215,16 +224,21 @@
 
   /* ---------- Render ---------- */
   function renderNav() {
-    $("#nav").innerHTML = SECCIONES.map(([k, t]) => `<button type="button" data-sec="${k}" ${k === seccion ? 'aria-current="true"' : ""}>${t}</button>`).join("");
+    $("#nav").innerHTML = SECCIONES.map(([k, t]) => k === "#" ? `<p class="grupo-nav">${t}</p>`
+      : `<button type="button" data-sec="${k}" ${k === seccion ? 'aria-current="true"' : ""}>${t}</button>`).join("");
+    window.SomaGestion.actualizarInsignia();
   }
+  const enGestion = () => GESTION.includes(seccion);
+  const ctxGestion = { contenido: () => C, toast: m => toast(m), irA: k => irA(k), activo: () => enGestion() };
   function render() {
+    if (enGestion()) return window.SomaGestion.montar(seccion, principal, ctxGestion);
     const sinWa = !D.normalizarWhatsapp(C.contacto.whatsapp)
       ? `<div class="aviso alerta" role="status"><b>Falta el número de WhatsApp.</b> Sin él, los botones de WhatsApp no aparecen en la página y el chat no puede enviar solicitudes. ${seccion === "contacto" ? "Agrégalo abajo." : `<button type="button" class="enlace" data-sec-ir="contacto" style="display:inline;margin:0;padding:0">Agregarlo en Contacto</button>`}</div>`
       : "";
     principal.innerHTML = sinWa + VISTAS[seccion]();
   }
   function irA(k) {
-    if (!VISTAS[k]) k = "servicios";
+    if (!VISTAS[k] && !GESTION.includes(k)) k = "resumen";
     seccion = k; renderNav(); render();
     history.replaceState(null, "", "#" + k);
     principal.focus({ preventScroll: true }); scrollTo(0, 0);
@@ -381,7 +395,8 @@
     C = await D.cargar(); guardado = JSON.stringify(C);
     $("#v-ingreso").hidden = true; $("#v-panel").hidden = false;
     $("#salir").hidden = D.modo === "local";
-    irA(location.hash.slice(1) || "servicios");
+    irA(location.hash.slice(1) || "resumen");
+    if (!enGestion()) window.SomaGestion.cargar();   // para mostrar el número de solicitudes nuevas en el menú
   }
   function mostrarIngreso() { $("#v-ingreso").hidden = false; $("#v-panel").hidden = true; $("#f-ingreso").hidden = false; $("#f-nueva").hidden = true; $("#i-correo").focus(); }
   function errorEn(id, m) { const el = $(id); el.textContent = m; el.hidden = !m; }

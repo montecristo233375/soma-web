@@ -136,6 +136,63 @@ window.SomaDatos = (() => {
     return sb.storage.from("fotos").getPublicUrl(ruta).data.publicUrl;
   }
 
+  /* ---- Gestión: solicitudes, pacientes y citas (supabase/gestion.sql) ----
+     En modo demostración se guardan en este navegador. */
+  const TABLAS = ["solicitudes", "pacientes", "citas"];
+  const ORDEN = { solicitudes: ["creado", false], pacientes: ["nombre", true], citas: ["inicio", true] };
+  const claveCrm = t => "soma-crm-" + t;
+  const leerLocal = t => JSON.parse(localStorage.getItem(claveCrm(t)) || "[]");
+  const escribirLocal = (t, arr) => localStorage.setItem(claveCrm(t), JSON.stringify(arr));
+  function limpiarFila(f) {
+    const r = {};
+    for (const [k, v] of Object.entries(f)) if (!k.startsWith("_")) r[k] = v === "" ? null : v;
+    delete r.creado; delete r.actualizado;
+    return r;
+  }
+  async function crmListar(tabla) {
+    if (!TABLAS.includes(tabla)) throw new Error("Tabla desconocida");
+    if (modo === "local") return leerLocal(tabla);
+    const sb = await obtenerCliente(), [col, asc] = ORDEN[tabla];
+    const { data, error } = await sb.from(tabla).select("*").order(col, { ascending: asc });
+    if (error) throw new Error(error.message);
+    return data || [];
+  }
+  async function crmGuardar(tabla, fila) {
+    const f = limpiarFila(fila);
+    if (modo === "local") {
+      const arr = leerLocal(tabla), ahora = new Date().toISOString();
+      if (f.id) { const i = arr.findIndex(x => x.id === f.id); arr[i] = { ...arr[i], ...f, actualizado: ahora }; escribirLocal(tabla, arr); return arr[i]; }
+      const nueva = { id: crypto.randomUUID(), creado: ahora, actualizado: ahora, ...f };
+      arr.push(nueva); escribirLocal(tabla, arr); return nueva;
+    }
+    const sb = await obtenerCliente();
+    const q = f.id ? sb.from(tabla).update(f).eq("id", f.id) : sb.from(tabla).insert(f);
+    const { data, error } = await q.select().single();
+    if (error) throw new Error(error.message);
+    return data;
+  }
+  async function crmBorrar(tabla, id) {
+    if (modo === "local") { escribirLocal(tabla, leerLocal(tabla).filter(x => x.id !== id)); return; }
+    const sb = await obtenerCliente();
+    const { error } = await sb.from(tabla).delete().eq("id", id);
+    if (error) throw new Error(error.message);
+  }
+  /* Desde el chat público: solo puede CREAR la solicitud (no leer nada). keepalive permite que el envío
+     termine aunque la persona salga a WhatsApp enseguida. */
+  function enviarSolicitud(sol) {
+    const fila = { nombre: sol.nombre, telefono: sol.telefono, zona: sol.zona, franja: sol.franja };
+    if (modo === "local") {
+      const arr = leerLocal("solicitudes");
+      arr.unshift({ id: crypto.randomUUID(), creado: new Date().toISOString(), estado: "nueva", ...fila });
+      escribirLocal("solicitudes", arr); return Promise.resolve();
+    }
+    return fetch(`${CFG.supabaseUrl}/rest/v1/solicitudes`, {
+      method: "POST", keepalive: true,
+      headers: { apikey: CFG.supabaseAnonKey, "Content-Type": "application/json", Prefer: "return=minimal" },
+      body: JSON.stringify(fila)
+    }).then(r => { if (!r.ok) throw new Error("HTTP " + r.status); }).catch(e => console.warn("SOMA: no se guardó la solicitud en el panel", e));
+  }
+
   /* ---- Utilidades compartidas ---- */
   const formatoPesos = v => "$" + Number(v || 0).toLocaleString("es-CO");
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -143,5 +200,6 @@ window.SomaDatos = (() => {
   const normalizarWhatsapp = t => { let d = String(t || "").replace(/\D/g, ""); if (d.length === 10 && d.startsWith("3")) d = "57" + d; return d; };
 
   return { modo, tipoEnlace, cargar, guardar, restablecer, sesionActual, iniciarSesion, cerrarSesion, recuperarClave, alRecuperarClave, cambiarClave, subirFoto,
+           crmListar, crmGuardar, crmBorrar, enviarSolicitud,
            formatoPesos, esc, textoRecargo, normalizarWhatsapp, fusionar, clonar };
 })();
