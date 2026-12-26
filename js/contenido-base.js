@@ -7,7 +7,7 @@ window.SOMA_BASE = {
   inicio: {
     rotulo: "Fisioterapia a domicilio · Cúcuta",
     titulo: "Conecta con tu calma, sin salir de casa",
-    subtitulo: "Terapia física, terapia respiratoria y descargas musculares para todas las edades. Llegamos a tu hogar con los equipos indicados y una atención hecha a tu medida, sin largas esperas por una cita.",
+    subtitulo: "Terapia física, fisioterapia respiratoria y descargas musculares para todas las edades. Llegamos a tu hogar con los equipos indicados y una atención hecha a tu medida, sin largas esperas por una cita.",
     sellos: ["Todas las edades", "Equipos propios", "Atención personalizada"]
   },
 
@@ -31,9 +31,10 @@ window.SOMA_BASE = {
         incluye: ["Valoración y plan personalizado", "Ejercicio terapéutico", "Para todas las edades"],
         precios: [{ etiqueta: "Por sesión", valor: 60000 }],
         foto: "assets/fotos/fisica.jpg", fotoEncuadre: "72% center" },
-      { id: "respiratoria", activo: true, nombre: "Terapia respiratoria",
-        descripcion: "Cuidado respiratorio especializado en el hogar.",
-        incluye: ["Pacientes traqueostomizados", "Ventilación mecánica", "Mal manejo de secreciones", "Lavados nasales y nebulizaciones"],
+      // Nombre provisional "Fisioterapia respiratoria" mientras el abogado confirma el alcance frente a la Ley 1240/2008 (docs/legal, R7)
+      { id: "respiratoria", activo: true, nombre: "Fisioterapia respiratoria",
+        descripcion: "Cuidado respiratorio en casa a cargo de una fisioterapeuta.",
+        incluye: ["Manejo de secreciones", "Apoyo a pacientes con traqueostomía", "Apoyo a pacientes con ventilación mecánica", "Lavados nasales y nebulizaciones"],
         precios: [{ etiqueta: "Por sesión", valor: 60000 }],
         avisoEmergencia: true,
         foto: "assets/fotos/respiratoria.jpg", fotoEncuadre: "center 30%" },
@@ -49,7 +50,7 @@ window.SOMA_BASE = {
     titulo: "Acompañamos todas las etapas de la vida",
     intro: "Cada edad necesita un trato distinto. Adaptamos técnicas, ritmo y equipos a cada paciente.",
     items: [
-      { titulo: "Bebés y niños",     texto: "Terapia respiratoria, lavados nasales y nebulizaciones." },
+      { titulo: "Bebés y niños",     texto: "Fisioterapia respiratoria, lavados nasales y nebulizaciones." },
       { titulo: "Adultos",           texto: "Recuperación de lesiones, dolor muscular y descargas." },
       { titulo: "Adultos mayores",   texto: "Movilidad, fuerza y bienestar en la comodidad del hogar." },
       { titulo: "Pacientes en casa", texto: "Manejo de traqueostomía, ventilación mecánica y secreciones." }
@@ -110,7 +111,7 @@ window.SOMA_BASE = {
   faq: [
     { pregunta: "¿Atienden fuera de Cúcuta?", respuesta: "Sí. Atendemos en Villa del Rosario, Los Patios y otros municipios cercanos con un recargo por movilidad, que te confirmamos antes de agendar." },
     { pregunta: "¿Para qué edades es el servicio?", respuesta: "Para todas: bebés, niños, adultos y adultos mayores. Adaptamos cada sesión a la edad y condición del paciente." },
-    { pregunta: "¿Qué incluye la terapia respiratoria?", respuesta: "Manejo de pacientes traqueostomizados, con ventilación mecánica o con mal manejo de secreciones, además de lavados nasales y nebulizaciones." },
+    { pregunta: "¿Qué incluye la fisioterapia respiratoria?", respuesta: "Manejo de secreciones y apoyo a pacientes con traqueostomía o ventilación mecánica, además de lavados nasales y nebulizaciones. Lo presta una fisioterapeuta en tu casa." },
     { pregunta: "¿Debo tener equipos en casa?", respuesta: "No. Llevamos los equipos indicados para tu tratamiento." },
     { pregunta: "¿Cómo agendo una sesión?", respuesta: "Desde el chat de esta página o por WhatsApp. Te confirmamos día, hora y valor final según tu zona." },
     { pregunta: "¿Es un servicio de urgencias?", respuesta: "No. SOMA presta terapias programadas a domicilio y no atiende WhatsApp las 24 horas. Si se trata de una emergencia, llama de inmediato a la línea 123 o acude al servicio de urgencias más cercano." }

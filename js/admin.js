@@ -186,7 +186,7 @@
     resenas() {
       return cab("Reseñas", "Mientras no haya reseñas, la sección no aparece en la página publicada.") +
         `<div class="aviso">Solo reseñas reales y con permiso del paciente. Lo ideal es copiarlas de Google con su nombre como aparece allí. No incluyas diagnósticos ni datos de salud que el paciente no haya autorizado publicar.</div>` +
-        listaObjetos("resenas", "resena", "Agregar reseña", q => `<div class="fila">${campo("Nombre", q + ".nombre", { ph: "Ej. Marta G." })}${campo("Detalle (opcional)", q + ".detalle", { ph: "Ej. Terapia respiratoria · Cúcuta" })}</div>${campo("Reseña", q + ".texto", { tipo: "textarea", filas: 3 })}`);
+        listaObjetos("resenas", "resena", "Agregar reseña", q => `<div class="fila">${campo("Nombre", q + ".nombre", { ph: "Ej. Marta G." })}${campo("Detalle (opcional)", q + ".detalle", { ph: "Ej. Fisioterapia respiratoria · Cúcuta" })}</div>${campo("Reseña", q + ".texto", { tipo: "textarea", filas: 3 })}`);
     },
 
     legal() {
