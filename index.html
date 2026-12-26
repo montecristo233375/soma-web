@@ -129,6 +129,7 @@ section{padding:96px 0}
 /* Sobre Paola */
 .sobre .contenedor{display:grid;grid-template-columns:.85fr 1.15fr;gap:72px;align-items:center}
 .sobre .arco{aspect-ratio:3/4}
+.sobre .cargo{display:block;margin-top:10px;font:400 13px/1.4 var(--f-principal);letter-spacing:.32em;text-transform:uppercase;color:var(--texto)}
 .credenciales{list-style:none;padding:0;margin:26px 0 34px;display:grid;gap:10px}
 .credenciales li{display:flex;gap:14px;align-items:baseline;font-size:16px}
 .credenciales li::before{content:"";flex:none;width:9px;height:9px;border-radius:50%;background:var(--taupe);transform:translateY(-2px)}
@@ -412,7 +413,7 @@ section{padding:96px 0}
 
   /* Textos simples */
   document.querySelectorAll("[data-t]").forEach(el => el.textContent = obtener(el.dataset.t) || "");
-  $("#paola-t").textContent = [C.paola.nombre, C.paola.cargo].filter(Boolean).join(", ");
+  $("#paola-t").innerHTML = esc(C.paola.nombre) + (C.paola.cargo ? `<span class="cargo">${esc(C.paola.cargo)}</span>` : "");
   $("#foto-paola").setAttribute("aria-label", "Retrato de " + C.paola.nombre);
   $("#anio").textContent = new Date().getFullYear();
 
