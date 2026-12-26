@@ -131,10 +131,9 @@ window.SOMA_BASE = {
     nombreCompleto: "",             // Nombre completo de la responsable (vacío = se usa paola.nombre en los avisos)
     // Por decisión de Paola (26-dic-2026) la política solo muestra correo y teléfono: sin cédula ni dirección
     fechaVigencia: "",              // Ej. "15 de enero de 2027"
-    version: "1",
-    historiaClinica: "",            // Medio donde se lleva la historia clínica
-    paisHistoriaClinica: "",        // País del software de historia clínica, si aplica
-    plazoChats: ""                  // Plazo de conservación de chats de WhatsApp (el borrador propone 6 meses)
+    version: "2",                   // v2: política corta, solo página web y agendamiento
+    plazoChats: ""                  // Plazo de conservación de los chats de agendamiento (el borrador propone 6 meses)
+    // La historia clínica y los datos de salud van en el aviso impreso de la primera visita (docs/legal/Aviso-privacidad-atencion.md)
   },
 
   cierre: {

@@ -195,8 +195,7 @@
           `<small>Como contacto, la política muestra solo el correo y el teléfono de la sección Contacto.</small>`) +
         tarjeta("Política",
           `<div class="fila">${campo("Fecha de entrada en vigencia", "legal.fechaVigencia", { ph: "Ej. 15 de enero de 2027" })}${campo("Versión", "legal.version", { ph: "1" })}</div>` +
-          `<div class="fila">${campo("Dónde se lleva la historia clínica", "legal.historiaClinica", { ph: "Ej. carpeta física bajo llave o software X" })}${campo("País del software (si aplica)", "legal.paisHistoriaClinica")}</div>` +
-          campo("Tiempo que se guardan los chats de WhatsApp", "legal.plazoChats", { ph: "El borrador propone 6 meses" }) +
+          campo("Tiempo que se guardan los chats de agendamiento", "legal.plazoChats", { ph: "El borrador propone 6 meses", ayuda: "Solo de personas que no llegaron a ser pacientes. Los datos de la atención van en el aviso impreso de la primera visita." }) +
           `<label class="interruptor"><input type="checkbox" data-p="legal.borrador" ${C.legal.borrador !== false ? "checked" : ""}> Mostrar aviso de «Borrador pendiente de revisión por un abogado» en la política</label>`);
     },
 
