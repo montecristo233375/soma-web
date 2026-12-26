@@ -77,13 +77,13 @@ window.SOMA_BASE = {
     ]
   },
 
-  // URL o imagen subida desde el panel. Las de assets/fotos son imágenes generadas con IA (fotos de ambiente):
-  // no representan a Paola ni a pacientes reales. "paola" debe ser una foto real.
+  // URL o imagen subida desde el panel. inicio/videoInicio/comoFunciona son imágenes generadas con IA (ambiente):
+  // no representan a Paola ni a pacientes reales. "paola" es su foto real, retocada (fondo y color del uniforme).
   fotos: {
     inicio: "assets/fotos/inicio.jpg",
     videoInicio: "assets/fotos/inicio.mp4",   // se reproduce una vez sobre la foto de inicio; vacío = solo foto
     comoFunciona: "assets/fotos/bodegon.jpg",
-    paola: ""
+    paola: "assets/fotos/paola.jpg"
   },
 
   cobertura: {
