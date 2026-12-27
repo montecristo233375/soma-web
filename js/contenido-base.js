@@ -171,7 +171,7 @@ window.SOMA_BASE = {
   // Franja de confianza bajo el inicio (solo datos ciertos); las formas de pago salen de legal.mediosPago
   confianza: [
     { titulo: "12 años", texto: "de experiencia clínica de nuestra fundadora" },
-    { titulo: "Sin afiliación", texto: "ni mensualidades: pagas por sesión" },
+    { titulo: "Tú eliges", texto: "por sesión o con un plan de varias sesiones" },
     { titulo: "En tu casa", texto: "Cúcuta y municipios cercanos" }
   ],
 
