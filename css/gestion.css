@@ -144,3 +144,13 @@ input[type=number],input[type=date],input[type=time],input[type=search]{width:10
 /* Reserva del chat por confirmar (mejora 1) */
 .g-cita.reserva{background:transparent;border:1.5px dashed var(--taupe)}
 .g-por-confirmar{background:var(--blush);color:var(--carbon)}
+
+/* Avisos de solicitudes nuevas */
+.av-banner{position:fixed;left:50%;top:70px;transform:translateX(-50%);z-index:45;display:flex;align-items:center;gap:12px;width:min(560px,calc(100% - 24px));padding:12px 12px 12px 18px;border-radius:18px;background:var(--texto);color:var(--crema);box-shadow:0 16px 40px rgba(78,60,54,.35);font-size:14px;animation:av-entra .25s ease-out}
+.av-banner[hidden]{display:none}
+.av-texto{flex:1;min-width:0;display:grid;gap:2px}
+.av-banner .av-ver{background:var(--crema);border-color:var(--crema);color:var(--texto)}
+.av-cerrar{width:44px;height:44px;flex:none;border:none;border-radius:50%;background:transparent;color:var(--crema);font-size:22px;cursor:pointer}
+@keyframes av-entra{from{opacity:0;transform:translate(-50%,-12px)}}
+@media (prefers-reduced-motion:reduce){.av-banner{animation:none}}
+.av-invita{margin:0 0 18px}

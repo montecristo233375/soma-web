@@ -56,6 +56,8 @@ window.SomaGestion = (() => {
   }
   const nuevas = () => G.solicitudes.filter(s => s.estado === "nueva").length;
   function actualizarInsignia() {
+    const pendientes = nuevas();
+    document.title = pendientes ? `(${pendientes}) Panel SOMA` : "Panel SOMA";
     const b = document.querySelector('#nav [data-sec="solicitudes"]'); if (!b) return;
     b.querySelector(".insignia")?.remove();
     const n = nuevas(); if (n) b.insertAdjacentHTML("beforeend", `<span class="insignia" aria-label="${n} nuevas">${n}</span>`);
@@ -145,6 +147,7 @@ window.SomaGestion = (() => {
     const kpi = (valor, texto, ir, alerta = false) => `<button type="button" class="g-kpi ${alerta ? "alerta" : ""}" data-g-acc="ir" data-v="${ir}"><b>${valor}</b><span>${texto}</span></button>`;
     return `<div class="g-cab"><div><h1>Hola, ${esc(nombre)}</h1><p>${fDia(h)}</p></div>
         <div class="g-acciones">${boton("+ Nueva cita", "nueva-cita", "", "btn-oscuro")}${boton("+ Nuevo paciente", "nuevo-paciente")}</div></div>
+      ${window.SomaAvisos?.invitacion() || ""}
       <div class="g-kpis">
         ${kpi(deHoy.length, conAviso(sinHoy, deHoy.length === 1 ? "cita hoy" : "citas hoy"), "agenda", sinHoy > 0)}
         ${kpi(proximas.length, conAviso(sinProx, "próximos 7 días") + (resProx.length ? ` · ${resProx.length} por confirmar` : ""), "agenda", sinProx > 0 || resProx.length > 0)}
@@ -463,5 +466,12 @@ window.SomaGestion = (() => {
     catch (e) { raiz.innerHTML = `<div class="aviso error"><b>No se pudieron cargar tus datos.</b> ${esc(e.message)}</div>`; }
   }
 
-  return { montar, cargar: () => cargar().catch(() => {}), nuevas, actualizarInsignia, verPaciente: id => { vista.pacienteId = id; } };
+  // Para los avisos en vivo: relee los datos y repinta, sin interrumpir un formulario abierto ni una búsqueda
+  async function actualizar() {
+    try { await cargar(); } catch { return; }
+    if (ctx?.activo() && !document.getElementById("g-dialogo")?.open && !document.activeElement?.matches("[data-g-busca]")) render();
+  }
+  const solicitudesNuevas = () => G.solicitudes.filter(s => s.estado === "nueva");
+
+  return { montar, actualizar, solicitudesNuevas, cargar: () => cargar().catch(() => {}), nuevas, actualizarInsignia, verPaciente: id => { vista.pacienteId = id; } };
 })();

@@ -5,8 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <!-- Seguridad (CN-001): solo se ejecuta código de este sitio; datos y fotos solo de nuestro Supabase. Si cambia el proyecto de Supabase, actualizar esta línea. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://dufrciaqdzyfvpqedcyt.supabase.co; media-src 'self' blob: https://dufrciaqdzyfvpqedcyt.supabase.co; connect-src 'self' https://dufrciaqdzyfvpqedcyt.supabase.co; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://dufrciaqdzyfvpqedcyt.supabase.co; media-src 'self' blob: https://dufrciaqdzyfvpqedcyt.supabase.co; connect-src 'self' https://dufrciaqdzyfvpqedcyt.supabase.co wss://dufrciaqdzyfvpqedcyt.supabase.co; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <title>Panel SOMA</title>
+<!-- Panel instalable como app (necesario para las notificaciones en iPhone) -->
+<link rel="manifest" href="admin.webmanifest">
+<link rel="apple-touch-icon" href="assets/app/icono-180.png">
+<meta name="apple-mobile-web-app-title" content="SOMA">
+<meta name="theme-color" content="#E7D7C8">
 <link rel="icon" href="assets/isotipo.svg" type="image/svg+xml">
 <link rel="stylesheet" href="css/marca.css">
 <link rel="stylesheet" href="css/gestion.css">
@@ -159,6 +164,7 @@ input:focus,textarea:focus,select:focus{outline:2px solid var(--texto);outline-o
 <script src="js/contenido-base.js"></script>
 <script src="js/datos.js"></script>
 <script src="js/gestion.js"></script>
+<script src="js/avisos.js"></script>
 <script src="js/admin.js"></script>
 </body>
 </html>

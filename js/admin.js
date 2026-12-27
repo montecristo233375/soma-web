@@ -32,8 +32,9 @@ if (window.top !== window.self) {
       ["p-textos", "Textos y preguntas", ["textos", "faq", "resenas"]],
       ["p-contacto", "Contacto y chat", ["contacto", "chat"]]
     ] },
-    ajustes: { titulo: "Ajustes", ayuda: "Horario de citas, datos para la política de privacidad y copias de seguridad.", pestanas: [
+    ajustes: { titulo: "Ajustes", ayuda: "Horario de citas, avisos, datos para la política de privacidad y copias de seguridad.", pestanas: [
       ["a-horario", "Horario de citas", ["horario"]],
+      ["a-avisos", "Avisos", ["avisos"]],
       ["a-legal", "Datos legales", ["legal"]],
       ["a-copia", "Copia de seguridad", ["avanzado"]]
     ] }
@@ -250,6 +251,15 @@ if (window.top !== window.self) {
           `<label class="interruptor"><input type="checkbox" data-p="legal.borrador" ${C.legal.borrador !== false ? "checked" : ""}> Mostrar aviso de «Borrador pendiente de revisión por un abogado» en la política</label>`);
     },
 
+    avisos() {
+      return cab("Avisos", "Entérate apenas alguien pida una cita desde la página.") +
+        tarjeta("Notificaciones en el celular",
+          `<p style="margin:0 0 12px">Llegan aunque el panel esté cerrado. Solo dicen el día y la hora: no muestran el nombre del paciente.</p>${window.SomaAvisos.vista()}`) +
+        tarjeta("Con el panel abierto",
+          `<p style="margin:0 0 12px">Aparece un aviso arriba y el número de solicitudes en el menú y en la pestaña.</p>
+           <label class="interruptor"><input type="checkbox" data-av-sonido> Sonar cuando llegue una solicitud</label>`);
+    },
+
     avanzado() {
       return cab("Copia de seguridad", "Descarga una copia de todo el contenido o recupérala más tarde.") +
         tarjeta("Copia",
@@ -284,6 +294,7 @@ if (window.top !== window.self) {
     // Cada sección conserva su texto de ayuda; su título pasa a ser subtítulo
     const cuerpo = pe.secs.map(k => `<section class="bloque-sec" id="sec-${k}">${VISTAS[k]().replace(/^<h1>(.*?)<\/h1>/, '<h2 class="sub-tit">$1</h2>')}</section>`).join("");
     principal.innerHTML = `<h1>${cat.titulo}</h1>` + pestanas + sinWa + cuerpo;
+    window.SomaAvisos.pintar();
   }
   // historial: "push" agrega la sección al historial (el botón atrás vuelve a la anterior), "replace" o "ninguno"
   function irA(k, historial = "push") {
@@ -503,7 +514,11 @@ if (window.top !== window.self) {
     $("#v-ingreso").hidden = true; $("#v-panel").hidden = false;
     $("#salir").hidden = D.modo === "local";
     irA(location.hash.slice(1) || "resumen", "replace");
-    if (!enGestion()) window.SomaGestion.cargar();   // para mostrar el número de solicitudes nuevas en el menú
+    window.SomaAvisos.iniciar({
+      actualizar: () => window.SomaGestion.actualizar(),   // relee solicitudes y repinta el menú y la sección
+      nuevas: () => window.SomaGestion.solicitudesNuevas(),
+      irA: k => irA(k), toast: m => toast(m)
+    });
   }
   function mostrarIngreso() { $("#v-ingreso").hidden = false; $("#v-panel").hidden = true; $("#f-ingreso").hidden = false; $("#f-nueva").hidden = true; $("#i-correo").focus(); }
   function errorEn(id, m) { const el = $(id); el.textContent = m; el.hidden = !m; }
@@ -527,6 +542,7 @@ if (window.top !== window.self) {
   });
   $("#salir").addEventListener("click", async () => {
     if (sucio() && !confirm("Tienes cambios sin guardar. ¿Salir de todos modos?")) return;
+    await window.SomaAvisos.alSalir();   // este celular deja de recibir avisos al cerrar la sesión
     await D.cerrarSesion(); guardado = JSON.stringify(C); location.reload();
   });
 

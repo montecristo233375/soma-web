@@ -294,6 +294,38 @@ window.SomaDatos = (() => {
     } catch { return { ok: false, mensaje: "No hay conexión. Revisa tu internet o escríbenos por WhatsApp." }; }
   }
 
+  /* ---- Avisos de solicitudes nuevas (js/avisos.js, supabase/avisos.sql) ---- */
+  async function escucharSolicitudes(alLlegar) {
+    if (modo === "local") {   // demostración: avisa cuando otra pestaña guarda una solicitud
+      addEventListener("storage", e => { if (e.key === claveCrm("solicitudes")) alLlegar(); });
+      return;
+    }
+    const sb = await obtenerCliente();
+    const { data } = await sb.auth.getSession();
+    if (data.session) await sb.realtime.setAuth(data.session.access_token);   // las reglas de acceso aplican al canal
+    sb.channel("solicitudes-nuevas")
+      .on("postgres_changes", { event: "INSERT", schema: "public", table: "solicitudes" }, () => alLlegar())
+      .subscribe(estado => { if (estado === "CHANNEL_ERROR" || estado === "TIMED_OUT") console.warn("SOMA: avisos en vivo", estado); });
+  }
+  async function rpcAdmin(nombre) {
+    const sb = await obtenerCliente();
+    const { data, error } = await sb.rpc(nombre);
+    if (error) throw errorAmigable(error);
+    return data;
+  }
+  const pushClave = () => rpcAdmin("push_clave_publica");
+  const pushProbar = () => rpcAdmin("push_probar");
+  async function pushGuardar(fila) {
+    const sb = await obtenerCliente();
+    const { error } = await sb.from("push_suscripciones").upsert(fila, { onConflict: "endpoint" });
+    if (error) throw errorAmigable(error);
+  }
+  async function pushBorrar(endpoint) {
+    const sb = await obtenerCliente();
+    const { error } = await sb.from("push_suscripciones").delete().eq("endpoint", endpoint);
+    if (error) throw errorAmigable(error);
+  }
+
   /* ---- Utilidades compartidas ---- */
   const formatoPesos = v => "$" + Number(v || 0).toLocaleString("es-CO");
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -301,6 +333,7 @@ window.SomaDatos = (() => {
   const normalizarWhatsapp = t => { let d = String(t || "").replace(/\D/g, ""); if (d.length === 10 && d.startsWith("3")) d = "57" + d; return d; };
 
   return { modo, tipoEnlace, cargar, guardar, restablecer, sesionActual, iniciarSesion, cerrarSesion, recuperarClave, alRecuperarClave, cambiarClave, subirFoto,
+           escucharSolicitudes, pushClave, pushProbar, pushGuardar, pushBorrar,
            crmListar, crmGuardar, crmBorrar, enviarSolicitud, horariosLibres, horariosOcupados, reservarHorario, minutos, etiquetaDiaLarga,
            formatoPesos, esc, textoRecargo, normalizarWhatsapp, fusionar, clonar };
 })();
