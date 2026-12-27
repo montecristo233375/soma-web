@@ -15,15 +15,15 @@
   $("#anio").textContent = new Date().getFullYear();
 
   /* Fotos (si no hay, marco con isotipo; la nota de "foto pendiente" solo se ve en modo demostración) */
-  const foto = (el, url, nota) => el.innerHTML = url
-    ? `<img src="${esc(url)}" alt="">`
+  const foto = (el, url, nota, alt = "") => el.innerHTML = url
+    ? `<img src="${esc(url)}" alt="${esc(alt)}">`
     : `<div class="foto-pendiente"><div><img src="assets/isotipo.svg" alt="">${demo ? `<small>${nota}</small>` : ""}</div></div>`;
-  foto($("#foto-inicio"), C.fotos.inicio, "Foto real: Paola llegando a casa de un paciente con sus equipos");
+  foto($("#foto-inicio"), C.fotos.inicio, "Foto real: Paola llegando a casa de un paciente con sus equipos", "Fisioterapia a domicilio en Cúcuta");
   // Fotos generadas con IA que vienen con el sitio: se rotulan. Si Paola sube fotos reales desde el panel, el rótulo desaparece solo.
   const ILUSTRATIVAS = new Set(["assets/fotos/inicio.jpg", "assets/fotos/fisica.jpg", "assets/fotos/respiratoria.jpg", "assets/fotos/descarga.jpg"]);
   const rotuloIA = url => ILUSTRATIVAS.has(url) ? `<span class="rotulo-ia" title="Imagen ilustrativa creada con inteligencia artificial. No muestra a pacientes reales ni a la fisioterapeuta de SOMA.">Imagen ilustrativa</span>` : "";
   $("#foto-inicio").insertAdjacentHTML("beforeend", rotuloIA(C.fotos.inicio));
-  foto($("#foto-paola"), C.fotos.paola, "Retrato real de Paola, luz natural y uniforme de la marca");
+  foto($("#foto-paola"), C.fotos.paola, "Retrato real de Paola, luz natural y uniforme de la marca", `${C.paola.nombre}, ${String(C.paola.cargo || "").toLowerCase()} en Cúcuta`);
   if (!C.fotos.paola && !demo) {
     $("#foto-paola").classList.add("marca");
     $("#foto-paola").innerHTML = '<div class="foto-pendiente"><span><img src="assets/isotipo.svg" alt=""></span></div>';   // versión simplificada del manual (pág. 5)
@@ -32,9 +32,9 @@
   /* Video del inicio: se reproduce una sola vez sobre la foto y luego se funde de vuelta a ella.
      No se carga si la persona pidió menos movimiento o tiene activado el ahorro de datos. */
   const cx = navigator.connection || {};
-  const ahorraDatos = cx.saveData || /(^|-)2g$/.test(cx.effectiveType || "");
+  const ahorraDatos = cx.saveData || /(^|-)[23]g$/.test(cx.effectiveType || "");
   const sinMovimiento = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if (C.fotos.videoInicio && C.fotos.inicio && !ahorraDatos && !sinMovimiento) {
+  const ponerVideo = () => {
     const v = document.createElement("video");
     Object.assign(v, { muted: true, playsInline: true, autoplay: true, preload: "auto" });
     v.setAttribute("aria-hidden", "true");
@@ -45,7 +45,10 @@
     v.addEventListener("error", () => v.remove(), { once: true });
     $("#foto-inicio").appendChild(v);
     v.play().catch(() => {});   // si el navegador bloquea la reproducción, se queda la foto
-  }
+  };
+  // El video (casi 5 MB) se pide cuando el resto de la página ya cargó
+  if (C.fotos.videoInicio && C.fotos.inicio && !ahorraDatos && !sinMovimiento)
+    document.readyState === "complete" ? ponerVideo() : addEventListener("load", ponerVideo, { once: true });
 
   if (C.fotos.comoFunciona) {
     $("#foto-como").innerHTML = `<img src="${esc(C.fotos.comoFunciona)}" alt="" loading="lazy">`;
@@ -71,7 +74,7 @@
 
   $("#lista-servicios").innerHTML = servicios.map(s => `
     <article class="servicio">
-      ${s.foto ? `<div class="servicio-foto"><img src="${esc(s.foto)}" alt="" loading="lazy" style="object-position:${esc(s.fotoEncuadre || "center")}">${rotuloIA(s.foto)}</div>` : ""}
+      ${s.foto ? `<div class="servicio-foto"><img src="${esc(s.foto)}" alt="${esc(s.nombre)} a domicilio en Cúcuta" loading="lazy" style="object-position:${esc(s.fotoEncuadre || "center")}">${rotuloIA(s.foto)}</div>` : ""}
       <h3>${esc(s.nombre)}</h3>
       <p>${esc(s.descripcion)}</p>
       <ul>${(s.incluye || []).filter(Boolean).map(i => `<li>${esc(i)}</li>`).join("")}</ul>

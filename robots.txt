@@ -1,3 +1,5 @@
+# OJO: en GitHub Pages de proyecto los buscadores NO leen este archivo (solo el de la raíz del dominio);
+# lo que oculta la vista previa es la etiqueta robots de cada página.
 # VISTA PREVIA: no indexar. Al lanzar, cambiar por "Allow: /" y quitar la etiqueta robots de index.html
 User-agent: *
 Disallow: /

@@ -3,8 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SOMA · Fisioterapia a domicilio en Cúcuta</title>
-<meta name="description" content="Terapia física, fisioterapia respiratoria y descargas musculares a domicilio en Cúcuta, para todas las edades. Atención personalizada, con los equipos indicados y sin largas esperas.">
+<title>Fisioterapia a domicilio en Cúcuta | SOMA · Paola Pérez</title>
+<meta name="description" content="Terapia física, fisioterapia respiratoria y descargas musculares a domicilio en Cúcuta, Villa del Rosario y Los Patios. Reserva día y hora en línea.">
+<link rel="canonical" href="https://montecristo233375.github.io/soma-web/">
 <meta name="theme-color" content="#E7D7C8">
 <!-- VISTA PREVIA: pide a los buscadores no indexar. QUITAR esta línea (y robots.txt) el día del lanzamiento -->
 <meta name="robots" content="noindex, nofollow">
@@ -12,6 +13,11 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://dufrciaqdzyfvpqedcyt.supabase.co; media-src 'self' blob: https://dufrciaqdzyfvpqedcyt.supabase.co; connect-src 'self' https://dufrciaqdzyfvpqedcyt.supabase.co; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <!-- Vista previa al compartir el enlace. Si se conecta un dominio propio, cambiar estas URL -->
 <meta property="og:title" content="SOMA · Fisioterapia a domicilio en Cúcuta">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="SOMA">
+<meta property="og:image:alt" content="Elementos de fisioterapia de SOMA en tonos cálidos (imagen ilustrativa)">
+<meta name="twitter:card" content="summary_large_image">
+<!--ld--><script type="application/ld+json">{"@context": "https://schema.org", "@type": ["LocalBusiness", "Physiotherapy"], "@id": "https://montecristo233375.github.io/soma-web/#soma", "name": "SOMA · Fisioterapia a domicilio", "description": "Fisioterapia a domicilio en Cúcuta: terapia física, fisioterapia respiratoria y descargas musculares.", "url": "https://montecristo233375.github.io/soma-web/", "image": "https://montecristo233375.github.io/soma-web/assets/fotos/bodegon.jpg", "logo": "https://montecristo233375.github.io/soma-web/assets/app/icono-512.png", "telephone": "+573142718326", "email": "fisioterapeuta.pao@icloud.com", "address": {"@type": "PostalAddress", "addressLocality": "Cúcuta", "addressRegion": "Norte de Santander", "addressCountry": "CO"}, "areaServed": [{"@type": "City", "name": "Cúcuta"}, {"@type": "City", "name": "Villa del Rosario"}, {"@type": "City", "name": "Los Patios"}], "founder": {"@type": "Person", "name": "Paola Pérez", "jobTitle": "Fisioterapeuta"}, "openingHoursSpecification": [{"@type": "OpeningHoursSpecification", "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"], "opens": "06:00", "closes": "18:00"}], "hasOfferCatalog": {"@type": "OfferCatalog", "name": "Servicios a domicilio", "itemListElement": [{"@type": "Offer", "itemOffered": {"@type": "Service", "name": "Terapia física", "description": "Rehabilitación y recuperación del movimiento, en casa."}}, {"@type": "Offer", "itemOffered": {"@type": "Service", "name": "Fisioterapia respiratoria", "description": "Cuidado respiratorio en casa a cargo de una fisioterapeuta."}}, {"@type": "Offer", "itemOffered": {"@type": "Service", "name": "Descargas musculares", "description": "Liberan tensión y cansancio acumulado."}}]}}</script><!--/ld-->
 <meta property="og:description" content="Terapia física, respiratoria y descargas musculares en tu casa, para todas las edades.">
 <meta property="og:url" content="https://montecristo233375.github.io/soma-web/">
 <meta property="og:image" content="https://montecristo233375.github.io/soma-web/assets/fotos/bodegon.jpg">
@@ -22,6 +28,7 @@ html{scroll-behavior:smooth}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
 .contenedor{width:min(1160px,100% - 48px);margin-inline:auto}
 .titulo{font:400 clamp(38px,5.4vw,64px)/1.08 var(--f-secundaria);margin:0 0 20px;color:var(--carbon);letter-spacing:.01em}
+.titulo .rotulo{display:block;font:400 13px/1.4 var(--f-principal);letter-spacing:.42em;margin:0 0 18px;color:var(--texto)}
 .titulo-sec{font:400 clamp(30px,3.8vw,46px)/1.15 var(--f-secundaria);margin:0 0 16px;color:var(--carbon)}
 .intro{max-width:620px;margin:0 0 40px;font-size:18px;text-wrap:pretty}
 .titulo,.titulo-sec,h3{text-wrap:balance}
@@ -275,14 +282,13 @@ section{padding:96px 0}
   <section class="hero">
     <div class="contenedor">
       <div>
-        <p class="rotulo" data-t="inicio.rotulo"></p>
-        <h1 class="titulo" data-t="inicio.titulo"></h1>
-        <p class="lead" data-t="inicio.subtitulo"></p>
+        <h1 class="titulo"><span class="rotulo" data-t="inicio.rotulo">Fisioterapia a domicilio · Cúcuta</span><span data-t="inicio.titulo">Conecta con tu calma, sin salir de casa</span></h1>
+        <p class="lead" data-t="inicio.subtitulo">Terapia física, fisioterapia respiratoria y descargas musculares para todas las edades. Llegamos a tu hogar con los equipos indicados y una atención hecha a tu medida, sin largas esperas por una cita.</p>
         <div class="acciones">
           <button class="btn btn-oscuro" data-abrir-chat>Agendar sesión</button>
           <a class="btn btn-suave" href="#servicios">Ver servicios y precios</a>
         </div>
-        <ul class="sellos" id="sellos"></ul>
+        <ul class="sellos" id="sellos"><!--pre--><li>Todas las edades</li><li>Equipos propios</li><li>Atención personalizada</li><!--/pre--></ul>
       </div>
       <div class="arco" id="foto-inicio" role="img" aria-label="Imagen ilustrativa: fisioterapeuta atendiendo a un paciente en su casa"></div>
     </div>
@@ -291,18 +297,18 @@ section{padding:96px 0}
   <section class="franja" aria-labelledby="valor-t">
     <div class="contenedor">
       <p class="rotulo">Por qué SOMA</p>
-      <h2 class="titulo-sec" id="valor-t" data-t="valores.titulo"></h2>
-      <p class="intro" data-t="valores.intro"></p>
-      <div class="valores" id="valores"></div>
+      <h2 class="titulo-sec" id="valor-t" data-t="valores.titulo">Un servicio especializado, llevado a tu hogar</h2>
+      <p class="intro" data-t="valores.intro">Recuperarte no debería depender de desplazamientos, salas de espera ni de agendas llenas por semanas.</p>
+      <div class="valores" id="valores"><!--pre--><article class="valor"><h3>En tu casa</h3><p>Sin traslados: la sesión ocurre en tu espacio, con tu familia cerca.</p></article><article class="valor"><h3>Equipos indicados</h3><p>Llevamos los equipos que tu tratamiento necesita.</p></article><article class="valor"><h3>Sin largas esperas</h3><p>Coordinamos tu cita de forma directa, sin semanas de espera.</p></article><article class="valor"><h3>Personalizada</h3><p>Un plan pensado para ti, con la misma profesional en cada sesión.</p></article><!--/pre--></div>
     </div>
   </section>
 
   <section id="servicios" aria-labelledby="serv-t">
     <div class="contenedor">
       <p class="rotulo">Servicios</p>
-      <h2 class="titulo-sec" id="serv-t" data-t="servicios.titulo"></h2>
-      <p class="intro" data-t="servicios.intro"></p>
-      <div class="servicios" id="lista-servicios"></div>
+      <h2 class="titulo-sec" id="serv-t" data-t="servicios.titulo">Tratamientos a domicilio</h2>
+      <p class="intro" data-t="servicios.intro">Valores por sesión dentro de Cúcuta.</p>
+      <div class="servicios" id="lista-servicios"><!--pre--><article class="servicio"><h3>Terapia física</h3><p>Rehabilitación y recuperación del movimiento, en casa.</p><ul><li>Valoración y plan personalizado</li><li>Ejercicio terapéutico</li><li>Para todas las edades</li></ul></article><article class="servicio"><h3>Fisioterapia respiratoria</h3><p>Cuidado respiratorio en casa a cargo de una fisioterapeuta.</p><ul><li>Manejo de secreciones</li><li>Apoyo a pacientes con traqueostomía</li><li>Apoyo a pacientes con ventilación mecánica</li><li>Lavados nasales y nebulizaciones</li></ul></article><article class="servicio"><h3>Descargas musculares</h3><p>Liberan tensión y cansancio acumulado.</p><ul><li>Alivio de la sobrecarga muscular</li><li>Sensación de ligereza y descanso</li></ul></article><!--/pre--></div>
       <p class="nota" id="nota-recargo"></p>
     </div>
   </section>
@@ -310,9 +316,9 @@ section{padding:96px 0}
   <section class="franja" aria-labelledby="edad-t">
     <div class="contenedor">
       <p class="rotulo">Para quién</p>
-      <h2 class="titulo-sec" id="edad-t" data-t="edades.titulo"></h2>
-      <p class="intro" data-t="edades.intro"></p>
-      <ul class="edades" id="edades"></ul>
+      <h2 class="titulo-sec" id="edad-t" data-t="edades.titulo">Acompañamos todas las etapas de la vida</h2>
+      <p class="intro" data-t="edades.intro">Cada edad necesita un trato distinto. Adaptamos técnicas, ritmo y equipos a cada paciente.</p>
+      <ul class="edades" id="edades"><!--pre--><li><b>Bebés y niños</b><span>Fisioterapia respiratoria, lavados nasales y nebulizaciones.</span></li><li><b>Adultos</b><span>Recuperación de lesiones, dolor muscular y descargas.</span></li><li><b>Adultos mayores</b><span>Movilidad, fuerza y bienestar en la comodidad del hogar.</span></li><li><b>Pacientes en casa</b><span>Manejo de traqueostomía, ventilación mecánica y secreciones.</span></li><!--/pre--></ul>
     </div>
   </section>
 
@@ -322,7 +328,7 @@ section{padding:96px 0}
       <div>
         <p class="rotulo">Cómo funciona</p>
         <h2 class="titulo-sec" id="como-t">Tu sesión en tres pasos</h2>
-        <ol class="pasos" id="pasos"></ol>
+        <ol class="pasos" id="pasos"><!--pre--><li><h3>Cuéntanos</h3><p>Escríbenos por el chat o por WhatsApp: elige tu zona y tu horario, y déjanos tu nombre y tu celular.</p></li><li><h3>Acordamos</h3><p>Paola te confirma el día, la hora y el valor final según tu zona.</p></li><li><h3>Llegamos</h3><p>Recibes la sesión en casa, con los equipos indicados y sin salir de tu espacio.</p></li><!--/pre--></ol>
       </div>
     </div>
   </section>
@@ -332,10 +338,10 @@ section{padding:96px 0}
       <div class="arco" id="foto-paola" role="img"></div>
       <div>
         <p class="rotulo">Sobre Paola</p>
-        <h2 class="titulo-sec" id="paola-t"></h2>
-        <p data-t="paola.bio"></p>
+        <h2 class="titulo-sec" id="paola-t"><!--pre-->Paola Pérez<span class="cargo">Fisioterapeuta</span><!--/pre--></h2>
+        <p data-t="paola.bio">Soy fisioterapeuta con 12 años de experiencia, gran parte de ellos en cuidados intensivos y en la rehabilitación de pacientes con condiciones complejas. Con SOMA llevo esa experiencia clínica a tu casa: atención cercana, con los equipos indicados y un plan pensado para ti.</p>
         <p class="titulo-cred" id="titulo-cred" hidden></p>
-        <ul class="credenciales" id="credenciales"></ul>
+        <ul class="credenciales" id="credenciales"><!--pre--><li><span>Cuidados intensivos</span></li><li><span>Patologías osteomusculares</span></li><li><span>Pacientes neurológicos: secuelas de enfermedad cerebrovascular (ECV) y trauma craneoencefálico</span></li><li><span>Parálisis facial</span></li><li><span>Recuperación posoperatoria</span></li><li><span>Desacondicionamiento físico después de una hospitalización</span></li><!--/pre--></ul>
         <button class="btn btn-oscuro" data-abrir-chat>Hablar con Paola</button>
       </div>
     </div>
@@ -344,9 +350,9 @@ section{padding:96px 0}
   <section id="cobertura" aria-labelledby="cob-t">
     <div class="contenedor">
       <p class="rotulo">Cobertura</p>
-      <h2 class="titulo-sec" id="cob-t" data-t="cobertura.titulo"></h2>
-      <p class="intro" data-t="cobertura.intro"></p>
-      <div class="zonas" id="lista-zonas"></div>
+      <h2 class="titulo-sec" id="cob-t" data-t="cobertura.titulo">¿Hasta dónde llegamos?</h2>
+      <p class="intro" data-t="cobertura.intro">Atendemos en Cúcuta y municipios cercanos. Fuera de la ciudad se suma un recargo por movilidad que te confirmamos antes de la cita.</p>
+      <div class="zonas" id="lista-zonas"><!--pre--><div class="zona"><h3>Cúcuta, Villa del Rosario, Los Patios</h3></div><!--/pre--></div>
     </div>
   </section>
 
@@ -362,7 +368,7 @@ section{padding:96px 0}
     <div class="contenedor">
       <p class="rotulo">Preguntas frecuentes</p>
       <h2 class="titulo-sec" id="faq-t">Resolvemos tus dudas</h2>
-      <div class="faq" id="lista-faq"></div>
+      <div class="faq" id="lista-faq"><!--pre--><details><summary>¿Atienden fuera de Cúcuta?</summary><p>Sí. Atendemos en Villa del Rosario, Los Patios y otros municipios cercanos con un recargo por movilidad, que te confirmamos antes de agendar.</p></details><details><summary>¿Para qué edades es el servicio?</summary><p>Para todas: bebés, niños, adultos y adultos mayores. Adaptamos cada sesión a la edad y condición del paciente.</p></details><details><summary>¿Qué incluye la fisioterapia respiratoria?</summary><p>Manejo de secreciones y apoyo a pacientes con traqueostomía o ventilación mecánica, además de lavados nasales y nebulizaciones. Lo presta una fisioterapeuta en tu casa.</p></details><details><summary>¿Debo tener equipos en casa?</summary><p>No. Llevamos los equipos indicados para tu tratamiento.</p></details><details><summary>¿Cómo agendo una sesión?</summary><p>Desde el chat de esta página o por WhatsApp. Te confirmamos día, hora y valor final según tu zona.</p></details><details><summary>¿Es un servicio de urgencias?</summary><p>No. SOMA presta terapias programadas a domicilio y no atiende WhatsApp las 24 horas. Si se trata de una emergencia, llama de inmediato a la línea 123 o acude al servicio de urgencias más cercano.</p></details><!--/pre--></div>
     </div>
   </section>
 
@@ -371,8 +377,8 @@ section{padding:96px 0}
       <div class="tarjeta">
         <img src="assets/isotipo.svg" alt="">
         <p class="rotulo">Bienestar en armonía</p>
-        <h2 class="titulo-sec" id="cierre-t" data-t="cierre.titulo"></h2>
-        <p style="margin:0 0 30px" data-t="cierre.texto"></p>
+        <h2 class="titulo-sec" id="cierre-t" data-t="cierre.titulo">Agenda tu sesión en casa</h2>
+        <p style="margin:0 0 30px" data-t="cierre.texto">Cuéntanos qué necesitas y te respondemos con disponibilidad y valor.</p>
         <div class="acciones">
           <button class="btn btn-oscuro" data-abrir-chat>Agendar sesión</button>
           <a class="btn btn-suave" data-wa href="#">Escribir por WhatsApp</a>
@@ -422,6 +428,6 @@ section{padding:96px 0}
 <script src="js/config.js?v=f2d9a63b"></script>
 <script src="js/contenido-base.js?v=2645f198"></script>
 <script src="js/datos.js?v=5fcfcded"></script>
-<script src="js/pagina.js?v=cc6e772d"></script>
+<script src="js/pagina.js?v=0a2befcf"></script>
 </body>
 </html>
