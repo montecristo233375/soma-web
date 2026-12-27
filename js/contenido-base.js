@@ -80,8 +80,8 @@ window.SOMA_BASE = {
 
   paola: {
     nombre: "Paola Pérez",
-    cargo: "Fisioterapeuta",
-    bio: "Soy fisioterapeuta con 12 años de experiencia, gran parte de ellos en cuidados intensivos y en la rehabilitación de pacientes con condiciones complejas. Con SOMA llevo esa experiencia clínica a tu casa: atención cercana, con los equipos indicados y un plan pensado para ti.",
+    cargo: "Fundadora de SOMA · Fisioterapeuta",
+    bio: "Fundé SOMA para llevar a tu casa una fisioterapia cercana y con criterio clínico. Soy fisioterapeuta con 12 años de experiencia, gran parte de ellos en cuidados intensivos y en la rehabilitación de pacientes con condiciones complejas. Ese es el estándar con el que atendemos en SOMA: los equipos indicados y un plan pensado para ti.",
     tituloCredenciales: "Áreas de experiencia",
     credenciales: [           // Pendiente agregar: título, universidad y registro profesional (ReTHUS)
       "Cuidados intensivos",

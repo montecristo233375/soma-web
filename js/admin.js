@@ -160,9 +160,9 @@ if (window.top !== window.self) {
     },
 
     paola() {
-      return cab("Sobre Paola", "Presentación profesional. Las credenciales son lo que más confianza genera: usa solo datos verificables.") +
+      return cab("Fundadora", "Presentación profesional. Las credenciales son lo que más confianza genera: usa solo datos verificables.") +
         tarjeta("Presentación",
-          `<div class="fila">${campo("Nombre", "paola.nombre")}${campo("Profesión", "paola.cargo")}</div>` +
+          `<div class="fila">${campo("Nombre", "paola.nombre")}${campo("Cargo y profesión", "paola.cargo")}</div>` +
           campo("Texto de presentación", "paola.bio", { tipo: "textarea", filas: 5 }) +
           campo("Título de la lista", "paola.tituloCredenciales", { ph: "Áreas de experiencia" }) +
           listaTextos("Lista de experiencia y credenciales", "paola.credenciales", { txt: "Agregar punto", ph: "Ej. Cuidados intensivos", ayuda: "Áreas de experiencia, título, universidad, especializaciones y registro profesional (ReTHUS)." }));
@@ -251,7 +251,7 @@ if (window.top !== window.self) {
       return cab("Datos legales", "Estos datos completan la Política de tratamiento de datos y el aviso de privacidad del pie (Ley 1581 de 2012). Mientras falten, la política los muestra resaltados.") +
         `<div class="aviso">La política es un <b>borrador</b> preparado con ayuda de IA: debe revisarlo un abogado antes del lanzamiento. Cuando esté aprobada, desmarca «Mostrar aviso de borrador». <a href="politica-datos.html" target="_blank" rel="noopener">Ver la política</a></div>` +
         tarjeta("Responsable de los datos",
-          campo("Nombre completo", "legal.nombreCompleto", { ph: C.paola.nombre, ayuda: "Como aparece en la cédula. Si queda vacío se usa el nombre de «Sobre Paola»." }) +
+          campo("Nombre completo", "legal.nombreCompleto", { ph: C.paola.nombre, ayuda: "Como aparece en la cédula. Si queda vacío se usa el nombre de la fundadora." }) +
           `<small>Como contacto, la política muestra solo el correo y el teléfono de la sección Contacto.</small>`) +
         tarjeta("Condiciones del servicio",
           `<div class="fila">${campo("Horas de aviso para cancelar", "legal.horasCancelacion", { ph: "12" })}${campo("Anticipo para confirmar (%)", "legal.anticipo", { ph: "50" })}</div>${campo("Formas de pago", "legal.mediosPago", { ph: "transferencia interbancaria o pago con tarjeta" })}
@@ -499,7 +499,7 @@ if (window.top !== window.self) {
     return e;
   }
   // Nombres de las partes del contenido que cambiaron, para el aviso de confirmación
-  const PARTES = { servicios: "Servicios y precios", cobertura: "Zonas y recargos", contacto: "Contacto", paola: "Sobre Paola", fotos: "Fotos",
+  const PARTES = { servicios: "Servicios y precios", cobertura: "Zonas y recargos", contacto: "Contacto", paola: "Fundadora", fotos: "Fotos",
     inicio: "Textos de la página", valores: "Textos de la página", edades: "Textos de la página", pasos: "Textos de la página", cierre: "Textos de la página",
     chat: "Chat", faq: "Preguntas frecuentes", resenas: "Reseñas", legal: "Datos legales", agenda: "Horario de citas" };
   function partesCambiadas() {

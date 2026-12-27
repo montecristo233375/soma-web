@@ -23,7 +23,7 @@
   const ILUSTRATIVAS = new Set(["assets/fotos/inicio.jpg", "assets/fotos/fisica.jpg", "assets/fotos/respiratoria.jpg", "assets/fotos/descarga.jpg"]);
   const rotuloIA = url => ILUSTRATIVAS.has(url) ? `<span class="rotulo-ia" title="Imagen ilustrativa creada con inteligencia artificial. No muestra a pacientes reales ni a la fisioterapeuta de SOMA.">Imagen ilustrativa</span>` : "";
   $("#foto-inicio").insertAdjacentHTML("beforeend", rotuloIA(C.fotos.inicio));
-  foto($("#foto-paola"), C.fotos.paola, "Retrato real de Paola, luz natural y uniforme de la marca", `${C.paola.nombre}, ${String(C.paola.cargo || "").toLowerCase()} en Cúcuta`);
+  foto($("#foto-paola"), C.fotos.paola, "Retrato real de Paola, luz natural y uniforme de la marca", `${C.paola.nombre}, ${String(C.paola.cargo || "").toLowerCase().replace(/\bsoma\b/g, "SOMA")} en Cúcuta`);
   if (!C.fotos.paola && !demo) {
     $("#foto-paola").classList.add("marca");
     $("#foto-paola").innerHTML = '<div class="foto-pendiente"><span><img src="assets/isotipo.svg" alt=""></span></div>';   // versión simplificada del manual (pág. 5)
@@ -172,7 +172,7 @@
 
   /* Identificación y aviso de privacidad (Ley 1480 art. 50; Decreto 1377 arts. 14-15) */
   const lg = C.legal || {}, responsable = lg.nombreCompleto || C.paola.nombre;
-  $("#identidad").textContent = responsable + (C.paola.cargo ? ", " + C.paola.cargo.toLowerCase() : "");
+  $("#identidad").textContent = responsable + (C.paola.cargo ? ", " + C.paola.cargo.toLowerCase().replace(/\bsoma\b/g, "SOMA") : "");
   const enlacePolitica = ct.politicaDatosUrl ? `<a href="${esc(ct.politicaDatosUrl)}">Política de tratamiento de datos</a>` : "Política de tratamiento de datos";
   $("#aviso-privacidad").innerHTML = `<b>Aviso de privacidad.</b> Esta página solo sirve para dar a conocer nuestros servicios y agendar; no guarda ni pide datos de salud. Si nos escribes por WhatsApp, tus datos los trata ${esc(responsable)} (SOMA), solo para agendar y prestar tu terapia; WhatsApp procesa los mensajes en servidores fuera de Colombia. Conoce tus derechos en la ${enlacePolitica}${ct.correo ? " · " + esc(ct.correo) : ""}.`;
   if (ct.horario) $("#chat-pie").textContent = `Este chat no reemplaza una valoración profesional ni es un servicio de urgencias. Horario de WhatsApp: ${ct.horario.replace(/\.?$/, ".")} En una emergencia llama a la línea 123.`;
