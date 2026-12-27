@@ -68,13 +68,20 @@ details p{margin:10px 0 0;max-width:68ch}
 .visita p{margin:0;font-size:15px;max-width:60ch}
 .familia-soma{border-left:3px solid var(--nude);padding-left:20px}
 .familia-soma p{margin:0;max-width:60ch}
-.proposito{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
-.proposito p{margin:0}
-.valores-soma{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:16px}
-.valores-soma li{flex:1 1 240px;max-width:100%;background:var(--nude);border-radius:80px 80px 18px 18px;padding:40px 20px 22px;text-align:center}
+.centro{text-align:center}
+.mv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px;align-items:center}
+.mv p{margin:0}
+.mv.inversa .mv-foto{order:2}
+.mv-foto .foto-bloque{border-radius:120px 120px 20px 20px}
+.valores-soma{list-style:none;margin:0;padding:30px 0 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:46px 16px}
+.valores-soma li{position:relative;background:var(--nude);border-radius:18px;padding:44px 18px 20px;text-align:center}
+.valores-soma .ico{position:absolute;top:-30px;left:50%;transform:translateX(-50%);width:60px;height:60px;box-sizing:border-box;border-radius:999px;background:var(--blush);border:5px solid var(--crema);display:grid;place-items:center}
+.valores-soma .ico img{width:28px;height:28px}
 .valores-soma h3{font:500 17px/1.35 var(--f-texto);margin:0 0 8px}
 .valores-soma p{margin:0;font-size:15px}
-.valores-soma .ejemplo{margin-top:12px;font-size:13px}
+.valores-soma .ejemplo{margin-top:12px;padding-top:12px;border-top:1px solid rgba(78,60,54,.2);font-size:13px}
 .otra-pagina{text-align:center;margin:24px 0 0}
 .otra-pagina a{display:inline-block;padding:12px;text-underline-offset:4px}
-@media (max-width:720px){.proposito{grid-template-columns:minmax(0,1fr);gap:0}.valores-soma li{border-radius:18px;padding:18px}}
+@media (max-width:860px){.valores-soma{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:720px){.mv{grid-template-columns:minmax(0,1fr);gap:8px}.mv.inversa .mv-foto{order:0}.mv-foto .foto-bloque{border-radius:18px}}
+@media (max-width:560px){.valores-soma{grid-template-columns:minmax(0,1fr)}}

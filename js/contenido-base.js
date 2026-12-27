@@ -225,15 +225,18 @@ window.SOMA_BASE = {
   },
   nuestrosValores: {
     titulo: "Nuestros valores",
-    foto: "assets/fotos/nosotros-valores.jpg",
-    proposito: "Llevar a tu casa una fisioterapia de calidad, con el trato que daríamos a alguien de nuestra familia.",
-    vision: "Ser un equipo de fisioterapeutas que las familias de Cúcuta recomienden por su calidez y su criterio, y crecer sin perder el trato cercano.",
+    mision: "Cuidamos la salud y el bienestar de las personas, en todas las etapas de la vida, con fisioterapia y rehabilitación en su propia casa. Las recibimos como parte de nuestra familia y les damos una atención digna, segura y basada en la ciencia, para que se muevan, respiren y vivan mejor.",
+    misionFoto: "assets/fotos/nosotros-mision.jpg",
+    // «Estética» solo se anuncia como meta: hoy SOMA no presta ese servicio.
+    vision: "En 2030, SOMA será un referente en Norte de Santander en fisioterapia, bienestar y estética, reconocida por su trato humano, su respaldo científico y su innovación. Habremos llevado nuestro cuidado a más familias, con alianzas y empleo para la región, sin dejar de ser cercanos.",
+    visionFoto: "assets/fotos/nosotros-vision.jpg",
     items: [
-      { titulo: "Trato humano", texto: "Antes que un diagnóstico, eres una persona con nombre e historia.", ejemplo: "Te escuchamos antes de empezar." },
-      { titulo: "Familia", texto: "Te tratamos como a alguien de nuestra familia: con paciencia y cariño.", ejemplo: "Te llamamos por tu nombre y enseñamos a quien te cuida cómo ayudarte." },
-      { titulo: "Dignidad", texto: "Mereces respeto, sin importar tu edad o tu condición.", ejemplo: "Te explicamos muy bien qué vamos a hacer y aclaramos cualquier duda." },
-      { titulo: "Calidad con criterio", texto: "Cada plan tiene un porqué.", ejemplo: "Llevamos los equipos indicados y, si necesitas otro profesional, te lo decimos." },
-      { titulo: "Palabra cumplida", texto: "Hacemos lo que decimos.", ejemplo: "Llegamos a la hora acordada, con el precio claro y sin prometer curas." }
+      { titulo: "Trato humano", icono: "trato", texto: "Eres una persona con nombre e historia, no un turno.", ejemplo: "Te explicamos muy bien qué vamos a hacer y aclaramos cualquier duda." },
+      { titulo: "Familia", icono: "familia", texto: "Te tratamos como a alguien de nuestra familia: con paciencia y cariño.", ejemplo: "Te llamamos por tu nombre y enseñamos a quien te cuida cómo ayudarte." },
+      { titulo: "Calidad", icono: "calidad", texto: "Cada plan se apoya en el conocimiento científico.", ejemplo: "Llevamos los equipos indicados y seguimos aprendiendo para atenderte mejor." },
+      { titulo: "Integridad", icono: "integridad", texto: "Hacemos lo que decimos, con honestidad.", ejemplo: "Llegamos a la hora acordada, con el precio claro y sin prometer curas." },
+      { titulo: "Inclusión", icono: "inclusion", texto: "Mereces respeto, sin importar tu edad o tu condición.", ejemplo: "Adaptamos la sesión a tu edad, tu movilidad y tu ritmo." },
+      { titulo: "Compromiso social", icono: "comunidad", texto: "Queremos que nuestra comunidad viva mejor.", ejemplo: "Te enseñamos cuidados que puede aplicar toda la familia." }
     ],
     cierre: "Queremos que seas parte de la familia SOMA"
   },

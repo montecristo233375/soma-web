@@ -61,7 +61,7 @@ if (window.top !== window.self) {
     confianza: () => ({ titulo: "", texto: "" }),
     bloque: () => ({ titulo: "", texto: "", foto: "" }),
     momento: () => ({ titulo: "", texto: "" }),
-    valorSoma: () => ({ titulo: "", texto: "", ejemplo: "" })
+    valorSoma: () => ({ titulo: "", icono: "trato", texto: "", ejemplo: "" })
   };
   const ICONOS = [["casa", "Casa"], ["equipo", "Maletín / equipos"], ["reloj", "Reloj"], ["persona", "Persona"], ["corazon", "Corazón"], ["hoja", "Hoja"]];
 
@@ -256,10 +256,13 @@ if (window.top !== window.self) {
     },
 
     pagValores() {
-      return cab("Nuestros valores", `Propósito, rumbo y valores de SOMA. <a href="valores.html" target="_blank" rel="noopener">Ver la página</a>`) +
-        tarjeta("Encabezado", campo("Título", "nuestrosValores.titulo") + campo("Nuestro propósito", "nuestrosValores.proposito", { tipo: "textarea", filas: 2 }) + campo("Hacia dónde vamos", "nuestrosValores.vision", { tipo: "textarea", filas: 2 }) +
-          `<div class="fotos" style="grid-template-columns:minmax(0,320px)">${slotFoto("nuestrosValores.foto", "Foto", "Aparece arriba de la página.", "horizontal")}</div>`) +
-        tarjeta("Valores", listaObjetos("nuestrosValores.items", "valorSoma", "Agregar valor", q => campo("Valor", q + ".titulo", { max: 40 }) + campo("Lo que significa", q + ".texto", { tipo: "textarea", filas: 2, max: 140 }) + campo("Así se ve en tu casa", q + ".ejemplo", { tipo: "textarea", filas: 2, max: 140 }))) +
+      const ICONOS = [["trato", "Corazón"], ["familia", "Casa"], ["calidad", "Medalla"], ["integridad", "Escudo"], ["inclusion", "Personas"], ["comunidad", "Brote"], ["", "Sin ícono"]];
+      const elegir = q => `<label class="campo"><span>Ícono</span><select data-p="${q}.icono">${ICONOS.map(([v, t]) => `<option value="${v}" ${(leer(q + ".icono") || "") === v ? "selected" : ""}>${t}</option>`).join("")}</select></label>`;
+      const bloque = (titulo, p) => tarjeta(titulo, campo("Texto", "nuestrosValores." + p, { tipo: "textarea", filas: 4 }) +
+        `<div class="fotos" style="grid-template-columns:minmax(0,320px)">${slotFoto(`nuestrosValores.${p}Foto`, "Foto", "Va al lado del texto.", "horizontal")}</div>`);
+      return cab("Nuestros valores", `Misión, visión y valores de SOMA. No anuncies servicios que aún no se prestan. <a href="valores.html" target="_blank" rel="noopener">Ver la página</a>`) +
+        tarjeta("Encabezado", campo("Título", "nuestrosValores.titulo")) + bloque("Misión", "mision") + bloque("Visión", "vision") +
+        tarjeta("Valores", listaObjetos("nuestrosValores.items", "valorSoma", "Agregar valor", q => `<div class="fila">${campo("Valor", q + ".titulo", { max: 40 })}${elegir(q)}</div>` + campo("Lo que significa", q + ".texto", { tipo: "textarea", filas: 2, max: 140 }) + campo("Así se ve en tu casa", q + ".ejemplo", { tipo: "textarea", filas: 2, max: 140 }))) +
         tarjeta("Cierre", campo("Frase de cierre", "nuestrosValores.cierre"));
     },
 
