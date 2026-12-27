@@ -1,5 +1,11 @@
 /* Panel de administración de SOMA.
    Edita una copia del contenido (C) y la guarda con SomaDatos.guardar(). */
+/* CN-005: el panel solo funciona en su propia ventana. Si otro sitio lo mete en un iframe para engañar
+   con clics (clickjacking), no se muestra nada y se ofrece abrirlo aparte. */
+if (window.top !== window.self) {
+  document.body.innerHTML = '<p style="padding:24px;font:16px/1.5 sans-serif">Por seguridad, el panel de SOMA solo se abre en su propia ventana. <a href="admin.html" target="_top" rel="noopener">Abrir el panel</a></p>';
+  throw new Error("SOMA: panel dentro de un iframe, bloqueado.");
+}
 (async () => {
   const D = window.SomaDatos, esc = D.esc, fmt = D.formatoPesos;
   const $ = s => document.querySelector(s);

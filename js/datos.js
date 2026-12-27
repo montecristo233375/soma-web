@@ -24,16 +24,37 @@ window.SomaDatos = (() => {
     return r;
   }
 
+  /* CN-009: los errores técnicos de Supabase se traducen a mensajes claros; el detalle queda solo en la consola */
+  function errorAmigable(error) {
+    const m = String(error?.message || error || "");
+    console.warn("SOMA (detalle técnico):", m);
+    const t =
+      /Failed to fetch|NetworkError|network|Load failed/i.test(m) ? "No hay conexión con el servidor. Revisa tu internet e intenta de nuevo." :
+      /JWT|expired|not authenticated|row-level security|permission denied|Unauthorized|forbidden/i.test(m) ? "Tu sesión venció o tu usuario no tiene permiso. Sal y vuelve a entrar." :
+      /too large|exceeded the maximum|maximum allowed size/i.test(m) ? "La foto es demasiado pesada. Usa una de menos de 5 MB." :
+      /mime type|invalid_mime|not supported/i.test(m) ? "Ese tipo de archivo no se permite. Usa una foto JPG, PNG o WebP." :
+      /Password should|weak password|password.*(short|length)/i.test(m) ? "La contraseña no cumple los requisitos: usa al menos 10 caracteres, con letras y números." :
+      /rate limit|too many requests|security purposes/i.test(m) ? "Demasiados intentos seguidos. Espera unos minutos y vuelve a intentarlo." :
+      /check constraint|violates|too long|invalid input/i.test(m) ? "Algún dato no tiene el formato correcto (por ejemplo, un texto demasiado largo)." :
+      "No se pudo completar la operación. Intenta de nuevo en un momento.";
+    return new Error(t);
+  }
+
+  let cargaLibreria = null;
   async function obtenerCliente() {
     if (modo !== "supabase") return null;
     if (cliente) return cliente;
     if (!window.supabase) {
-      await new Promise((ok, mal) => {
+      // Una sola descarga aunque se pida el cliente varias veces a la vez
+      cargaLibreria = cargaLibreria || new Promise((ok, mal) => {
         const s = document.createElement("script");
-        s.src = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2";
+        // Copia local de @supabase/supabase-js 2.120.1 (MIT), verificada contra el hash de npm.
+        // Para actualizar: ver docs/Panel-SOMA.md, "Librería de Supabase".
+        s.src = "js/vendor/supabase-2.120.1.js";
         s.onload = ok; s.onerror = () => mal(new Error("No se pudo cargar la librería de Supabase."));
         document.head.appendChild(s);
       });
+      await cargaLibreria;
     }
     cliente = window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseAnonKey);
     return cliente;
@@ -63,7 +84,7 @@ window.SomaDatos = (() => {
     if (modo === "supabase") {
       const sb = await obtenerCliente();
       const { error } = await sb.from("contenido").upsert({ id: FILA, datos, actualizado: new Date().toISOString() });
-      if (error) throw new Error(error.message);
+      if (error) throw errorAmigable(error);
       return;
     }
     try { localStorage.setItem(CLAVE_LOCAL, JSON.stringify(datos)); }
@@ -85,14 +106,14 @@ window.SomaDatos = (() => {
   async function iniciarSesion(correo, clave) {
     const sb = await obtenerCliente();
     const { data, error } = await sb.auth.signInWithPassword({ email: correo, password: clave });
-    if (error) throw new Error(error.message === "Invalid login credentials" ? "Correo o contraseña incorrectos." : error.message);
+    if (error) throw new Error(error.message === "Invalid login credentials" ? "Correo o contraseña incorrectos." : errorAmigable(error).message);
     return data.session;
   }
   async function cerrarSesion() { if (modo === "supabase") await (await obtenerCliente()).auth.signOut(); }
   async function recuperarClave(correo) {
     const sb = await obtenerCliente();
     const { error } = await sb.auth.resetPasswordForEmail(correo, { redirectTo: location.href.split("#")[0] });
-    if (error) throw new Error(error.message);
+    if (error) throw errorAmigable(error);
   }
 
   async function alRecuperarClave(cb) {
@@ -103,7 +124,7 @@ window.SomaDatos = (() => {
   async function cambiarClave(nueva) {
     const sb = await obtenerCliente();
     const { error } = await sb.auth.updateUser({ password: nueva });
-    if (error) throw new Error(error.message);
+    if (error) throw errorAmigable(error);
   }
 
   /* ---- Fotos: se reducen en el navegador antes de guardarlas ---- */
@@ -132,7 +153,7 @@ window.SomaDatos = (() => {
     const sb = await obtenerCliente();
     const ruta = `${nombre}-${Date.now()}.jpg`;
     const { error } = await sb.storage.from("fotos").upload(ruta, blob, { contentType: "image/jpeg", upsert: false });
-    if (error) throw new Error(error.message);
+    if (error) throw errorAmigable(error);
     return sb.storage.from("fotos").getPublicUrl(ruta).data.publicUrl;
   }
 
@@ -154,7 +175,7 @@ window.SomaDatos = (() => {
     if (modo === "local") return leerLocal(tabla);
     const sb = await obtenerCliente(), [col, asc] = ORDEN[tabla];
     const { data, error } = await sb.from(tabla).select("*").order(col, { ascending: asc });
-    if (error) throw new Error(error.message);
+    if (error) throw errorAmigable(error);
     return data || [];
   }
   async function crmGuardar(tabla, fila) {
@@ -168,7 +189,7 @@ window.SomaDatos = (() => {
     const sb = await obtenerCliente();
     const q = f.id ? sb.from(tabla).update(f).eq("id", f.id) : sb.from(tabla).insert(f);
     const { data, error } = await q.select().single();
-    if (error) throw new Error(error.message);
+    if (error) throw errorAmigable(error);
     return data;
   }
   async function crmBorrar(tabla, id) {
@@ -179,7 +200,7 @@ window.SomaDatos = (() => {
     }
     const sb = await obtenerCliente();
     const { error } = await sb.from(tabla).delete().eq("id", id);
-    if (error) throw new Error(error.message);
+    if (error) throw errorAmigable(error);
   }
   /* Desde el chat público: solo puede CREAR la solicitud (no leer nada). keepalive permite que el envío
      termine aunque la persona salga a WhatsApp enseguida. */

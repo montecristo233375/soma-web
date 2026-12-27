@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Política de tratamiento de datos · SOMA</title>
 <meta name="robots" content="noindex, nofollow">
+<!-- Seguridad (CN-001): solo se ejecuta código de este sitio; datos y fotos solo de nuestro Supabase. Si cambia el proyecto de Supabase, actualizar esta línea. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://dufrciaqdzyfvpqedcyt.supabase.co; media-src 'self' blob: https://dufrciaqdzyfvpqedcyt.supabase.co; connect-src 'self' https://dufrciaqdzyfvpqedcyt.supabase.co; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <link rel="icon" href="assets/isotipo.svg" type="image/svg+xml">
 <link rel="stylesheet" href="css/marca.css">
 <style>
@@ -180,17 +182,6 @@ hr{border:none;border-top:1px solid rgba(78,60,54,.2);margin:32px 0}
 <script src="js/config.js"></script>
 <script src="js/contenido-base.js"></script>
 <script src="js/datos.js"></script>
-<script>
-(async () => {
-  const C = await SomaDatos.cargar();
-  const leer = r => r.split(".").reduce((o, k) => o?.[k], C);
-  document.querySelectorAll("[data-campo]").forEach(el => {
-    const ruta = el.dataset.campo;
-    const v = ruta === "@url" ? location.origin + location.pathname.replace(/politica-datos\.html$/, "") : ruta.split(";").map(leer).find(x => x);
-    if (v) el.textContent = v; else el.classList.add("vacio");
-  });
-  if (C.legal && C.legal.borrador === false) document.getElementById("borrador").hidden = true;
-})();
-</script>
+<script src="js/politica.js"></script>
 </body>
 </html>

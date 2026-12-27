@@ -425,7 +425,7 @@ window.SomaGestion = (() => {
       });
     }
     try { await cargar(); render(); }
-    catch (e) { raiz.innerHTML = `<div class="aviso error">No se pudieron cargar los datos: ${esc(e.message)}. Revisa tu conexión y vuelve a entrar.</div>`; }
+    catch (e) { raiz.innerHTML = `<div class="aviso error"><b>No se pudieron cargar tus datos.</b> ${esc(e.message)}</div>`; }
   }
 
   return { montar, cargar: () => cargar().catch(() => {}), nuevas, actualizarInsignia, verPaciente: id => { vista.pacienteId = id; } };
