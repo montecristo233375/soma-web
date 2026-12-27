@@ -306,6 +306,12 @@ window.SomaGestion = (() => {
       ev.preventDefault(); err.hidden = true;
       const datos = Object.fromEntries(new FormData(form));
       form.querySelectorAll("input[type=checkbox]").forEach(cb => datos[cb.name] = cb.checked);
+      // Confirmación antes de guardar (si falta un dato obligatorio, primero se muestra ese aviso)
+      if (!form.querySelector(":invalid")) {
+        const quien = form.elements.paciente_id?.selectedOptions[0]?.textContent || form.elements.nombre?.value || "";
+        const cuando = form.elements.fecha?.value ? `\n${fDia(form.elements.fecha.value)}, ${form.elements.hora.value}` : "";
+        if (!confirm(`¿Guardar los datos?\n\n${titulo}${quien ? ": " + quien : ""}${cuando}`)) return;
+      }
       enviar.disabled = true; enviar.textContent = "Guardando…";
       try { const despues = await alGuardar(datos, form); cerrar(); if (typeof despues === "function") despues(); }
       catch (e) { fallo(e); }
@@ -438,10 +444,30 @@ window.SomaGestion = (() => {
   }
 
   /* ---------- Eventos ---------- */
+  // Texto del aviso para los botones que cambian datos con un solo toque
+  function preguntaAccion(acc, id, v) {
+    if (acc === "estado" || acc === "pagar") {
+      const c = G.citas.find(x => x.id === id), quien = paciente(c?.paciente_id)?.nombre || "este paciente";
+      const cita = `${quien}, ${fCorta(c.inicio)} a las ${fHora(c.inicio)}`;
+      if (acc === "pagar") return `¿Marcar como PAGADA la cita?\n\n${cita}\nValor: ${fmt(total(c))}`;
+      return `¿${v === "realizada" ? "Marcar como REALIZADA" : "CONFIRMAR"} la cita?\n\n${cita}`;
+    }
+    if (acc === "sol-estado") {
+      const s = G.solicitudes.find(x => x.id === id);
+      return v === "descartada"
+        ? `¿DESCARTAR la solicitud de ${s?.nombre}?${s?.inicio ? "\nEl horario vuelve a quedar libre en la página." : ""}`
+        : `¿Marcar como CONTACTADA la solicitud de ${s?.nombre}?`;
+    }
+    if (acc === "borrado-wa") return "¿Ya borraste los chats antiguos de WhatsApp?\nQuedará anotado con la fecha de hoy.";
+    return "";
+  }
+
   async function accion(b) {
     const acc = b.dataset.gAcc, id = b.dataset.id, v = b.dataset.v;
     const cita = () => G.citas.find(c => c.id === id);
     try {
+      const pregunta = preguntaAccion(acc, id, v);
+      if (pregunta && !confirm(pregunta)) return;
       switch (acc) {
         case "ir": vista.pacienteId = null; return ctx.irA(v);
         case "nueva-cita": return formCita({}, { pacienteId: id });
@@ -453,11 +479,7 @@ window.SomaGestion = (() => {
         case "estado": await D.crmGuardar("citas", { id, estado: v }); await refrescar(); return ctx.toast(v === "realizada" ? "Cita marcada como realizada." : "Cita confirmada.");
         case "pagar": await D.crmGuardar("citas", { id, pagado: true }); await refrescar(); return ctx.toast("Pago registrado. Puedes anotar el medio de pago en «Editar».");
         case "agendar-sol": return agendarSolicitud(G.solicitudes.find(s => s.id === id));
-        case "sol-estado": {
-          const sol = G.solicitudes.find(x => x.id === id);
-          if (v === "descartada" && sol?.inicio && !confirm(`¿Descartar la reserva de ${sol.nombre}? El horario vuelve a quedar libre en la página.`)) return;
-        }
-          await D.crmGuardar("solicitudes", { id, estado: v }); await refrescar(); return ctx.toast(v === "descartada" ? "Solicitud descartada." : "Solicitud marcada como contactada.");
+        case "sol-estado": await D.crmGuardar("solicitudes", { id, estado: v }); await refrescar(); return ctx.toast(v === "descartada" ? "Solicitud descartada." : "Solicitud marcada como contactada.");
         case "filtro-sol": vista.filtroSol = v; return render();
         case "filtro-pac": vista.filtroPac = v; return render();
         case "semana": vista.semana = v === "0" ? 0 : vista.semana + Number(v); return render();

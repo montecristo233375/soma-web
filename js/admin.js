@@ -498,10 +498,21 @@ if (window.top !== window.self) {
     C.resenas.forEach((r, i) => { if (!r.texto.trim() || !r.nombre.trim()) e.push(`La reseña ${i + 1} necesita nombre y texto.`); });
     return e;
   }
+  // Nombres de las partes del contenido que cambiaron, para el aviso de confirmación
+  const PARTES = { servicios: "Servicios y precios", cobertura: "Zonas y recargos", contacto: "Contacto", paola: "Sobre Paola", fotos: "Fotos",
+    inicio: "Textos de la página", valores: "Textos de la página", edades: "Textos de la página", pasos: "Textos de la página", cierre: "Textos de la página",
+    chat: "Chat", faq: "Preguntas frecuentes", resenas: "Reseñas", legal: "Datos legales", agenda: "Horario de citas" };
+  function partesCambiadas() {
+    const antes = JSON.parse(guardado);
+    return [...new Set(Object.keys(C).filter(k => JSON.stringify(C[k]) !== JSON.stringify(antes[k])).map(k => PARTES[k] || k))];
+  }
   $("#btn-guardar").addEventListener("click", async () => {
     limpiar();
     const errores = validar();
     if (errores.length) { if (enGestion()) irA("pagina"); else render(); return aviso("Antes de guardar, corrige esto:", errores); }
+    const partes = partesCambiadas();
+    if (!partes.length) return marcarCambio();
+    if (!confirm(`¿Guardar los cambios?\n\nSe va a modificar:\n• ${partes.join("\n• ")}\n\n${D.modo === "local" ? "Se guardará en este navegador." : "Se verá en la página de inmediato."}`)) return;
     const btn = $("#btn-guardar"); btn.disabled = true; btn.textContent = "Guardando…";
     try {
       await D.guardar(C);
