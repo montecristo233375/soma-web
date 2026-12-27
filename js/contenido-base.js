@@ -164,7 +164,7 @@ window.SOMA_BASE = {
     borrador: true,                 // true = la política muestra "Borrador pendiente de revisión por un abogado"
     nombreCompleto: "",             // Nombre completo de la responsable (vacío = se usa paola.nombre en los avisos)
     // Por decisión de Paola (26-dic-2026) la política solo muestra correo y teléfono: sin cédula ni dirección
-    fechaVigencia: "",              // Ej. "15 de enero de 2027"
+    fechaVigencia: "26 de diciembre de 2026",              // Ej. "15 de enero de 2027"
     horasCancelacion: "12",          // aviso para cancelar (Términos y Condiciones)
     mediosPago: "efectivo, Nequi o transferencia bancaria",
     version: "3",                   // v3: el chat pide nombre y celular y guarda la solicitud en el panel
