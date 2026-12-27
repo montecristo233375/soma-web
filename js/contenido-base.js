@@ -230,8 +230,8 @@ window.SOMA_BASE = {
     vision: "Ser un equipo de fisioterapeutas que las familias de Cúcuta recomienden por su calidez y su criterio, y crecer sin perder el trato cercano.",
     items: [
       { titulo: "Trato humano", texto: "Antes que un diagnóstico, eres una persona con nombre e historia.", ejemplo: "Te escuchamos antes de empezar." },
-      { titulo: "Familia", texto: "Tu bienestar nos importa como el de los nuestros.", ejemplo: "Recordamos cómo ibas y preguntamos por ti." },
-      { titulo: "Dignidad", texto: "Tu cuerpo, tu casa y tu intimidad se respetan.", ejemplo: "Pedimos permiso y puedes decir que no." },
+      { titulo: "Familia", texto: "Te tratamos como a alguien de nuestra familia: con paciencia y cariño.", ejemplo: "Te llamamos por tu nombre y enseñamos a quien te cuida cómo ayudarte." },
+      { titulo: "Dignidad", texto: "Mereces respeto, sin importar tu edad o tu condición.", ejemplo: "Te explicamos muy bien qué vamos a hacer y aclaramos cualquier duda." },
       { titulo: "Calidad con criterio", texto: "Cada plan tiene un porqué.", ejemplo: "Llevamos los equipos indicados y, si necesitas otro profesional, te lo decimos." },
       { titulo: "Palabra cumplida", texto: "Hacemos lo que decimos.", ejemplo: "Llegamos a la hora acordada, con el precio claro y sin prometer curas." }
     ],
