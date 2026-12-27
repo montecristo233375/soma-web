@@ -302,7 +302,7 @@
       ? "Déjanos tu nombre y tu celular para reservar ese horario. Te confirmamos la cita y el valor."
       : "Listo. Déjanos tu nombre y tu celular, y envía la solicitud por WhatsApp. Te confirmamos día, hora y valor.");
     const r = document.createElement("div"); r.className = "resumen";
-    r.innerHTML = `<dl><dt>Zona</dt><dd>${esc(zona.nombre)}</dd>${horario ? `<dt>Día y hora</dt><dd>${esc(capital(horario.texto))}</dd>` : `<dt>Horario</dt><dd>${esc(franja)}</dd>`}<dt>Movilidad</dt><dd>${esc(movilidad)}</dd></dl>
+    r.innerHTML = `<dl><dt>Zona</dt><dd>${esc(zona.nombre)}</dd>${horario ? `<dt>Día y hora</dt><dd>${esc(capital(horario.texto))}</dd>` : `<dt>Horario</dt><dd>${esc(franja)}</dd>`}<dt>Movilidad</dt><dd>${esc(movilidad)}</dd>${lg.anticipo ? `<dt>Anticipo</dt><dd>${esc(lg.anticipo)} % para confirmar la cita</dd>` : ""}</dl>
       ${otraZona ? `<label class="campo-chat"><span>¿En qué municipio?</span><input type="text" name="municipio" maxlength="40" autocomplete="address-level2" required></label>` : ""}
       <label class="campo-chat"><span>Tu nombre</span><input type="text" name="nombre" autocomplete="name" maxlength="80" required></label>
       <label class="campo-chat"><span>Tu celular</span><input type="tel" name="telefono" autocomplete="tel" inputmode="tel" maxlength="20" placeholder="300 123 4567" required></label>
@@ -361,7 +361,7 @@
       reservada = true;
       [municipio, nombre, tel, acepto].forEach(el => el && (el.disabled = true));
       reservar.hidden = true; r.querySelector(".opciones").hidden = true; actualizar();
-      msj(`¡Listo! Tu reserva del ${horario.texto} quedó registrada y pendiente de confirmación. En breve nos comunicamos contigo. Confirma también tu cita por WhatsApp:`);
+      msj(`¡Listo! Tu reserva del ${horario.texto} quedó registrada y pendiente de confirmación. En breve nos comunicamos contigo${lg.anticipo ? ` para el anticipo del ${lg.anticipo} % que la deja en firme` : ""}. Confirma también tu cita por WhatsApp:`);
       const confirmar = enviar.cloneNode(true);   // el botón va justo debajo del mensaje, donde se ve
       confirmar.hidden = false; confirmar.classList.add("confirmar-wa"); confirmar.removeAttribute("aria-disabled");
       confirmar.href = waLink(mensajeWa());

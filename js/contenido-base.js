@@ -147,7 +147,7 @@ window.SOMA_BASE = {
     { pregunta: "¿Para qué edades es el servicio?", respuesta: "Para todas: bebés, niños, adultos y adultos mayores. Adaptamos cada sesión a la edad y condición del paciente." },
     { pregunta: "¿Qué incluye la fisioterapia respiratoria?", respuesta: "Manejo de secreciones y apoyo a pacientes con traqueostomía o ventilación mecánica, además de lavados nasales y nebulizaciones. Lo presta una fisioterapeuta en tu casa." },
     { pregunta: "¿Debo tener equipos en casa?", respuesta: "No. Llevamos los equipos indicados para tu tratamiento." },
-    { pregunta: "¿Cómo agendo una sesión?", respuesta: "Desde el chat de esta página o por WhatsApp. Te confirmamos día, hora y valor final según tu zona." },
+    { pregunta: "¿Cómo agendo una sesión?", respuesta: "Desde el chat de esta página o por WhatsApp. Te confirmamos día, hora y valor final según tu zona, y te indicamos el anticipo para dejar la cita en firme." },
     { pregunta: "¿Es un servicio de urgencias?", respuesta: "No. SOMA presta terapias programadas a domicilio y no atiende WhatsApp las 24 horas. Si se trata de una emergencia, llama de inmediato a la línea 123 o acude al servicio de urgencias más cercano." }
   ],
 
@@ -166,7 +166,8 @@ window.SOMA_BASE = {
     // Por decisión de Paola (26-dic-2026) la política solo muestra correo y teléfono: sin cédula ni dirección
     fechaVigencia: "26 de diciembre de 2026",              // Ej. "15 de enero de 2027"
     horasCancelacion: "12",          // aviso para cancelar (Términos y Condiciones)
-    mediosPago: "efectivo, Nequi o transferencia bancaria",
+    anticipo: "50",                  // % del valor que se paga para confirmar la cita
+    mediosPago: "transferencia interbancaria o pago con tarjeta",
     version: "3",                   // v3: el chat pide nombre y celular y guarda la solicitud en el panel
     plazoChats: ""                  // Plazo de conservación de los chats de agendamiento (el borrador propone 6 meses)
     // La historia clínica y los datos de salud van en el aviso impreso de la primera visita (docs/legal/Aviso-privacidad-atencion.md)
