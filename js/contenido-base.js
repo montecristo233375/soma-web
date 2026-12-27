@@ -48,13 +48,15 @@ window.SOMA_BASE = {
       // Nombre provisional "Fisioterapia respiratoria" mientras el abogado confirma el alcance frente a la Ley 1240/2008 (docs/legal, R7)
       { id: "respiratoria", activo: true, nombre: "Fisioterapia respiratoria",
         descripcion: "Cuidado respiratorio en casa a cargo de una fisioterapeuta.",
-        incluye: ["Manejo de secreciones", "Apoyo a pacientes con traqueostomía", "Apoyo a pacientes con ventilación mecánica", "Lavados nasales y nebulizaciones"],
+        incluye: ["Valoración de la respiración", "Técnicas para movilizar y expulsar secreciones", "Lavado nasal o nebulización formulada por tu médico", "Enseñanza de cuidados a la familia"],
+        nota: "Con traqueostomía o ventilador, primero valoramos el caso y te confirmamos si podemos atenderlo y su valor.",
         detalle: {   // página de detalle del servicio (borradores: los aprueba Paola)
           duracion: "60 minutos aproximadamente",
-          paraQuien: ["Personas con secreciones que les cuesta expulsar", "Pacientes con traqueostomía o ventilación mecánica en casa", "Niños y adultos con indicación médica de nebulizaciones o lavados nasales", "Personas en recuperación de una enfermedad respiratoria"],
+          paraQuien: ["Personas con secreciones que les cuesta expulsar", "Pacientes con traqueostomía o ventilación mecánica en casa, previa valoración", "Niños y adultos con indicación médica de nebulizaciones o lavados nasales", "Personas en recuperación de una enfermedad respiratoria"],
           sesion: "Revisamos cómo está respirando el paciente y las indicaciones médicas. Según el caso, hacemos manejo de secreciones, lavados nasales o apoyo con la nebulización, y explicamos a la familia los cuidados entre visitas.",
-          preparar: ["La orden o indicación médica y los medicamentos formulados", "Los equipos que ya use el paciente", "Un lugar limpio y ventilado", "Un cuidador presente"],
-          preguntas: [{ pregunta: "¿Atienden emergencias respiratorias?", respuesta: "No. Si hay dificultad grave para respirar, llama de inmediato a la línea 123." }, { pregunta: "¿Hacen nebulizaciones con medicamento sin fórmula?", respuesta: "No. Las nebulizaciones con medicamento requieren indicación médica." }],
+          noIncluye: ["Medicamentos", "Insumos como sondas, soluciones o mascarillas", "Equipos de oxígeno o de ventilación"],
+          preparar: ["La orden o indicación médica, los medicamentos formulados y los insumos", "Los equipos que ya use el paciente", "Un lugar limpio y ventilado", "Un cuidador presente"],
+          preguntas: [{ pregunta: "¿Qué cubre el valor de la sesión?", respuesta: "Una sesión de fisioterapia respiratoria en casa, con lo que tu caso necesite de la lista «Qué incluye». Los medicamentos, insumos y equipos van aparte." }, { pregunta: "¿Atienden emergencias respiratorias?", respuesta: "No. Si hay dificultad grave para respirar, llama de inmediato a la línea 123." }, { pregunta: "¿Hacen nebulizaciones con medicamento sin fórmula?", respuesta: "No. Las nebulizaciones con medicamento requieren indicación médica." }],
           urgencias: ["Le cuesta respirar cada vez más o no puede completar una frase", "Labios, cara o uñas azulados o grisáceos", "Está muy somnoliento, confundido o cuesta despertarlo", "Dolor fuerte en el pecho", "En niños: se le hunden las costillas o aletea la nariz al respirar", "Con traqueostomía o ventilador: cánula obstruida o salida, o una alarma que no se resuelve"],   // señales de alarma: las valida Paola
           fotoSesion: "assets/fotos/detalle-respiratoria-sesion.jpg",
           fotoPreparar: "assets/fotos/detalle-respiratoria-preparar.jpg"
@@ -68,11 +70,11 @@ window.SOMA_BASE = {
         avisoEmergencia: true,
         foto: "assets/fotos/respiratoria.jpg", fotoEncuadre: "center 30%" },
       { id: "descarga", activo: true, nombre: "Descargas musculares",
-        descripcion: "Liberan tensión y cansancio acumulado.",
-        incluye: ["Alivio de la sobrecarga muscular", "Sensación de ligereza y descanso"],
+        descripcion: "Para la tensión del trabajo, el estrés, las malas posturas y el entrenamiento.",
+        incluye: ["Alivio de la sobrecarga muscular", "Piernas o cuerpo completo, según lo que necesites", "Sensación de ligereza y descanso"],
         detalle: {   // página de detalle del servicio (borradores: los aprueba Paola)
           duracion: "60 minutos aproximadamente",
-          paraQuien: ["Personas que hacen deporte", "Quienes pasan muchas horas de pie o sentados", "Quienes sienten las piernas o el cuerpo cargados"],
+          paraQuien: ["Quienes trabajan y acumulan tensión por estrés o malas posturas", "Deportistas, después de entrenar o competir", "Personas que entrenan en el gimnasio", "Quienes pasan muchas horas de pie o sentados"],
           sesion: "Preguntamos cómo te sientes y si hay alguna condición que debamos tener en cuenta. Luego trabajamos la zona elegida, piernas o cuerpo completo, ajustando la presión a tu comodidad.",
           preparar: ["Un espacio despejado para la sesión", "Ropa cómoda", "Contarnos si tienes várices, problemas de coagulación, heridas o embarazo", "Tomar agua antes y después"],
           preguntas: [{ pregunta: "¿Duele?", respuesta: "La presión se ajusta a ti. Avisa si sientes dolor." }, { pregunta: "¿Cuándo no conviene hacerla?", respuesta: "Si hay fiebre, heridas, inflamación sin diagnóstico o problemas de coagulación, consulta antes con tu médico." }],
@@ -80,7 +82,9 @@ window.SOMA_BASE = {
           fotoPreparar: "assets/fotos/detalle-descarga-preparar.jpg"
         },
         beneficios: [   // carrusel de la tarjeta
-          { titulo: "Después del esfuerzo", texto: "Para aliviar la tensión tras el ejercicio o una jornada pesada.", foto: "" },
+          { titulo: "Trabajo y estrés", texto: "Para la tensión de cuello y espalda por estrés o malas posturas.", foto: "assets/fotos/descarga-trabajo.jpg" },
+          { titulo: "Deportistas", texto: "Para los músculos cargados después de entrenar o competir.", foto: "assets/fotos/descarga-deporte.jpg" },
+          { titulo: "Entrenas en gimnasio", texto: "Para aliviar la tensión entre una rutina y otra.", foto: "assets/fotos/descarga-gimnasio.jpg" },
           { titulo: "Tú eliges", texto: "Solo piernas o cuerpo completo, según lo que necesites.", foto: "" },
           { titulo: "Descansas en casa", texto: "Terminas la sesión y ya estás donde quieres estar.", foto: "" }
         ],
@@ -96,7 +100,7 @@ window.SOMA_BASE = {
       { titulo: "Bebés y niños",     texto: "Fisioterapia respiratoria, lavados nasales y nebulizaciones." },
       { titulo: "Adultos",           texto: "Recuperación de lesiones, dolor muscular y descargas." },
       { titulo: "Adultos mayores",   texto: "Movilidad, fuerza y bienestar en la comodidad del hogar." },
-      { titulo: "Pacientes en casa", texto: "Manejo de traqueostomía, ventilación mecánica y secreciones." }
+      { titulo: "Pacientes en casa", texto: "Cuidado respiratorio y movilidad, también con traqueostomía, previa valoración." }
     ]
   },
 

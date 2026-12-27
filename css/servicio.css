@@ -85,3 +85,10 @@ details p{margin:10px 0 0;max-width:68ch}
 @media (max-width:860px){.valores-soma{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:720px){.mv{grid-template-columns:minmax(0,1fr);gap:8px}.mv.inversa .mv-foto{order:0}.mv-foto .foto-bloque{border-radius:18px}}
 @media (max-width:560px){.valores-soma{grid-template-columns:minmax(0,1fr)}}
+.perfiles{list-style:none;margin:20px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.perfiles:empty{display:none}
+.perfiles h3{font:500 16px/1.35 var(--f-texto);margin:10px 0 4px}
+.perfiles p{margin:0;font-size:14px}
+.perfiles .foto-bloque{margin:0}
+.nota-serv{margin:14px 0 0;font-size:14px}
+@media (max-width:640px){.perfiles{grid-template-columns:minmax(0,1fr)}}

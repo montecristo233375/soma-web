@@ -47,6 +47,11 @@
   $("#sesion").textContent = d.sesion || "";
   foto($("#foto-sesion"), d.fotoSesion, `Cómo es una sesión de ${s.nombre.toLowerCase()} en casa`);
   lista("#sec-incluye", "#incluye", s.incluye);
+  lista("#no-incluye", "#excluye", d.noIncluye);
+  $("#nota-serv").hidden = !s.nota; $("#nota-serv").textContent = s.nota || "";
+  // Los beneficios que tienen foto se muestran también como tarjetas bajo «¿Para quién es?»
+  $("#perfiles").innerHTML = (s.beneficios || []).filter(b => b.foto && b.titulo).map(b =>
+    `<li><figure class="foto-bloque"><img src="${esc(b.foto)}" alt="${esc(b.titulo)}" loading="lazy">${ilustrativa(b.foto) ? '<span class="rotulo-ia" title="Imagen creada con inteligencia artificial. No muestra pacientes reales.">Imagen ilustrativa</span>' : ""}</figure><h3>${esc(b.titulo)}</h3><p>${esc(b.texto)}</p></li>`).join("");
   lista("#sec-preparar", "#preparar", d.preparar);
   foto($("#foto-preparar"), d.fotoPreparar, `Espacio preparado en casa para ${s.nombre.toLowerCase()}`);
   const q = (d.preguntas || []).filter(x => x.pregunta);

@@ -45,11 +45,11 @@ if (window.top !== window.self) {
   for (const [cat, c] of Object.entries(CATEGORIAS)) for (const [id, t, secs] of c.pestanas) PESTANAS[id] = { cat, titulo: t, secs };
   const pestanaDe = sec => Object.keys(PESTANAS).find(id => PESTANAS[id].secs.includes(sec));
 
-  const detalleVacio = () => ({ duracion: "", paraQuien: [], sesion: "", preparar: [], preguntas: [], urgencias: [], fotoSesion: "", fotoPreparar: "" });
+  const detalleVacio = () => ({ duracion: "", paraQuien: [], noIncluye: [], sesion: "", preparar: [], preguntas: [], urgencias: [], fotoSesion: "", fotoPreparar: "" });
   const NUEVOS = {
     texto: () => "",
     precio: () => ({ etiqueta: "", valor: 0 }),
-    servicio: () => ({ id: "s" + Date.now().toString(36), activo: true, nombre: "Nuevo servicio", descripcion: "", incluye: [], beneficios: [], detalle: detalleVacio(), precios: [{ etiqueta: "Por sesión", valor: 0 }], foto: "" }),
+    servicio: () => ({ id: "s" + Date.now().toString(36), activo: true, nombre: "Nuevo servicio", descripcion: "", nota: "", incluye: [], beneficios: [], detalle: detalleVacio(), precios: [{ etiqueta: "Por sesión", valor: 0 }], foto: "" }),
     zona: () => ({ nombre: "", recargo: null }),
     faq: () => ({ pregunta: "", respuesta: "" }),
     resena: () => ({ nombre: "", detalle: "", texto: "" }),
@@ -128,9 +128,11 @@ if (window.top !== window.self) {
             ${campo("Nombre", p + ".nombre", { cab: true, ph: "Ej. Terapia física" })}
             ${campo("Descripción corta", p + ".descripcion", { tipo: "textarea", filas: 2 })}
             ${listaTextos("Qué incluye", p + ".incluye", { txt: "Agregar punto", ph: "Ej. Ejercicio terapéutico" })}
+            ${listaTextos("No incluye (se ve en la página de detalle)", p + ".detalle.noIncluye", { txt: "Agregar", ph: "Ej. Medicamentos" })}
+            ${campo("Nota bajo el precio (opcional)", p + ".nota", { tipo: "textarea", filas: 2, max: 160, ayuda: "Ej. casos que se valoran antes de dar el precio." })}
             <div class="campo"><span>Beneficios (carrusel de la tarjeta)</span><small>Cada beneficio es una lámina que la persona desliza después de la foto. Frases cortas y sin prometer resultados («cura», «elimina el dolor»): la publicidad en salud tiene límites.</small>
               ${listaObjetos(p + ".beneficios", "beneficio", "Agregar beneficio", q => campo("Título", q + ".titulo", { ph: "Ej. En tu casa", max: 40 }) + campo("Texto corto", q + ".texto", { tipo: "textarea", filas: 2, max: 110 }) +
-                `<div class="fotos" style="grid-template-columns:minmax(0,260px)">${slotFoto(q + ".foto", "Foto (opcional)", "Sin foto, la lámina usa los colores de la marca.", "horizontal")}</div>`)}
+                `<div class="fotos" style="grid-template-columns:minmax(0,260px)">${slotFoto(q + ".foto", "Foto (opcional)", "Sin foto, la lámina usa los colores de la marca. Con foto, también aparece en la página de detalle.", "horizontal")}</div>`)}
             </div>
             <details class="detalle-serv" data-detalle="${i}"><summary>Página de detalle («Ver detalles»)</summary>
               ${campo("Duración", p + ".detalle.duracion", { ph: "Ej. 60 minutos aproximadamente" })}
@@ -508,7 +510,7 @@ if (window.top !== window.self) {
     C.servicios.items.forEach(s => { s.incluye = sinVacios(s.incluye); s.nombre = s.nombre.trim();
       s.beneficios = (s.beneficios || []).filter(b => String(b.titulo || "").trim() || String(b.texto || "").trim() || b.foto);
       const d = s.detalle; d.paraQuien = sinVacios(d.paraQuien || []); d.preparar = sinVacios(d.preparar || []);
-      d.urgencias = sinVacios(d.urgencias || []);
+      d.urgencias = sinVacios(d.urgencias || []); d.noIncluye = sinVacios(d.noIncluye || []);
       d.preguntas = (d.preguntas || []).filter(q => String(q.pregunta || "").trim() || String(q.respuesta || "").trim()); });
     const E = C.empresas; E.pasos = sinVacios(E.pasos || []);
     ["publicos", "paquetes"].forEach(k => E[k] = (E[k] || []).filter(x => String(x.titulo || "").trim() || String(x.texto || "").trim()));

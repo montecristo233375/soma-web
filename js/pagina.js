@@ -20,7 +20,7 @@
     : `<div class="foto-pendiente"><div><img src="assets/isotipo.svg" alt="">${demo ? `<small>${nota}</small>` : ""}</div></div>`;
   foto($("#foto-inicio"), C.fotos.inicio, "Foto real: Paola llegando a casa de un paciente con sus equipos", "Fisioterapia a domicilio en Cúcuta");
   // Fotos generadas con IA que vienen con el sitio: se rotulan. Si Paola sube fotos reales desde el panel, el rótulo desaparece solo.
-  const ILUSTRATIVAS = new Set(["assets/fotos/inicio.jpg", "assets/fotos/fisica.jpg", "assets/fotos/respiratoria.jpg", "assets/fotos/descarga.jpg"]);
+  const ILUSTRATIVAS = new Set(["assets/fotos/inicio.jpg", "assets/fotos/fisica.jpg", "assets/fotos/respiratoria.jpg", "assets/fotos/descarga.jpg", "assets/fotos/descarga-trabajo.jpg", "assets/fotos/descarga-deporte.jpg", "assets/fotos/descarga-gimnasio.jpg"]);
   const rotuloIA = url => ILUSTRATIVAS.has(url) ? `<span class="rotulo-ia" title="Imagen ilustrativa creada con inteligencia artificial. No muestra a pacientes reales ni a la fisioterapeuta de SOMA.">Imagen ilustrativa</span>` : "";
   $("#foto-inicio").insertAdjacentHTML("beforeend", rotuloIA(C.fotos.inicio));
   foto($("#foto-paola"), C.fotos.paola, "Retrato real de Paola, luz natural y uniforme de la marca", `${C.paola.nombre}, ${String(C.paola.cargo || "").toLowerCase().replace(/\bsoma\b/g, "SOMA")} en Cúcuta`);
@@ -79,7 +79,7 @@
     if (!bs.length) return fotoServicio(s);
     const laminas = [
       ...(s.foto ? [`<div class="lamina">${fotoServicio(s)}<button type="button" class="car-ver" data-ir="1">Ver beneficios ›</button></div>`] : []),
-      ...bs.map(b => `<div class="lamina beneficio${b.foto ? " con-foto" : ""}">${b.foto ? `<img src="${esc(b.foto)}" alt="" loading="lazy">` : ""}
+      ...bs.map(b => `<div class="lamina beneficio${b.foto ? " con-foto" : ""}">${b.foto ? `<img src="${esc(b.foto)}" alt="" loading="lazy">${rotuloIA(b.foto)}` : ""}
         <div class="ben-texto"><img class="ben-marca" src="assets/isotipo.svg" alt=""><h4>${esc(b.titulo)}</h4><p>${esc(b.texto)}</p></div></div>`)
     ];
     return `<div class="carrusel" role="group" aria-roledescription="carrusel" aria-label="Beneficios de ${esc(s.nombre)}">
@@ -100,6 +100,7 @@
       <p>${esc(s.descripcion)}</p>
       <ul>${(s.incluye || []).filter(Boolean).map(i => `<li>${esc(i)}</li>`).join("")}</ul>
       <div class="precios">${(s.precios || []).map(p => `<div class="precio"><span>${esc(p.etiqueta)}</span><b>${fmt(p.valor)}</b></div>`).join("")}</div>
+      ${s.nota ? `<p class="nota-serv">${esc(s.nota)}</p>` : ""}
       <a class="ver-detalles" href="${enlaceDetalle(s)}">Ver detalles de ${esc(s.nombre.toLowerCase())} ›</a>
       <button class="btn btn-suave" data-abrir-chat="${esc(s.id)}">Agendar ${esc(s.nombre.toLowerCase())}</button>
     </article>`).join("");
@@ -261,6 +262,7 @@
   }
   function verServicio(s) {
     msj(`${s.nombre}: ${s.descripcion} ${s.precios.map(p => `${p.etiqueta}: ${fmt(p.valor)}`).join(" · ")}.`);
+    if (s.nota) msj(s.nota);
     if (s.avisoEmergencia) msj("Si el paciente presenta dificultad respiratoria grave en este momento, llama de inmediato a la línea 123. SOMA no atiende urgencias y no responde WhatsApp las 24 horas.", "bot", "aviso");
     msj("¿Agendamos? Solo te pediré la zona y el horario. Los detalles de tu caso los hablamos directamente por WhatsApp.");
     opciones([{ t: "Sí, agendar", v: 1 }, { t: "Ver otro servicio", v: 2 }, { t: "Tengo una pregunta", v: 3 }], v => v === 1 ? preguntarZona() : v === 2 ? elegirServicio() : preguntas());
