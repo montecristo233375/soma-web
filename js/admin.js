@@ -258,7 +258,7 @@ if (window.top !== window.self) {
            <small>Se muestran en los <a href="terminos.html" target="_blank" rel="noopener">Términos y Condiciones</a>.</small>`) +
         tarjeta("Política",
           `<div class="fila">${campo("Fecha de entrada en vigencia", "legal.fechaVigencia", { ph: "Ej. 15 de enero de 2027" })}${campo("Versión", "legal.version", { ph: "1" })}</div>` +
-          campo("Tiempo que se guardan los chats de agendamiento", "legal.plazoChats", { ph: "El borrador propone 6 meses", ayuda: "Solo de personas que no llegaron a ser pacientes. Los datos de la atención van en el aviso impreso de la primera visita." }) +
+          campo("Meses que se guardan los datos de quien no llega a ser paciente", "legal.plazoChats", { ph: "6", ayuda: "La política muestra este número y la base borra las solicitudes cada noche al cumplirlo. Los WhatsApp se borran a mano: el Resumen te lo recuerda cada mes." }) +
           `<label class="interruptor"><input type="checkbox" data-p="legal.borrador" ${C.legal.borrador !== false ? "checked" : ""}> Mostrar aviso de «Borrador pendiente de revisión por un abogado» en la política</label>`);
     },
 
@@ -466,6 +466,7 @@ if (window.top !== window.self) {
     if (!/^\d{1,3}$/.test(String(C.legal.horasCancelacion || "").trim())) e.push("Datos legales: las horas de aviso para cancelar deben ser un número (ej. 12).");
     if (!/^([1-9]\d?|100)$/.test(String(C.legal.anticipo || "").trim())) e.push("Datos legales: el anticipo debe ser un porcentaje entre 1 y 100 (ej. 50).");
     if (!String(C.legal.mediosPago || "").trim()) e.push("Datos legales: escribe las formas de pago.");
+    if (!/^([1-9]|1\d|2[0-4])$/.test(String(C.legal.plazoChats || "").trim())) e.push("Datos legales: los meses de conservación deben ser un número entre 1 y 24 (ej. 6).");
     if (!C.cobertura.zonas.length) e.push("Agrega al menos una zona.");
     C.cobertura.zonas.forEach((z, i) => { if (!String(z.nombre).trim()) e.push(`La zona ${i + 1} no tiene nombre.`); });
     if (C.contacto.whatsapp && !/^573\d{9}$/.test(C.contacto.whatsapp)) e.push("El WhatsApp debe ser un celular colombiano de 10 dígitos (ej. 300 123 4567).");

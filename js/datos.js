@@ -159,8 +159,8 @@ window.SomaDatos = (() => {
 
   /* ---- Gestión: solicitudes, pacientes y citas (supabase/gestion.sql) ----
      En modo demostración se guardan en este navegador. */
-  const TABLAS = ["solicitudes", "pacientes", "citas"];
-  const ORDEN = { solicitudes: ["creado", false], pacientes: ["nombre", true], citas: ["inicio", true] };
+  const TABLAS = ["solicitudes", "pacientes", "citas", "registro_borrados"];
+  const ORDEN = { solicitudes: ["creado", false], pacientes: ["nombre", true], citas: ["inicio", true], registro_borrados: ["creado", false] };
   const claveCrm = t => "soma-crm-" + t;
   const leerLocal = t => JSON.parse(localStorage.getItem(claveCrm(t)) || "[]");
   const escribirLocal = (t, arr) => localStorage.setItem(claveCrm(t), JSON.stringify(arr));

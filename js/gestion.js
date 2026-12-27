@@ -51,7 +51,8 @@ window.SomaGestion = (() => {
 
   async function cargar() {
     const [s, p, c] = await Promise.all(["solicitudes", "pacientes", "citas"].map(t => D.crmListar(t)));
-    G = { solicitudes: s, pacientes: p, citas: c };
+    const b = await D.crmListar("registro_borrados").catch(() => null);   // si falla, no bloquea el panel
+    G = { solicitudes: s, pacientes: p, citas: c, borrados: b };
     actualizarInsignia();
   }
   const nuevas = () => G.solicitudes.filter(s => s.estado === "nueva").length;
@@ -133,6 +134,17 @@ window.SomaGestion = (() => {
     ...citas.map(c => [c.inicio, tarjetaCita(c, opciones)]), ...reservas.map(r => [r.inicio, tarjetaReserva(r, opciones)])
   ].sort((a, b) => a[0].localeCompare(b[0])).map(x => x[1]).join("");
 
+  // Recordatorio mensual: los chats de WhatsApp no se borran solos (política de datos, plazo de conservación)
+  function recordatorioBorrado() {
+    if (!G.borrados) return "";
+    const ultimo = G.borrados.find(x => x.tipo === "whatsapp");
+    if (ultimo && Date.now() - new Date(ultimo.creado) < 30 * 864e5) return "";
+    const meses = parseInt(contenido().legal?.plazoChats, 10) || 6;
+    const corte = mediodia(hoy()); corte.setUTCMonth(corte.getUTCMonth() - meses);
+    const fecha = corte.toLocaleDateString("es-CO", { timeZone: TZ, day: "numeric", month: "long", year: "numeric" });
+    return `<div class="g-vacio g-borrado"><span><b>Limpieza mensual de WhatsApp:</b> borra los chats anteriores al ${fecha} de quienes no son tus pacientes.</span>${boton("Ya lo hice", "borrado-wa")}</div>`;
+  }
+
   /* ---------- Vistas ---------- */
   function vResumen() {
     const h = hoy(), fin7 = sumarDias(h, 7), mes = h.slice(0, 7);
@@ -151,6 +163,7 @@ window.SomaGestion = (() => {
     return `<div class="g-cab"><div><h1>Hola, ${esc(nombre)}</h1><p>${fDia(h)}</p></div>
         <div class="g-acciones">${boton("+ Nueva cita", "nueva-cita", "", "btn-oscuro")}${boton("+ Nuevo paciente", "nuevo-paciente")}</div></div>
       ${window.SomaAvisos?.invitacion() || ""}
+      ${recordatorioBorrado()}
       <div class="g-kpis">
         ${kpi(deHoy.length, conAviso(sinHoy, deHoy.length === 1 ? "cita hoy" : "citas hoy"), "agenda", sinHoy > 0)}
         ${kpi(proximas.length, conAviso(sinProx, "próximos 7 días") + (resProx.length ? ` · ${resProx.length} por confirmar` : ""), "agenda", sinProx > 0 || resProx.length > 0)}
@@ -450,6 +463,7 @@ window.SomaGestion = (() => {
         case "semana": vista.semana = v === "0" ? 0 : vista.semana + Number(v); return render();
         case "ver-canceladas": vista.verCanceladas = !vista.verCanceladas; return render();
         case "exportar": return exportar();
+        case "borrado-wa": await D.crmGuardar("registro_borrados", { tipo: "whatsapp" }); await refrescar(); return ctx.toast("Anotado. Te lo recordaré en un mes.");
       }
     } catch (e) { ctx.toast("No se pudo completar: " + e.message); }
   }

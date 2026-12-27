@@ -169,7 +169,7 @@ window.SOMA_BASE = {
     anticipo: "50",                  // % del valor que se paga para confirmar la cita
     mediosPago: "transferencia interbancaria o pago con tarjeta",
     version: "3",                   // v3: el chat pide nombre y celular y guarda la solicitud en el panel
-    plazoChats: ""                  // Plazo de conservación de los chats de agendamiento (el borrador propone 6 meses)
+    plazoChats: "6"                 // Meses que se guardan los datos de quienes no llegan a ser pacientes (la base borra con este número)
     // La historia clínica y los datos de salud van en el aviso impreso de la primera visita (docs/legal/Aviso-privacidad-atencion.md)
   },
 

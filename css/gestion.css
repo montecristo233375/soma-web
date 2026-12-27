@@ -154,3 +154,5 @@ input[type=number],input[type=date],input[type=time],input[type=search]{width:10
 @keyframes av-entra{from{opacity:0;transform:translate(-50%,-12px)}}
 @media (prefers-reduced-motion:reduce){.av-banner{animation:none}}
 .av-invita{margin:0 0 18px}
+
+.g-borrado{margin:0 0 18px}
