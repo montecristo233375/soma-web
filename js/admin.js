@@ -43,10 +43,11 @@ if (window.top !== window.self) {
   for (const [cat, c] of Object.entries(CATEGORIAS)) for (const [id, t, secs] of c.pestanas) PESTANAS[id] = { cat, titulo: t, secs };
   const pestanaDe = sec => Object.keys(PESTANAS).find(id => PESTANAS[id].secs.includes(sec));
 
+  const detalleVacio = () => ({ duracion: "", paraQuien: [], sesion: "", preparar: [], preguntas: [], fotoSesion: "", fotoPreparar: "" });
   const NUEVOS = {
     texto: () => "",
     precio: () => ({ etiqueta: "", valor: 0 }),
-    servicio: () => ({ id: "s" + Date.now().toString(36), activo: true, nombre: "Nuevo servicio", descripcion: "", incluye: [], beneficios: [], precios: [{ etiqueta: "Por sesión", valor: 0 }], foto: "" }),
+    servicio: () => ({ id: "s" + Date.now().toString(36), activo: true, nombre: "Nuevo servicio", descripcion: "", incluye: [], beneficios: [], detalle: detalleVacio(), precios: [{ etiqueta: "Por sesión", valor: 0 }], foto: "" }),
     zona: () => ({ nombre: "", recargo: null }),
     faq: () => ({ pregunta: "", respuesta: "" }),
     resena: () => ({ nombre: "", detalle: "", texto: "" }),
@@ -104,7 +105,7 @@ if (window.top !== window.self) {
   const tarjeta = (titulo, html) => `<section class="tarjeta"><div class="tarjeta-cab"><h2>${titulo}</h2></div>${html}</section>`;
 
   // Contenidos guardados antes del carrusel no traen la lista de beneficios
-  const conBeneficios = c => c.servicios.items.forEach(s => { s.beneficios = s.beneficios || []; });
+  const conBeneficios = c => c.servicios.items.forEach(s => { s.beneficios = s.beneficios || []; s.detalle = { ...detalleVacio(), ...(s.detalle || {}) }; });
 
   /* ---------- Vistas ---------- */
   const VISTAS = {
@@ -124,6 +125,15 @@ if (window.top !== window.self) {
               ${listaObjetos(p + ".beneficios", "beneficio", "Agregar beneficio", q => campo("Título", q + ".titulo", { ph: "Ej. En tu casa", max: 40 }) + campo("Texto corto", q + ".texto", { tipo: "textarea", filas: 2, max: 110 }) +
                 `<div class="fotos" style="grid-template-columns:minmax(0,260px)">${slotFoto(q + ".foto", "Foto (opcional)", "Sin foto, la lámina usa los colores de la marca.", "horizontal")}</div>`)}
             </div>
+            <details class="detalle-serv" data-detalle="${i}"><summary>Página de detalle («Ver detalles»)</summary>
+              ${campo("Duración", p + ".detalle.duracion", { ph: "Ej. 60 minutos aproximadamente" })}
+              ${listaTextos("¿Para quién es?", p + ".detalle.paraQuien", { txt: "Agregar", ph: "Ej. Adultos mayores que quieren mantener su movilidad" })}
+              ${campo("¿Cómo es una sesión?", p + ".detalle.sesion", { tipo: "textarea", filas: 4, ayuda: "Sin prometer resultados." })}
+              ${listaTextos("Cómo prepararse en casa", p + ".detalle.preparar", { txt: "Agregar", ph: "Ej. Ropa cómoda" })}
+              <div class="campo"><span>Preguntas sobre este servicio</span>${listaObjetos(p + ".detalle.preguntas", "faq", "Agregar pregunta", q => campo("Pregunta", q + ".pregunta") + campo("Respuesta", q + ".respuesta", { tipo: "textarea", filas: 2 }))}</div>
+              <div class="fotos">${slotFoto(p + ".detalle.fotoSesion", "Foto de la sesión", "Aparece junto a «¿Cómo es una sesión?».", "horizontal")}${slotFoto(p + ".detalle.fotoPreparar", "Foto de la preparación", "Aparece junto a «Cómo prepararte».", "horizontal")}</div>
+              <p style="margin:12px 0 0;font-size:13px"><a href="${"servicio.html?s=" + encodeURIComponent(s.id)}" target="_blank" rel="noopener">Ver la página (con lo ya guardado)</a></p>
+            </details>
             <div class="campo"><span>Precios</span><small>Puede tener varias opciones, por ejemplo «Piernas» y «Cuerpo completo».</small>
               ${listaObjetos(p + ".precios", "precio", "Agregar opción de precio", q => `<div class="fila">${campo("Opción", q + ".etiqueta", { ph: "Por sesión" })}${campoPesos("Valor", q + ".valor", { ph: "60000" })}</div>`)}
             </div>
@@ -304,7 +314,9 @@ if (window.top !== window.self) {
       `<button type="button" role="tab" class="pestana" data-sec-ir="${id}" aria-selected="${id === seccion}">${t}</button>`).join("")}</div>`;
     // Cada sección conserva su texto de ayuda; su título pasa a ser subtítulo
     const cuerpo = pe.secs.map(k => `<section class="bloque-sec" id="sec-${k}">${VISTAS[k]().replace(/^<h1>(.*?)<\/h1>/, '<h2 class="sub-tit">$1</h2>')}</section>`).join("");
+    const abiertos = [...principal.querySelectorAll("details[data-detalle][open]")].map(x => x.dataset.detalle);   // no cerrar al redibujar
     principal.innerHTML = `<h1>${cat.titulo}</h1>` + pestanas + sinWa + cuerpo;
+    abiertos.forEach(k => principal.querySelector(`details[data-detalle="${k}"]`)?.setAttribute("open", ""));
     window.SomaAvisos.pintar();
   }
   // historial: "push" agrega la sección al historial (el botón atrás vuelve a la anterior), "replace" o "ninguno"
@@ -396,7 +408,7 @@ if (window.top !== window.self) {
     const p = input.dataset.foto, archivo = input.files[0], estado = principal.querySelector(`[data-estado="${p}"]`);
     if (!archivo) return;
     estado.textContent = "Procesando foto…";
-    const nombre = p.replace(/^servicios\.items\.(\d+)\.beneficios\.(\d+)\.foto$/, (_, i, j) => `beneficio-${C.servicios.items[+i].id || i}-${+j + 1}`).replace(/^fotos\./, "").replace(/^servicios\.items\.(\d+)\.foto$/, (_, i) => "servicio-" + (C.servicios.items[+i].id || i));
+    const nombre = p.replace(/^servicios\.items\.(\d+)\.detalle\.(\w+)$/, (_, i, k) => `detalle-${C.servicios.items[+i].id || i}-${k}`).replace(/^servicios\.items\.(\d+)\.beneficios\.(\d+)\.foto$/, (_, i, j) => `beneficio-${C.servicios.items[+i].id || i}-${+j + 1}`).replace(/^fotos\./, "").replace(/^servicios\.items\.(\d+)\.foto$/, (_, i) => "servicio-" + (C.servicios.items[+i].id || i));
     try { escribir(p, await D.subirFoto(archivo, nombre)); render(); marcarCambio(); toast("Foto lista. Recuerda guardar los cambios."); }
     catch (err) { estado.textContent = err.message; }
   }
@@ -444,7 +456,9 @@ if (window.top !== window.self) {
     ag.anticipacionHoras = ent(ag.anticipacionHoras, 12); ag.diasVista = ent(ag.diasVista, 7);
     ag.bloqueos = (ag.bloqueos || []).filter(b => b.desde || b.hasta || String(b.motivo || "").trim()).map(b => ({ ...b, hasta: b.hasta || b.desde }));
     C.servicios.items.forEach(s => { s.incluye = sinVacios(s.incluye); s.nombre = s.nombre.trim();
-      s.beneficios = (s.beneficios || []).filter(b => String(b.titulo || "").trim() || String(b.texto || "").trim() || b.foto); });
+      s.beneficios = (s.beneficios || []).filter(b => String(b.titulo || "").trim() || String(b.texto || "").trim() || b.foto);
+      const d = s.detalle; d.paraQuien = sinVacios(d.paraQuien || []); d.preparar = sinVacios(d.preparar || []);
+      d.preguntas = (d.preguntas || []).filter(q => String(q.pregunta || "").trim() || String(q.respuesta || "").trim()); });
     C.faq = C.faq.filter(f => f.pregunta.trim() || f.respuesta.trim());
     C.resenas = C.resenas.filter(r => r.texto.trim() || r.nombre.trim());
     C.contacto.whatsapp = D.normalizarWhatsapp(C.contacto.whatsapp);

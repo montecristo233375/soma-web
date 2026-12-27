@@ -29,6 +29,15 @@ window.SOMA_BASE = {
       { id: "fisica", activo: true, nombre: "Terapia física",
         descripcion: "Rehabilitación y recuperación del movimiento, en casa.",
         incluye: ["Valoración y plan personalizado", "Ejercicio terapéutico", "Para todas las edades"],
+        detalle: {   // página de detalle del servicio (borradores: los aprueba Paola)
+          duracion: "60 minutos aproximadamente",
+          paraQuien: ["Personas en recuperación después de una cirugía o una lesión", "Adultos mayores que quieren mantener su movilidad", "Pacientes con secuelas neurológicas, como un evento cerebrovascular", "Quienes perdieron fuerza tras una hospitalización"],
+          sesion: "Empezamos con una conversación y una valoración para saber cómo estás y qué quieres lograr. Luego hacemos ejercicio terapéutico guiado y las técnicas que tu caso necesite. Al final te dejamos recomendaciones para los días entre sesiones.",
+          preparar: ["Un espacio despejado donde puedas moverte", "Ropa cómoda", "Órdenes médicas, exámenes o informes que tengas", "Un acompañante si necesitas ayuda para levantarte"],
+          preguntas: [{ pregunta: "¿Cuántas sesiones necesito?", respuesta: "Depende de tu valoración. Después de la primera visita te proponemos un plan." }, { pregunta: "¿Necesito orden médica?", respuesta: "Si tienes una, tenla a la mano. En la valoración te diremos si conviene que consultes antes con tu médico." }],
+          fotoSesion: "assets/fotos/detalle-fisica-sesion.jpg",
+          fotoPreparar: "assets/fotos/detalle-fisica-preparar.jpg"
+        },
         beneficios: [   // carrusel de la tarjeta
           { titulo: "En tu casa", texto: "Sin traslados ni salas de espera: la sesión se hace en tu espacio.", foto: "" },
           { titulo: "Un plan a tu medida", texto: "Ejercicios pensados según tu valoración y tus objetivos.", foto: "" },
@@ -40,6 +49,15 @@ window.SOMA_BASE = {
       { id: "respiratoria", activo: true, nombre: "Fisioterapia respiratoria",
         descripcion: "Cuidado respiratorio en casa a cargo de una fisioterapeuta.",
         incluye: ["Manejo de secreciones", "Apoyo a pacientes con traqueostomía", "Apoyo a pacientes con ventilación mecánica", "Lavados nasales y nebulizaciones"],
+        detalle: {   // página de detalle del servicio (borradores: los aprueba Paola)
+          duracion: "60 minutos aproximadamente",
+          paraQuien: ["Personas con secreciones que les cuesta expulsar", "Pacientes con traqueostomía o ventilación mecánica en casa", "Niños y adultos con indicación médica de nebulizaciones o lavados nasales", "Personas en recuperación de una enfermedad respiratoria"],
+          sesion: "Revisamos cómo está respirando el paciente y las indicaciones médicas. Según el caso, hacemos manejo de secreciones, lavados nasales o apoyo con la nebulización, y explicamos a la familia los cuidados entre visitas.",
+          preparar: ["La orden o indicación médica y los medicamentos formulados", "Los equipos que ya use el paciente", "Un lugar limpio y ventilado", "Un cuidador presente"],
+          preguntas: [{ pregunta: "¿Atienden emergencias respiratorias?", respuesta: "No. Si hay dificultad grave para respirar, llama de inmediato a la línea 123." }, { pregunta: "¿Hacen nebulizaciones con medicamento sin fórmula?", respuesta: "No. Las nebulizaciones con medicamento requieren indicación médica." }],
+          fotoSesion: "assets/fotos/detalle-respiratoria-sesion.jpg",
+          fotoPreparar: "assets/fotos/detalle-respiratoria-preparar.jpg"
+        },
         beneficios: [   // carrusel de la tarjeta
           { titulo: "Cuidado sin salir", texto: "Ideal para quien se fatiga o tiene dificultad para desplazarse.", foto: "" },
           { titulo: "Manejo de secreciones", texto: "Apoyo para despejar las vías respiratorias, en tu hogar.", foto: "" },
@@ -51,6 +69,15 @@ window.SOMA_BASE = {
       { id: "descarga", activo: true, nombre: "Descargas musculares",
         descripcion: "Liberan tensión y cansancio acumulado.",
         incluye: ["Alivio de la sobrecarga muscular", "Sensación de ligereza y descanso"],
+        detalle: {   // página de detalle del servicio (borradores: los aprueba Paola)
+          duracion: "60 minutos aproximadamente",
+          paraQuien: ["Personas que hacen deporte", "Quienes pasan muchas horas de pie o sentados", "Quienes sienten las piernas o el cuerpo cargados"],
+          sesion: "Preguntamos cómo te sientes y si hay alguna condición que debamos tener en cuenta. Luego trabajamos la zona elegida, piernas o cuerpo completo, ajustando la presión a tu comodidad.",
+          preparar: ["Un espacio despejado para la sesión", "Ropa cómoda", "Contarnos si tienes várices, problemas de coagulación, heridas o embarazo", "Tomar agua antes y después"],
+          preguntas: [{ pregunta: "¿Duele?", respuesta: "La presión se ajusta a ti. Avisa si sientes dolor." }, { pregunta: "¿Cuándo no conviene hacerla?", respuesta: "Si hay fiebre, heridas, inflamación sin diagnóstico o problemas de coagulación, consulta antes con tu médico." }],
+          fotoSesion: "assets/fotos/detalle-descarga-sesion.jpg",
+          fotoPreparar: "assets/fotos/detalle-descarga-preparar.jpg"
+        },
         beneficios: [   // carrusel de la tarjeta
           { titulo: "Después del esfuerzo", texto: "Para aliviar la tensión tras el ejercicio o una jornada pesada.", foto: "" },
           { titulo: "Tú eliges", texto: "Solo piernas o cuerpo completo, según lo que necesites.", foto: "" },

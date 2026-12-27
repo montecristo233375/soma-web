@@ -90,6 +90,9 @@
         <button type="button" class="car-flecha" data-paso="1" aria-label="Siguiente">›</button>
       </div></div>`;
   };
+  // Los servicios que vienen con el sitio tienen página propia; los creados en el panel usan servicio.html
+  const conPagina = new Set((window.SOMA_BASE.servicios.items || []).map(x => x.id));
+  const enlaceDetalle = s => conPagina.has(s.id) ? `servicio-${encodeURIComponent(s.id)}.html` : `servicio.html?s=${encodeURIComponent(s.id)}`;
   $("#lista-servicios").innerHTML = servicios.map(s => `
     <article class="servicio">
       ${media(s)}
@@ -97,6 +100,7 @@
       <p>${esc(s.descripcion)}</p>
       <ul>${(s.incluye || []).filter(Boolean).map(i => `<li>${esc(i)}</li>`).join("")}</ul>
       <div class="precios">${(s.precios || []).map(p => `<div class="precio"><span>${esc(p.etiqueta)}</span><b>${fmt(p.valor)}</b></div>`).join("")}</div>
+      <a class="ver-detalles" href="${enlaceDetalle(s)}">Ver detalles de ${esc(s.nombre.toLowerCase())} ›</a>
       <button class="btn btn-suave" data-abrir-chat="${esc(s.id)}">Agendar ${esc(s.nombre.toLowerCase())}</button>
     </article>`).join("");
 
@@ -445,5 +449,14 @@
     opciones([{ t: "Agendar una sesión", v: 1 }, { t: "Otra pregunta", v: 2 }, { t: "Tengo otra duda", v: 3 }], v => {
       if (v === 1) preguntarZona(); else if (v === 2) preguntas(); else otraDuda();
     });
+  }
+  // Llegó desde la página de un servicio con «Agendar este servicio»: se abre el chat listo para reservar
+  const agendar = servicios.find(x => x.id === new URLSearchParams(location.search).get("agendar"));
+  if (agendar) {
+    history.replaceState(null, "", location.pathname);
+    abrirChat();
+    cuerpo.innerHTML = ""; estado = {};
+    msj(C.chat.saludo); msj("Quiero agendar " + agendar.nombre.toLowerCase(), "yo");
+    preguntarZona();
   }
 })();

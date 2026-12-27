@@ -156,3 +156,7 @@ input[type=number],input[type=date],input[type=time],input[type=search]{width:10
 .av-invita{margin:0 0 18px}
 
 .g-borrado{margin:0 0 18px}
+
+.detalle-serv{border:1px solid rgba(78,60,54,.25);border-radius:16px;padding:0 14px;margin:0 0 16px}
+.detalle-serv>summary{cursor:pointer;font-weight:500;padding:14px 0;min-height:44px}
+.detalle-serv[open]{padding-bottom:14px}
