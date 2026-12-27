@@ -91,15 +91,18 @@ window.SomaGestion = (() => {
   }
 
   const reservaPendiente = s => !!s.inicio && (s.estado === "nueva" || s.estado === "contactada");
-  const saludoSolicitud = s => s.inicio
+  const esDuda = s => s.franja === "Duda";   // llegó por «Tengo otra duda» del chat
+  const saludoSolicitud = s => esDuda(s)
+    ? `Hola ${primerNombre(s.nombre)}, soy Paola de SOMA. Vi que tienes una duda, ¿en qué te puedo ayudar?`
+    : s.inicio
     ? `Hola ${primerNombre(s.nombre)}, soy Paola de SOMA. Recibí tu reserva para el ${fDia(diaLocal(s.inicio))} (${fHora(s.inicio)}) en ${s.zona}. ¿Te confirmo la cita?`
     : `Hola ${primerNombre(s.nombre)}, soy Paola de SOMA. Recibí tu solicitud para una sesión a domicilio en ${s.zona} (${String(s.franja).toLowerCase()}). ¿Qué día te queda mejor?`;
   function tarjetaSolicitud(s) {
     const pac = s.paciente_id && paciente(s.paciente_id);
     return `<article class="g-tarjeta">
       <div class="g-tarjeta-cab"><b>${esc(s.nombre)}</b>${chip(s.estado, EST_SOL)}<span class="g-cuando">${hace(s.creado)}</span></div>
-      <div class="g-datos"><span>Cel. ${esc(s.telefono)}</span><span>${esc(s.zona)}</span>${s.inicio
-        ? `<span><b>Reservó: ${esc(fDia(diaLocal(s.inicio)))}, ${esc(fHora(s.inicio))}</b></span>` : `<span>${esc(s.franja)}</span>`}</div>
+      <div class="g-datos"><span>Cel. ${esc(s.telefono)}</span>${esDuda(s) ? "<span><b>Tiene una duda</b></span>" : `<span>${esc(s.zona)}</span>${s.inicio
+        ? `<span><b>Reservó: ${esc(fDia(diaLocal(s.inicio)))}, ${esc(fHora(s.inicio))}</b></span>` : `<span>${esc(s.franja)}</span>`}`}</div>
       <div class="g-cita-acc">
         <a class="btn btn-oscuro btn-mini" href="${esc(waUrl(s.telefono, saludoSolicitud(s)))}" target="_blank" rel="noopener">Escribir por WhatsApp</a>
         ${s.estado !== "agendada" ? boton(s.inicio ? "Confirmar cita" : "Agendar cita", "agendar-sol", `data-id="${s.id}"`) : ""}
@@ -401,11 +404,12 @@ window.SomaGestion = (() => {
   async function agendarSolicitud(s) {
     const existente = G.pacientes.find(p => p.telefono && waNum(p.telefono) === waNum(s.telefono));
     // La solicitud pasa a «Agendada» solo cuando la cita queda guardada; si se cancela, sigue pendiente
-    const seguir = pac => formCita({ zona: s.zona, ...(s.inicio ? { inicio: s.inicio, duracion_min: +contenido().agenda?.duracionMin || 60 } : {}) }, { pacienteId: pac.id, solicitudId: s.id,
+    const zonaSol = esDuda(s) ? "" : s.zona;
+    const seguir = pac => formCita({ zona: zonaSol, ...(s.inicio ? { inicio: s.inicio, duracion_min: +contenido().agenda?.duracionMin || 60 } : {}) }, { pacienteId: pac.id, solicitudId: s.id,
       alGuardar: () => D.crmGuardar("solicitudes", { id: s.id, estado: "agendada", paciente_id: pac.id }) });
     if (existente && confirm(`${existente.nombre} ya está en tu cartera con ese celular. ¿Agendar para esa persona?`)) return seguir(existente);
     // Si eligió no usar el paciente existente, no se vuelve a preguntar por el celular repetido
-    formPaciente({ nombre: s.nombre, telefono: s.telefono, zona: s.zona, origen: "chat" }, seguir, { sinDuplicado: !!existente });
+    formPaciente({ nombre: s.nombre, telefono: s.telefono, zona: zonaSol, origen: "chat" }, seguir, { sinDuplicado: !!existente });
   }
 
   function exportar() {

@@ -336,26 +336,68 @@
     r.querySelector(".opciones button").onclick = () => iniciar();
     (municipio || nombre).focus({ preventScroll: true });
   }
-  function enlaceWhatsapp(texto) {
+  /* Duda que no está en la lista: nombre y celular quedan en el panel y la persona escribe su duda en WhatsApp.
+     La pregunta NO se escribe en la página (podría tener datos de salud). */
+  function otraDuda() {
     if (!wa) { msj("Pronto podrás escribirnos por WhatsApp."); return; }
-    msj("Te dejo el enlace directo:");
-    const a = document.createElement("a"); a.className = "btn btn-oscuro"; a.style.alignSelf = "flex-start";
-    a.textContent = "Abrir WhatsApp"; a.href = waLink(texto); a.target = "_blank"; a.rel = "noopener";
-    cuerpo.appendChild(a); bajar();
-    opciones([{ t: "Volver al inicio", v: 1 }], () => iniciar());   // el chat nunca queda sin salida
+    const lg = C.legal || {}, responsable = lg.nombreCompleto || C.paola.nombre;
+    const politica = ct.politicaDatosUrl ? `<a href="${esc(ct.politicaDatosUrl)}" target="_blank" rel="noopener">Política de datos</a>` : "Política de datos";
+    msj("Claro. Déjanos tu nombre y tu celular, y cuéntanos tu duda por WhatsApp.");
+    const r = document.createElement("div"); r.className = "resumen";
+    r.innerHTML = `<label class="campo-chat"><span>Tu nombre</span><input type="text" name="nombre" autocomplete="name" maxlength="80" required></label>
+      <label class="campo-chat"><span>Tu celular</span><input type="tel" name="telefono" autocomplete="tel" inputmode="tel" maxlength="20" placeholder="300 123 4567" required></label>
+      <label class="trampa" aria-hidden="true">No llenar<input type="text" name="sitio" tabindex="-1" autocomplete="off"></label>
+      <label class="consent-corto"><input type="checkbox" name="acepto"> <span>Acepto que ${esc(responsable)} (SOMA) use estos datos para responder mi duda. ${politica}.</span></label>
+      <a class="btn btn-oscuro" aria-disabled="true" target="_blank" rel="noopener">Enviar por WhatsApp</a>
+      <small class="ayuda-envio" aria-live="polite"></small>
+      <div class="opciones" style="margin-top:8px"><button type="button">Volver al inicio</button></div>`;
+    cuerpo.appendChild(r); bajar();
+    const nombre = r.querySelector("[name=nombre]"), tel = r.querySelector("[name=telefono]"), acepto = r.querySelector("[name=acepto]");
+    const trampa = r.querySelector("[name=sitio]"), enviar = r.querySelector("a.btn"), ayuda = r.querySelector(".ayuda-envio");
+    const telDigitos = () => tel.value.replace(/\D/g, "");
+    const falta = () => {
+      if (nombre.value.trim().length < 2) return [nombre, "Escribe tu nombre."];
+      const d = telDigitos().length;
+      if (!d) return [tel, "Escribe tu celular."];
+      if (d < 7) return [tel, "El celular está incompleto."];
+      if (d > 15) return [tel, "El celular tiene demasiados dígitos."];
+      if (!acepto.checked) return [acepto, "Marca la casilla de autorización para enviar."];
+      return null;
+    };
+    let intentado = false, enviada = false;
+    const actualizar = () => {
+      const f = falta();
+      enviar.setAttribute("aria-disabled", f ? "true" : "false");
+      ayuda.hidden = !f; ayuda.textContent = f ? f[1] : "";
+      [nombre, tel].forEach(el => el.removeAttribute("aria-invalid"));
+      if (f && intentado && f[0] !== acepto) f[0].setAttribute("aria-invalid", "true");
+      enviar.href = waLink(`Hola, soy ${nombre.value.trim() || "…"}. Tengo una duda sobre SOMA: `);
+    };
+    [nombre, tel, acepto].forEach(el => el.addEventListener("input", actualizar));
+    acepto.addEventListener("change", actualizar); actualizar();
+    enviar.addEventListener("click", e => {
+      const f = falta();
+      if (f) { e.preventDefault(); intentado = true; actualizar(); f[0].focus(); return; }
+      if (enviada) return;
+      enviada = true;
+      if (!trampa.value) D.enviarSolicitud({ nombre: nombre.value.trim(), telefono: telDigitos(), zona: "Sin definir", franja: "Duda" });
+      setTimeout(() => msj("¡Gracias! Escribe tu duda en WhatsApp y envíala. En breve nos comunicamos contigo."), 300);
+    });
+    r.querySelector(".opciones button").onclick = () => iniciar();
+    nombre.focus({ preventScroll: true });
   }
   function preguntas() {
     msj("Claro, ¿sobre qué tema?");
-    opciones([...C.faq.filter(f => f.pregunta).map(f => ({ t: f.pregunta, v: f.respuesta })), { t: "Volver al inicio", v: "__menu" }], v => {
+    opciones([...C.faq.filter(f => f.pregunta).map(f => ({ t: f.pregunta, v: f.respuesta })), { t: "Tengo otra duda", v: "__duda" }, { t: "Volver al inicio", v: "__menu" }], v => {
       if (v === "__menu") return menu();
+      if (v === "__duda") return otraDuda();
       msj(v); setTimeout(despues, 400);
     });
   }
   function despues() {
     msj("¿Te ayudo con algo más?");
-    opciones([{ t: "Agendar una sesión", v: 1 }, { t: "Otra pregunta", v: 2 }, { t: "Escribir por WhatsApp", v: 3 }], v => {
-      if (v === 1) preguntarZona(); else if (v === 2) preguntas();
-      else enlaceWhatsapp("Hola, tengo una pregunta sobre SOMA.");
+    opciones([{ t: "Agendar una sesión", v: 1 }, { t: "Otra pregunta", v: 2 }, { t: "Tengo otra duda", v: 3 }], v => {
+      if (v === 1) preguntarZona(); else if (v === 2) preguntas(); else otraDuda();
     });
   }
 })();

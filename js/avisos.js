@@ -32,6 +32,7 @@ window.SomaAvisos = (() => {
     if (!b) { b = document.createElement("div"); b.id = "av-banner"; b.className = "av-banner"; b.setAttribute("role", "alert"); document.body.appendChild(b); }
     const s = nuevas[0];
     const texto = nuevas.length > 1 ? `<b>${nuevas.length} solicitudes nuevas</b>`
+      : s.franja === "Duda" ? `<b>Nueva duda</b> <span>${esc(s.nombre)}</span>`
       : `<b>${s.inicio ? "Nueva reserva" : "Nueva solicitud"}</b> <span>${esc(s.inicio ? cuando(s.inicio) : s.franja)} · ${esc(s.nombre)}</span>`;
     b.innerHTML = `<div class="av-texto">${texto}</div><button type="button" class="btn btn-mini av-ver" data-av="ver">Ver</button><button type="button" class="av-cerrar" data-av="cerrar" aria-label="Cerrar aviso">×</button>`;
     b.hidden = false;
