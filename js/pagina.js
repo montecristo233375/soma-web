@@ -133,7 +133,7 @@
   // Sin número configurado, wa.me abre WhatsApp sin destinatario: se ocultan esos botones (queda el chat)
   document.querySelectorAll("[data-wa]").forEach(a => {
     if (!wa) { a.hidden = true; return; }
-    a.href = waLink("Hola Paola, quiero información sobre las terapias a domicilio de SOMA."); a.target = "_blank"; a.rel = "noopener";
+    a.href = waLink("Hola, quiero información sobre las terapias a domicilio de SOMA."); a.target = "_blank"; a.rel = "noopener";
   });
 
   if (demo) document.body.insertAdjacentHTML("beforeend", '<div class="aviso-demo">Modo demostración: el contenido viene de este navegador. <a href="admin.html">Abrir panel</a></div>');
@@ -196,14 +196,14 @@
   function verServicio(s) {
     msj(`${s.nombre}: ${s.descripcion} ${s.precios.map(p => `${p.etiqueta}: ${fmt(p.valor)}`).join(" · ")}.`);
     if (s.avisoEmergencia) msj("Si el paciente presenta dificultad respiratoria grave en este momento, llama de inmediato a la línea 123. SOMA no atiende urgencias y no responde WhatsApp las 24 horas.", "bot", "aviso");
-    msj("¿Agendamos? Solo te pediré la zona y el horario. Los detalles de tu caso los hablas directamente con Paola.");
+    msj("¿Agendamos? Solo te pediré la zona y el horario. Los detalles de tu caso los hablamos directamente por WhatsApp.");
     opciones([{ t: "Sí, agendar", v: 1 }, { t: "Ver otro servicio", v: 2 }, { t: "Tengo una pregunta", v: 3 }], v => v === 1 ? preguntarZona() : v === 2 ? elegirServicio() : preguntas());
   }
   function preguntarZona() {
     msj("¿Dónde sería la atención?");
     opciones(C.cobertura.zonas.map(z => ({ t: z.nombre, v: z })), z => {
       estado.zona = z;
-      if (z.recargo == null) msj("Para esa zona se suma un recargo por movilidad. Paola te confirma el valor exacto.");
+      if (z.recargo == null) msj("Para esa zona se suma un recargo por movilidad. Te confirmamos el valor exacto.");
       else if (z.recargo > 0) msj(`Para esa zona se suma un recargo por movilidad de ${fmt(z.recargo)}.`);
       C.agenda?.activa ? preguntarDia() : preguntarFranja();
     });
@@ -224,11 +224,11 @@
       dias = D.horariosLibres(C.agenda, await D.horariosOcupados(desde.toISOString(), hasta.toISOString(), C.agenda));
     } catch (e) {
       console.warn("SOMA: no se pudo consultar la agenda", e);
-      espera.textContent = "No pude consultar la agenda en este momento. Dime qué horario prefieres y Paola te propone el día.";
+      espera.textContent = "No pude consultar la agenda en este momento. Dime qué horario prefieres y te proponemos el día.";
       return preguntarFranja();
     }
     if (!dias.length) {
-      espera.textContent = "No hay horarios libres en los próximos días. Dime qué horario prefieres y Paola te propone el día más cercano.";
+      espera.textContent = "No hay horarios libres en los próximos días. Dime qué horario prefieres y te proponemos el día más cercano.";
       return preguntarFranja();
     }
     espera.textContent = "¿Qué día te queda mejor?";
@@ -253,8 +253,8 @@
     const otraZona = /^otr[oa]s?\b/i.test(String(zona.nombre).trim());
     if (!wa) { msj("Pronto podrás escribirnos por WhatsApp. Mientras tanto, vuelve a intentarlo más tarde."); return; }
     msj(horario
-      ? "Déjanos tu nombre y tu celular para reservar ese horario. Paola te confirma la cita y el valor."
-      : "Listo. Déjanos tu nombre y tu celular, y envía la solicitud por WhatsApp. Paola te confirma día, hora y valor.");
+      ? "Déjanos tu nombre y tu celular para reservar ese horario. Te confirmamos la cita y el valor."
+      : "Listo. Déjanos tu nombre y tu celular, y envía la solicitud por WhatsApp. Te confirmamos día, hora y valor.");
     const r = document.createElement("div"); r.className = "resumen";
     r.innerHTML = `<dl><dt>Zona</dt><dd>${esc(zona.nombre)}</dd>${horario ? `<dt>Día y hora</dt><dd>${esc(capital(horario.texto))}</dd>` : `<dt>Horario</dt><dd>${esc(franja)}</dd>`}<dt>Movilidad</dt><dd>${esc(movilidad)}</dd></dl>
       ${otraZona ? `<label class="campo-chat"><span>¿En qué municipio?</span><input type="text" name="municipio" maxlength="40" autocomplete="address-level2" required></label>` : ""}
@@ -263,7 +263,7 @@
       <label class="trampa" aria-hidden="true">No llenar<input type="text" name="sitio" tabindex="-1" autocomplete="off"></label>
       <label class="consent-corto"><input type="checkbox" name="acepto"> <span>Acepto que ${esc(responsable)} (SOMA) use estos datos para agendar mi cita. ${politica}.</span></label>
       ${horario ? `<button type="button" class="btn btn-oscuro reservar" aria-disabled="true">Reservar este horario</button>` : ""}
-      <a class="btn btn-oscuro" aria-disabled="true" target="_blank" rel="noopener"${horario ? " hidden" : ""}>${horario ? "Avisar a Paola por WhatsApp" : "Enviar por WhatsApp"}</a>
+      <a class="btn btn-oscuro" aria-disabled="true" target="_blank" rel="noopener"${horario ? " hidden" : ""}>${horario ? "Confirma también tu cita por WhatsApp" : "Enviar por WhatsApp"}</a>
       <small class="ayuda-envio" aria-live="polite"></small>
       <div class="opciones" style="margin-top:8px"><button type="button">Empezar de nuevo</button></div>`;
     cuerpo.appendChild(r); bajar();
@@ -285,8 +285,8 @@
     };
     let intentado = false, enviada = false, reservada = false;
     const mensajeWa = () => horario
-      ? `Hola Paola, soy ${nombre.value.trim() || "…"}. Reservé una sesión a domicilio desde la página.\n• Día y hora: ${capital(horario.texto)}\n• Zona: ${zonaFinal()}`
-      : `Hola Paola, soy ${nombre.value.trim() || "…"}. Quiero agendar una sesión a domicilio.\n• Zona: ${zonaFinal()}\n• Horario preferido: ${franja}`;
+      ? `Hola, soy ${nombre.value.trim() || "…"}. Reservé una sesión a domicilio desde la página y quiero confirmarla.\n• Día y hora: ${capital(horario.texto)}\n• Zona: ${zonaFinal()}`
+      : `Hola, soy ${nombre.value.trim() || "…"}. Quiero agendar una sesión a domicilio.\n• Zona: ${zonaFinal()}\n• Horario preferido: ${franja}`;
     const actualizar = () => {
       const f = reservada ? null : falta();
       (reservar || enviar).setAttribute("aria-disabled", f ? "true" : "false");
@@ -309,14 +309,19 @@
       if (!res.ok) {
         reservar.textContent = "Horario no disponible";   // queda desactivado: se elige otro horario abajo
         msj(res.mensaje, "bot", "aviso");
-        opciones([{ t: "Elegir otro horario", v: 1 }, { t: "Prefiero que Paola me proponga", v: 2 }], v => v === 1 ? preguntarDia() : preguntarFranja());
+        opciones([{ t: "Elegir otro horario", v: 1 }, { t: "Prefiero que me propongan un horario", v: 2 }], v => v === 1 ? preguntarDia() : preguntarFranja());
         return;
       }
       reservada = true;
       [municipio, nombre, tel, acepto].forEach(el => el && (el.disabled = true));
-      reservar.hidden = true; enviar.hidden = false; actualizar();
-      msj(`¡Listo! Reservaste el ${horario.texto} y queda pendiente de confirmación: Paola te escribe para confirmar la cita y el valor. Si quieres, avísale ya por WhatsApp.`);
-      enviar.focus({ preventScroll: true });
+      reservar.hidden = true; r.querySelector(".opciones").hidden = true; actualizar();
+      msj(`¡Listo! Tu reserva del ${horario.texto} quedó registrada y pendiente de confirmación. Confirma también tu cita por WhatsApp:`);
+      const confirmar = enviar.cloneNode(true);   // el botón va justo debajo del mensaje, donde se ve
+      confirmar.hidden = false; confirmar.classList.add("confirmar-wa"); confirmar.removeAttribute("aria-disabled");
+      confirmar.href = waLink(mensajeWa());
+      cuerpo.appendChild(confirmar);
+      opciones([{ t: "Empezar de nuevo", v: 1 }], () => iniciar());
+      confirmar.focus({ preventScroll: true });
     });
     enviar.addEventListener("click", e => {
       if (horario) { if (!reservada) e.preventDefault(); return; }   // con reserva, WhatsApp es solo para avisar
@@ -326,7 +331,7 @@
       enviada = true;
       // Si un robot llenó el campo oculto, no se guarda nada en el panel (WhatsApp se abre igual)
       if (!trampa.value) D.enviarSolicitud({ nombre: nombre.value.trim(), telefono: telDigitos(), zona: zonaFinal(), franja });
-      setTimeout(() => msj("¡Gracias! Tu solicitud quedó registrada. Envía el mensaje en WhatsApp y Paola te responde para confirmar. Si WhatsApp no se abrió, pulsa el botón otra vez."), 300);
+      setTimeout(() => msj("¡Gracias! Tu solicitud quedó registrada. Envía el mensaje en WhatsApp y te respondemos para confirmar. Si WhatsApp no se abrió, pulsa el botón otra vez."), 300);
     });
     r.querySelector(".opciones button").onclick = () => iniciar();
     (municipio || nombre).focus({ preventScroll: true });
@@ -348,9 +353,9 @@
   }
   function despues() {
     msj("¿Te ayudo con algo más?");
-    opciones([{ t: "Agendar una sesión", v: 1 }, { t: "Otra pregunta", v: 2 }, { t: "Hablar con Paola", v: 3 }], v => {
+    opciones([{ t: "Agendar una sesión", v: 1 }, { t: "Otra pregunta", v: 2 }, { t: "Escribir por WhatsApp", v: 3 }], v => {
       if (v === 1) preguntarZona(); else if (v === 2) preguntas();
-      else enlaceWhatsapp("Hola Paola, tengo una pregunta sobre SOMA.");
+      else enlaceWhatsapp("Hola, tengo una pregunta sobre SOMA.");
     });
   }
 })();
