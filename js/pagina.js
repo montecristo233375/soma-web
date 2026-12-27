@@ -315,7 +315,7 @@
       reservada = true;
       [municipio, nombre, tel, acepto].forEach(el => el && (el.disabled = true));
       reservar.hidden = true; r.querySelector(".opciones").hidden = true; actualizar();
-      msj(`¡Listo! Tu reserva del ${horario.texto} quedó registrada y pendiente de confirmación. Confirma también tu cita por WhatsApp:`);
+      msj(`¡Listo! Tu reserva del ${horario.texto} quedó registrada y pendiente de confirmación. En breve nos comunicamos contigo. Confirma también tu cita por WhatsApp:`);
       const confirmar = enviar.cloneNode(true);   // el botón va justo debajo del mensaje, donde se ve
       confirmar.hidden = false; confirmar.classList.add("confirmar-wa"); confirmar.removeAttribute("aria-disabled");
       confirmar.href = waLink(mensajeWa());
