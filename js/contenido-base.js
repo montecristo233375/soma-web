@@ -206,6 +206,38 @@ window.SOMA_BASE = {
     nota: "Son servicios de bienestar y atención en salud. No reemplazan el programa de seguridad y salud en el trabajo de la empresa."
   },
 
+  // «Nosotros»: cultura.html y valores.html. Cada frase es una promesa: se publica solo lo que se cumpla en todas las visitas.
+  cultura: {
+    titulo: "Cultura de servicio SOMA",
+    lema: "Te cuidamos como a uno de los nuestros.",
+    intro: "En SOMA no eres un turno en la agenda. Cuando nos abres la puerta de tu casa, pasas a ser parte de nuestra familia, y a la familia se le atiende con respeto, con tiempo y con calidad.",
+    foto: "assets/fotos/nosotros-cultura.jpg",
+    momentos: [
+      { titulo: "Antes de llegar", texto: "Confirmamos la cita contigo y te decimos qué preparar y cuánto vale. Sin sorpresas." },
+      { titulo: "Al llegar", texto: "Te saludamos por tu nombre, nos presentamos y nos lavamos las manos. Entramos a tu casa como invitados." },
+      { titulo: "Durante la sesión", texto: "Te explicamos cada cosa antes de hacerla y preguntamos si sientes dolor o incomodidad. Cuidamos tu intimidad y tu atención es solo para ti." },
+      { titulo: "Al terminar", texto: "Te contamos cómo te vimos y qué hacer en casa, y dejamos tu espacio como lo encontramos." },
+      { titulo: "Después", texto: "Te escribimos para saber cómo sigues." }
+    ],
+    familiaTitulo: "Tu familia también cuenta",
+    familia: "Si alguien te cuida, lo escuchamos y le enseñamos cómo ayudarte.",
+    cierre: "¿Quieres que te cuidemos?"
+  },
+  nuestrosValores: {
+    titulo: "Nuestros valores",
+    foto: "assets/fotos/nosotros-valores.jpg",
+    proposito: "Llevar a tu casa una fisioterapia de calidad, con el trato que daríamos a alguien de nuestra familia.",
+    vision: "Ser un equipo de fisioterapeutas que las familias de Cúcuta recomienden por su calidez y su criterio, y crecer sin perder el trato cercano.",
+    items: [
+      { titulo: "Trato humano", texto: "Antes que un diagnóstico, eres una persona con nombre e historia.", ejemplo: "Te escuchamos antes de empezar." },
+      { titulo: "Familia", texto: "Tu bienestar nos importa como el de los nuestros.", ejemplo: "Recordamos cómo ibas y preguntamos por ti." },
+      { titulo: "Dignidad", texto: "Tu cuerpo, tu casa y tu intimidad se respetan.", ejemplo: "Pedimos permiso y puedes decir que no." },
+      { titulo: "Calidad con criterio", texto: "Cada plan tiene un porqué.", ejemplo: "Llevamos los equipos indicados y, si necesitas otro profesional, te lo decimos." },
+      { titulo: "Palabra cumplida", texto: "Hacemos lo que decimos.", ejemplo: "Llegamos a la hora acordada, con el precio claro y sin prometer curas." }
+    ],
+    cierre: "Queremos que seas parte de la familia SOMA"
+  },
+
   resenas: [],   // Solo reseñas reales, con permiso: { nombre, texto, detalle }
 
   faq: [

@@ -54,6 +54,17 @@ section{padding:96px 0}
 .menu-boton{display:none}
 .menu-movil{position:absolute;left:0;right:0;top:100%;background:var(--crema);border-bottom:1px solid rgba(163,143,133,.35);box-shadow:0 18px 30px rgba(78,60,54,.12);padding:8px 24px 20px}
 .menu-movil a{display:flex;align-items:center;min-height:52px;text-decoration:none;font:400 13px/1 var(--f-principal);letter-spacing:.28em;text-transform:uppercase;border-bottom:1px solid rgba(78,60,54,.12)}
+.menu .con-panel{position:relative}
+.menu-grupo{background:none;border:0;border-bottom:1px solid transparent;border-radius:0;cursor:pointer;color:inherit;white-space:nowrap;font:400 12px/1 var(--f-principal);letter-spacing:.28em;text-transform:uppercase;padding:8px 0}
+.menu-grupo::after{content:"▾";margin-left:2px;letter-spacing:0}
+.menu-grupo:hover,.menu-grupo[aria-expanded="true"]{border-bottom-color:var(--texto)}
+.submenu{position:absolute;top:calc(100% + 16px);left:50%;transform:translateX(-50%);width:290px;list-style:none;margin:0;padding:8px;background:var(--crema);border:1px solid rgba(163,143,133,.35);border-radius:16px;box-shadow:0 18px 30px rgba(78,60,54,.14);z-index:40}
+.menu .submenu a{display:block;white-space:normal;text-transform:none;letter-spacing:0;font:400 13px/1.4 var(--f-texto);padding:10px 12px;border:0;border-radius:10px}
+.menu .submenu a b{display:block;font-weight:500;font-size:14px}
+.menu .submenu a:hover{background:var(--nude)}
+.menu-movil .menu-grupo{width:100%;min-height:52px;display:flex;align-items:center;font-size:13px;border-bottom:1px solid rgba(78,60,54,.12);padding:0}
+.submenu-movil{padding-left:18px}
+.submenu[hidden],.submenu-movil[hidden]{display:none}
 @media (max-width:1120px){.menu{display:none}.menu-boton{display:inline-flex}}
 @media (min-width:1121px){.menu-movil{display:none!important}}
 @media (max-width:560px){.cabecera .btn-oscuro{display:none}.cabecera .contenedor{height:72px}.cabecera .logo img{height:40px}}
@@ -301,7 +312,12 @@ section{padding:96px 0}
       <ul class="menu">
         <li><a href="#servicios">Servicios</a></li>
         <li><a href="#como">Cómo funciona</a></li>
-        <li><a href="#paola">Nosotros</a></li>
+        <li class="con-panel"><button type="button" class="menu-grupo" aria-expanded="false" aria-controls="nosotros-panel">Nosotros</button>
+          <ul class="submenu" id="nosotros-panel" hidden>
+            <li><a href="cultura.html"><b>Cultura de servicio SOMA</b>Cómo te cuidamos en casa</a></li>
+            <li><a href="valores.html"><b>Nuestros valores</b>Lo que somos y prometemos</a></li>
+            <li><a href="#paola"><b>Nuestra fundadora</b>Quién está detrás de SOMA</a></li>
+          </ul></li>
         <li><a href="#cobertura">Cobertura</a></li>
         <li><a href="#preguntas">Preguntas</a></li>
         <li><a href="empresas.html">Empresas</a></li>
@@ -315,7 +331,12 @@ section{padding:96px 0}
   <nav class="menu-movil" id="menu-movil" aria-label="Menú" hidden>
     <a href="#servicios">Servicios</a>
     <a href="#como">Cómo funciona</a>
-    <a href="#paola">Nosotros</a>
+    <button type="button" class="menu-grupo" aria-expanded="false" aria-controls="nosotros-movil">Nosotros</button>
+    <div class="submenu-movil" id="nosotros-movil" hidden>
+      <a href="cultura.html">Cultura de servicio SOMA</a>
+      <a href="valores.html">Nuestros valores</a>
+      <a href="#paola">Nuestra fundadora</a>
+    </div>
     <a href="#cobertura">Cobertura</a>
     <a href="#preguntas">Preguntas</a>
     <a href="empresas.html">Para empresas</a>
@@ -487,8 +508,8 @@ section{padding:96px 0}
 </div>
 
 <script src="js/config.js?v=f2d9a63b"></script>
-<script src="js/contenido-base.js?v=2fec059d"></script>
+<script src="js/contenido-base.js?v=47a7c45c"></script>
 <script src="js/datos.js?v=293871a0"></script>
-<script src="js/pagina.js?v=03dd56f4"></script>
+<script src="js/pagina.js?v=3b1a2e7c"></script>
 </body>
 </html>

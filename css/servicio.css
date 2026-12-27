@@ -57,3 +57,24 @@ details p{margin:10px 0 0;max-width:68ch}
 .tarjetas-emp li.con-foto .foto-bloque{border-radius:0;margin:0 0 16px}
 .tarjetas-emp li.con-foto h3,.tarjetas-emp li.con-foto p{padding:0 18px}
 @media (max-width:720px){.hero-emp .foto-bloque{aspect-ratio:4/3;border-radius:18px}.tarjetas-emp li.con-foto{padding:0 0 18px}}
+
+/* Nosotros: cultura de servicio y valores */
+.lema{font:400 clamp(22px,3.4vw,30px)/1.3 var(--f-secundaria);color:var(--carbon);margin:0 0 12px;text-wrap:balance}
+.visita{list-style:none;margin:0;padding:0;counter-reset:paso}
+.visita li{counter-increment:paso;position:relative;padding:0 0 22px 60px}
+.visita li::before{content:counter(paso);position:absolute;left:0;top:0;width:40px;height:40px;border-radius:999px;background:var(--nude);display:grid;place-items:center;font:500 15px/1 var(--f-texto)}
+.visita li:not(:last-child)::after{content:"";position:absolute;left:19px;top:44px;bottom:4px;width:2px;background:var(--nude)}
+.visita h3{font:500 17px/1.35 var(--f-texto);margin:0 0 4px;padding-top:9px}
+.visita p{margin:0;font-size:15px;max-width:60ch}
+.familia-soma{border-left:3px solid var(--nude);padding-left:20px}
+.familia-soma p{margin:0;max-width:60ch}
+.proposito{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+.proposito p{margin:0}
+.valores-soma{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:16px}
+.valores-soma li{flex:1 1 240px;max-width:100%;background:var(--nude);border-radius:80px 80px 18px 18px;padding:40px 20px 22px;text-align:center}
+.valores-soma h3{font:500 17px/1.35 var(--f-texto);margin:0 0 8px}
+.valores-soma p{margin:0;font-size:15px}
+.valores-soma .ejemplo{margin-top:12px;font-size:13px}
+.otra-pagina{text-align:center;margin:24px 0 0}
+.otra-pagina a{display:inline-block;padding:12px;text-underline-offset:4px}
+@media (max-width:720px){.proposito{grid-template-columns:minmax(0,1fr);gap:0}.valores-soma li{border-radius:18px;padding:18px}}

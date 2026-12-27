@@ -177,7 +177,7 @@
     (wa ? `<li><a data-wa href="#">WhatsApp +${wa.replace(/^(57)(\d{3})(\d{3})(\d{4})$/, "$1 $2 $3 $4")}</a></li>` : pend("WhatsApp")) +
     (ct.correo ? `<li><a href="mailto:${esc(ct.correo)}">${esc(ct.correo)}</a></li>` : pend("Correo")) +
     (ct.horario ? `<li>Horario: ${esc(ct.horario)}</li>` : pend("Horario"));
-  $("#enlaces").innerHTML = `<li><a href="#servicios">Servicios</a></li><li><a href="#cobertura">Cobertura</a></li><li><a href="empresas.html">Para empresas</a></li>` +
+  $("#enlaces").innerHTML = `<li><a href="#servicios">Servicios</a></li><li><a href="#cobertura">Cobertura</a></li><li><a href="empresas.html">Para empresas</a></li><li><a href="cultura.html">Cultura de servicio</a></li><li><a href="valores.html">Nuestros valores</a></li>` +
     `<li><a href="terminos.html">Términos y Condiciones</a></li>` +
     (ct.politicaDatosUrl ? `<li><a href="${esc(ct.politicaDatosUrl)}">Política de tratamiento de datos</a></li>` : "") +
     `<li><a href="https://www.sic.gov.co" target="_blank" rel="noopener">Superintendencia de Industria y Comercio</a></li>` +
@@ -203,6 +203,13 @@
   menuBtn.addEventListener("click", () => ponerMenu(menuMovil.hidden));
   menuMovil.addEventListener("click", e => { if (e.target.closest("a")) ponerMenu(false); });
   document.addEventListener("keydown", e => { if (e.key === "Escape" && !menuMovil.hidden) { ponerMenu(false); menuBtn.focus(); } });
+  // «Nosotros»: sus opciones salen en un panel (computador) o se despliegan dentro del menú (celular)
+  const grupos = [...document.querySelectorAll(".menu-grupo")];
+  const panelDe = b => document.getElementById(b.getAttribute("aria-controls"));
+  const ponerGrupo = (b, abierto) => { b.setAttribute("aria-expanded", String(abierto)); panelDe(b).hidden = !abierto; };
+  grupos.forEach(b => b.addEventListener("click", () => ponerGrupo(b, panelDe(b).hidden)));
+  document.addEventListener("click", e => grupos.forEach(b => { if (!b.contains(e.target) && (!panelDe(b).contains(e.target) || e.target.closest("a"))) ponerGrupo(b, false); }));
+  document.addEventListener("keydown", e => { if (e.key === "Escape") grupos.forEach(b => { if (!panelDe(b).hidden) { ponerGrupo(b, false); b.focus(); } }); });
 
   /* ---------- Chat guiado ---------- */
   const chat = $("#chat"), cuerpo = $("#chat-cuerpo"), lanzador = $("#lanzador");
@@ -460,7 +467,9 @@
     });
   }
   // Llegó desde la página de un servicio con «Agendar este servicio»: se abre el chat listo para reservar
-  const agendar = servicios.find(x => x.id === new URLSearchParams(location.search).get("agendar"));
+  const pedido = new URLSearchParams(location.search).get("agendar");
+  const agendar = servicios.find(x => x.id === pedido);
+  if (pedido && !agendar) { history.replaceState(null, "", location.pathname); abrirChat(); }   // «Agendar sesión» desde otras páginas
   if (agendar) {
     history.replaceState(null, "", location.pathname);
     abrirChat();

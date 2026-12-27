@@ -31,7 +31,8 @@ if (window.top !== window.self) {
       ["p-sobre", "Sobre mí y fotos", ["paola", "fotos"]],
       ["p-textos", "Textos y preguntas", ["textos", "necesidades", "faq", "resenas"]],
       ["p-contacto", "Contacto y chat", ["contacto", "chat"]],
-      ["p-empresas", "Empresas", ["paraEmpresas"]]
+      ["p-empresas", "Empresas", ["paraEmpresas"]],
+      ["p-nosotros", "Cultura y valores", ["pagCultura", "pagValores"]]
     ] },
     ajustes: { titulo: "Ajustes", ayuda: "Horario de citas, avisos, datos para la política de privacidad y copias de seguridad.", pestanas: [
       ["a-horario", "Horario de citas", ["horario"]],
@@ -58,7 +59,9 @@ if (window.top !== window.self) {
     beneficio: () => ({ titulo: "", texto: "", foto: "" }),
     necesidad: () => ({ texto: "", servicio: C.servicios.items[0]?.id || "" }),
     confianza: () => ({ titulo: "", texto: "" }),
-    bloque: () => ({ titulo: "", texto: "", foto: "" })
+    bloque: () => ({ titulo: "", texto: "", foto: "" }),
+    momento: () => ({ titulo: "", texto: "" }),
+    valorSoma: () => ({ titulo: "", texto: "", ejemplo: "" })
   };
   const ICONOS = [["casa", "Casa"], ["equipo", "Maletín / equipos"], ["reloj", "Reloj"], ["persona", "Persona"], ["corazon", "Corazón"], ["hoja", "Hoja"]];
 
@@ -242,6 +245,22 @@ if (window.top !== window.self) {
         tarjeta("¿Para quién?", bloques("empresas.publicos", "Agregar tipo de cliente")) +
         tarjeta("Cómo trabajamos juntos", bloques("empresas.paquetes", "Agregar paquete")) +
         tarjeta("Pasos y aclaración", listaTextos("Así empezamos", "empresas.pasos", { txt: "Agregar paso" }) + campo("Aclaración al final", "empresas.nota", { tipo: "textarea", filas: 2 }));
+    },
+
+    pagCultura() {
+      return cab("Cultura de servicio", `Cada frase es una promesa: deja solo lo que se cumpla en todas las visitas. <a href="cultura.html" target="_blank" rel="noopener">Ver la página</a>`) +
+        tarjeta("Encabezado", campo("Título", "cultura.titulo") + campo("Frase principal", "cultura.lema") + campo("Introducción", "cultura.intro", { tipo: "textarea", filas: 3 }) +
+          `<div class="fotos" style="grid-template-columns:minmax(0,320px)">${slotFoto("cultura.foto", "Foto", "Aparece arriba de la página.", "horizontal")}</div>`) +
+        tarjeta("Así es una visita", listaObjetos("cultura.momentos", "momento", "Agregar momento", q => campo("Momento", q + ".titulo", { max: 40 }) + campo("Qué hacemos", q + ".texto", { tipo: "textarea", filas: 2, max: 200 }))) +
+        tarjeta("Familia y cierre", campo("Título", "cultura.familiaTitulo") + campo("Texto", "cultura.familia", { tipo: "textarea", filas: 2 }) + campo("Frase de cierre", "cultura.cierre"));
+    },
+
+    pagValores() {
+      return cab("Nuestros valores", `Propósito, rumbo y valores de SOMA. <a href="valores.html" target="_blank" rel="noopener">Ver la página</a>`) +
+        tarjeta("Encabezado", campo("Título", "nuestrosValores.titulo") + campo("Nuestro propósito", "nuestrosValores.proposito", { tipo: "textarea", filas: 2 }) + campo("Hacia dónde vamos", "nuestrosValores.vision", { tipo: "textarea", filas: 2 }) +
+          `<div class="fotos" style="grid-template-columns:minmax(0,320px)">${slotFoto("nuestrosValores.foto", "Foto", "Aparece arriba de la página.", "horizontal")}</div>`) +
+        tarjeta("Valores", listaObjetos("nuestrosValores.items", "valorSoma", "Agregar valor", q => campo("Valor", q + ".titulo", { max: 40 }) + campo("Lo que significa", q + ".texto", { tipo: "textarea", filas: 2, max: 140 }) + campo("Así se ve en tu casa", q + ".ejemplo", { tipo: "textarea", filas: 2, max: 140 }))) +
+        tarjeta("Cierre", campo("Frase de cierre", "nuestrosValores.cierre"));
     },
 
     faq() {
@@ -490,6 +509,8 @@ if (window.top !== window.self) {
       d.preguntas = (d.preguntas || []).filter(q => String(q.pregunta || "").trim() || String(q.respuesta || "").trim()); });
     const E = C.empresas; E.pasos = sinVacios(E.pasos || []);
     ["publicos", "paquetes"].forEach(k => E[k] = (E[k] || []).filter(x => String(x.titulo || "").trim() || String(x.texto || "").trim()));
+    C.cultura.momentos = (C.cultura.momentos || []).filter(x => String(x.titulo || "").trim() || String(x.texto || "").trim());
+    C.nuestrosValores.items = (C.nuestrosValores.items || []).filter(x => String(x.titulo || "").trim() || String(x.texto || "").trim());
     C.faq = C.faq.filter(f => f.pregunta.trim() || f.respuesta.trim());
     C.resenas = C.resenas.filter(r => r.texto.trim() || r.nombre.trim());
     C.contacto.whatsapp = D.normalizarWhatsapp(C.contacto.whatsapp);
@@ -547,7 +568,7 @@ if (window.top !== window.self) {
   // Nombres de las partes del contenido que cambiaron, para el aviso de confirmación
   const PARTES = { servicios: "Servicios y precios", cobertura: "Zonas y recargos", contacto: "Contacto", paola: "Fundadora", fotos: "Fotos",
     inicio: "Textos de la página", valores: "Textos de la página", edades: "Textos de la página", pasos: "Textos de la página", cierre: "Textos de la página",
-    chat: "Chat", faq: "Preguntas frecuentes", resenas: "Reseñas", legal: "Datos legales", agenda: "Horario de citas", confianza: "Franja de confianza", necesidades: "Qué necesitas", empresas: "SOMA para empresas" };
+    chat: "Chat", faq: "Preguntas frecuentes", resenas: "Reseñas", legal: "Datos legales", agenda: "Horario de citas", confianza: "Franja de confianza", necesidades: "Qué necesitas", empresas: "SOMA para empresas", cultura: "Cultura de servicio", nuestrosValores: "Nuestros valores" };
   function partesCambiadas() {
     const antes = JSON.parse(guardado);
     return [...new Set(Object.keys(C).filter(k => JSON.stringify(C[k]) !== JSON.stringify(antes[k])).map(k => PARTES[k] || k))];
