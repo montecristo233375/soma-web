@@ -104,6 +104,15 @@
       <button class="btn btn-suave" data-abrir-chat="${esc(s.id)}">Agendar ${esc(s.nombre.toLowerCase())}</button>
     </article>`).join("");
 
+  /* Franja de confianza y «¿Qué necesitas?» (lleva a la página del servicio; no pide ni guarda datos) */
+  const pago = (C.legal || {}).mediosPago;
+  $("#confianza").innerHTML = [...(C.confianza || []).filter(x => x.titulo), ...(pago ? [{ titulo: "Pago fácil", texto: pago }] : [])]
+    .map(x => `<li><b>${esc(x.titulo)}</b>${esc(x.texto)}</li>`).join("");
+  const nec = ((C.necesidades || {}).items || []).map(n => ({ n, s: servicios.find(x => x.id === n.servicio) })).filter(x => x.s && x.n.texto);
+  $("#necesidades").innerHTML = nec.map(({ n, s }) => `<li><a href="${enlaceDetalle(s)}"><span>${esc(n.texto)}</span><small>${esc(s.nombre)} ›</small></a></li>`).join("");
+  if (nec.length) $("#necesidades").insertAdjacentHTML("beforeend", '<li class="dudo"><button type="button" data-abrir-chat><span>No sé cuál necesito</span><small>Escríbenos ›</small></button></li>');
+  $("#necesitas").hidden = !nec.length;
+
   const zonasSin = C.cobertura.zonas.filter(z => z.recargo === 0);
   const zonasCon = C.cobertura.zonas.filter(z => z.recargo !== 0);
   const conNombres = zonasCon.map(z => z.nombre).filter(n => !/^otro/i.test(n));

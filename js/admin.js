@@ -29,7 +29,7 @@ if (window.top !== window.self) {
     pagina: { titulo: "Mi página", ayuda: "Lo que cambies aquí se ve en la página web cuando pulses «Guardar cambios».", pestanas: [
       ["p-servicios", "Servicios y zonas", ["servicios", "zonas"]],
       ["p-sobre", "Sobre mí y fotos", ["paola", "fotos"]],
-      ["p-textos", "Textos y preguntas", ["textos", "faq", "resenas"]],
+      ["p-textos", "Textos y preguntas", ["textos", "necesidades", "faq", "resenas"]],
       ["p-contacto", "Contacto y chat", ["contacto", "chat"]]
     ] },
     ajustes: { titulo: "Ajustes", ayuda: "Horario de citas, avisos, datos para la política de privacidad y copias de seguridad.", pestanas: [
@@ -43,7 +43,7 @@ if (window.top !== window.self) {
   for (const [cat, c] of Object.entries(CATEGORIAS)) for (const [id, t, secs] of c.pestanas) PESTANAS[id] = { cat, titulo: t, secs };
   const pestanaDe = sec => Object.keys(PESTANAS).find(id => PESTANAS[id].secs.includes(sec));
 
-  const detalleVacio = () => ({ duracion: "", paraQuien: [], sesion: "", preparar: [], preguntas: [], fotoSesion: "", fotoPreparar: "" });
+  const detalleVacio = () => ({ duracion: "", paraQuien: [], sesion: "", preparar: [], preguntas: [], urgencias: [], fotoSesion: "", fotoPreparar: "" });
   const NUEVOS = {
     texto: () => "",
     precio: () => ({ etiqueta: "", valor: 0 }),
@@ -54,7 +54,9 @@ if (window.top !== window.self) {
     valor: () => ({ icono: "hoja", titulo: "", texto: "" }),
     edad: () => ({ titulo: "", texto: "" }),
     bloqueo: () => ({ desde: "", hasta: "", motivo: "" }),
-    beneficio: () => ({ titulo: "", texto: "", foto: "" })
+    beneficio: () => ({ titulo: "", texto: "", foto: "" }),
+    necesidad: () => ({ texto: "", servicio: C.servicios.items[0]?.id || "" }),
+    confianza: () => ({ titulo: "", texto: "" })
   };
   const ICONOS = [["casa", "Casa"], ["equipo", "Maletín / equipos"], ["reloj", "Reloj"], ["persona", "Persona"], ["corazon", "Corazón"], ["hoja", "Hoja"]];
 
@@ -129,6 +131,7 @@ if (window.top !== window.self) {
               ${campo("Duración", p + ".detalle.duracion", { ph: "Ej. 60 minutos aproximadamente" })}
               ${listaTextos("¿Para quién es?", p + ".detalle.paraQuien", { txt: "Agregar", ph: "Ej. Adultos mayores que quieren mantener su movilidad" })}
               ${campo("¿Cómo es una sesión?", p + ".detalle.sesion", { tipo: "textarea", filas: 4, ayuda: "Sin prometer resultados." })}
+              ${listaTextos("Señales para llamar al 123 (vacío = no se muestra)", p + ".detalle.urgencias", { txt: "Agregar señal", ph: "Ej. Labios o uñas azulados" })}
               ${listaTextos("Cómo prepararse en casa", p + ".detalle.preparar", { txt: "Agregar", ph: "Ej. Ropa cómoda" })}
               <div class="campo"><span>Preguntas sobre este servicio</span>${listaObjetos(p + ".detalle.preguntas", "faq", "Agregar pregunta", q => campo("Pregunta", q + ".pregunta") + campo("Respuesta", q + ".respuesta", { tipo: "textarea", filas: 2 }))}</div>
               <div class="fotos">${slotFoto(p + ".detalle.fotoSesion", "Foto de la sesión", "Aparece junto a «¿Cómo es una sesión?».", "horizontal")}${slotFoto(p + ".detalle.fotoPreparar", "Foto de la preparación", "Aparece junto a «Cómo prepararte».", "horizontal")}</div>
@@ -216,6 +219,16 @@ if (window.top !== window.self) {
         tarjeta("Mensajes y opciones",
           campo("Saludo", "chat.saludo", { tipo: "textarea", filas: 2 }) +
           listaTextos("Opciones de horario", "chat.franjas", { txt: "Agregar opción", ph: "Ej. Mañana" }));
+    },
+
+    necesidades() {
+      const opciones = v => C.servicios.items.map(s => `<option value="${esc(s.id)}" ${s.id === v ? "selected" : ""}>${esc(s.nombre)}${s.activo === false ? " (oculto)" : ""}</option>`).join("");
+      return cab("Qué necesitas", "La franja de datos bajo el inicio y las tarjetas que llevan a cada servicio.") +
+        tarjeta("Franja de confianza", `<small style="display:block;margin:0 0 10px">Solo datos ciertos y que puedas demostrar. Las formas de pago se agregan solas (Ajustes → Datos legales).</small>` +
+          listaObjetos("confianza", "confianza", "Agregar dato", q => `<div class="fila">${campo("Destacado", q + ".titulo", { ph: "Ej. 12 años", max: 24 })}${campo("Explicación", q + ".texto", { max: 60 })}</div>`)) +
+        tarjeta("Tarjetas «¿Qué necesitas?»", campo("Título", "necesidades.titulo") + campo("Texto de introducción", "necesidades.intro", { tipo: "textarea", filas: 2 }) +
+          listaObjetos("necesidades.items", "necesidad", "Agregar tarjeta", q => `<div class="fila">${campo("Lo que dice la persona", q + ".texto", { ph: "Ej. Me operaron o me lesioné", max: 70 })}
+            <label class="campo"><span>Lleva al servicio</span><select data-p="${q}.servicio">${opciones(leer(q + ".servicio"))}</select></label></div>`));
     },
 
     faq() {
@@ -458,6 +471,7 @@ if (window.top !== window.self) {
     C.servicios.items.forEach(s => { s.incluye = sinVacios(s.incluye); s.nombre = s.nombre.trim();
       s.beneficios = (s.beneficios || []).filter(b => String(b.titulo || "").trim() || String(b.texto || "").trim() || b.foto);
       const d = s.detalle; d.paraQuien = sinVacios(d.paraQuien || []); d.preparar = sinVacios(d.preparar || []);
+      d.urgencias = sinVacios(d.urgencias || []);
       d.preguntas = (d.preguntas || []).filter(q => String(q.pregunta || "").trim() || String(q.respuesta || "").trim()); });
     C.faq = C.faq.filter(f => f.pregunta.trim() || f.respuesta.trim());
     C.resenas = C.resenas.filter(r => r.texto.trim() || r.nombre.trim());
@@ -481,6 +495,7 @@ if (window.top !== window.self) {
     if (!/^([1-9]\d?|100)$/.test(String(C.legal.anticipo || "").trim())) e.push("Datos legales: el anticipo debe ser un porcentaje entre 1 y 100 (ej. 50).");
     if (!String(C.legal.mediosPago || "").trim()) e.push("Datos legales: escribe las formas de pago.");
     if (!/^([1-9]|1\d|2[0-4])$/.test(String(C.legal.plazoChats || "").trim())) e.push("Datos legales: los meses de conservación deben ser un número entre 1 y 24 (ej. 6).");
+    C.necesidades.items.forEach((n, i) => { if (!String(n.texto || "").trim()) e.push(`«¿Qué necesitas?»: la tarjeta ${i + 1} no tiene texto.`); });
     if (!C.cobertura.zonas.length) e.push("Agrega al menos una zona.");
     C.cobertura.zonas.forEach((z, i) => { if (!String(z.nombre).trim()) e.push(`La zona ${i + 1} no tiene nombre.`); });
     if (C.contacto.whatsapp && !/^573\d{9}$/.test(C.contacto.whatsapp)) e.push("El WhatsApp debe ser un celular colombiano de 10 dígitos (ej. 300 123 4567).");
@@ -515,7 +530,7 @@ if (window.top !== window.self) {
   // Nombres de las partes del contenido que cambiaron, para el aviso de confirmación
   const PARTES = { servicios: "Servicios y precios", cobertura: "Zonas y recargos", contacto: "Contacto", paola: "Fundadora", fotos: "Fotos",
     inicio: "Textos de la página", valores: "Textos de la página", edades: "Textos de la página", pasos: "Textos de la página", cierre: "Textos de la página",
-    chat: "Chat", faq: "Preguntas frecuentes", resenas: "Reseñas", legal: "Datos legales", agenda: "Horario de citas" };
+    chat: "Chat", faq: "Preguntas frecuentes", resenas: "Reseñas", legal: "Datos legales", agenda: "Horario de citas", confianza: "Franja de confianza", necesidades: "Qué necesitas" };
   function partesCambiadas() {
     const antes = JSON.parse(guardado);
     return [...new Set(Object.keys(C).filter(k => JSON.stringify(C[k]) !== JSON.stringify(antes[k])).map(k => PARTES[k] || k))];

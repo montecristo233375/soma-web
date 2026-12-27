@@ -55,6 +55,7 @@ window.SOMA_BASE = {
           sesion: "Revisamos cómo está respirando el paciente y las indicaciones médicas. Según el caso, hacemos manejo de secreciones, lavados nasales o apoyo con la nebulización, y explicamos a la familia los cuidados entre visitas.",
           preparar: ["La orden o indicación médica y los medicamentos formulados", "Los equipos que ya use el paciente", "Un lugar limpio y ventilado", "Un cuidador presente"],
           preguntas: [{ pregunta: "¿Atienden emergencias respiratorias?", respuesta: "No. Si hay dificultad grave para respirar, llama de inmediato a la línea 123." }, { pregunta: "¿Hacen nebulizaciones con medicamento sin fórmula?", respuesta: "No. Las nebulizaciones con medicamento requieren indicación médica." }],
+          urgencias: ["Le cuesta respirar cada vez más o no puede completar una frase", "Labios, cara o uñas azulados o grisáceos", "Está muy somnoliento, confundido o cuesta despertarlo", "Dolor fuerte en el pecho", "En niños: se le hunden las costillas o aletea la nariz al respirar", "Con traqueostomía o ventilador: cánula obstruida o salida, o una alarma que no se resuelve"],   // señales de alarma: las valida Paola
           fotoSesion: "assets/fotos/detalle-respiratoria-sesion.jpg",
           fotoPreparar: "assets/fotos/detalle-respiratoria-preparar.jpg"
         },
@@ -165,6 +166,25 @@ window.SOMA_BASE = {
       { dia: 7, abre: false, desde: "08:00", hasta: "12:00", descansoDesde: "", descansoHasta: "" }
     ],
     bloqueos: []              // días sin atención: { desde: "AAAA-MM-DD", hasta: "AAAA-MM-DD", motivo }
+  },
+
+  // Franja de confianza bajo el inicio (solo datos ciertos); las formas de pago salen de legal.mediosPago
+  confianza: [
+    { titulo: "12 años", texto: "de experiencia clínica de nuestra fundadora" },
+    { titulo: "Sin afiliación", texto: "ni mensualidades: pagas por sesión" },
+    { titulo: "En tu casa", texto: "Cúcuta y municipios cercanos" }
+  ],
+
+  // «¿Qué necesitas?»: cada tarjeta lleva a la página de un servicio. No pregunta ni guarda datos.
+  necesidades: {
+    titulo: "¿Qué necesitas?",
+    intro: "Elige lo que más se parezca a tu situación y conoce el servicio que puede ayudarte.",
+    items: [
+      { texto: "Me operaron o me lesioné", servicio: "fisica" },
+      { texto: "Quedé débil después de una hospitalización", servicio: "fisica" },
+      { texto: "Un familiar tiene secreciones o traqueostomía", servicio: "respiratoria" },
+      { texto: "Siento las piernas o el cuerpo cargados", servicio: "descarga" }
+    ]
   },
 
   resenas: [],   // Solo reseñas reales, con permiso: { nombre, texto, detalle }

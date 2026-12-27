@@ -41,6 +41,7 @@
   });
   $(".aviso-urgencia").hidden = !s.avisoEmergencia;
 
+  lista("#sec-urgencias", "#urgencias", d.urgencias);
   lista("#sec-para", "#para", d.paraQuien);
   $("#sec-sesion").hidden = !d.sesion && !d.fotoSesion;
   $("#sesion").textContent = d.sesion || "";
