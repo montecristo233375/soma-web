@@ -165,7 +165,9 @@
     (ct.correo ? `<li><a href="mailto:${esc(ct.correo)}">${esc(ct.correo)}</a></li>` : pend("Correo")) +
     (ct.horario ? `<li>Horario: ${esc(ct.horario)}</li>` : pend("Horario"));
   $("#enlaces").innerHTML = `<li><a href="#servicios">Servicios</a></li><li><a href="#cobertura">Cobertura</a></li>` +
+    `<li><a href="terminos.html">Términos y Condiciones</a></li>` +
     (ct.politicaDatosUrl ? `<li><a href="${esc(ct.politicaDatosUrl)}">Política de tratamiento de datos</a></li>` : "") +
+    `<li><a href="https://www.sic.gov.co" target="_blank" rel="noopener">Superintendencia de Industria y Comercio</a></li>` +
     (ct.instagram ? `<li><a href="${esc(ct.instagram)}" target="_blank" rel="noopener">Instagram</a></li>` : "");
 
   /* Identificación y aviso de privacidad (Ley 1480 art. 50; Decreto 1377 arts. 14-15) */
@@ -305,7 +307,7 @@
       <label class="campo-chat"><span>Tu nombre</span><input type="text" name="nombre" autocomplete="name" maxlength="80" required></label>
       <label class="campo-chat"><span>Tu celular</span><input type="tel" name="telefono" autocomplete="tel" inputmode="tel" maxlength="20" placeholder="300 123 4567" required></label>
       <label class="trampa" aria-hidden="true">No llenar<input type="text" name="sitio" tabindex="-1" autocomplete="off"></label>
-      <label class="consent-corto"><input type="checkbox" name="acepto"> <span>Acepto que ${esc(responsable)} (SOMA) use estos datos para agendar mi cita. ${politica}.</span></label>
+      <label class="consent-corto"><input type="checkbox" name="acepto"> <span>Acepto los <a href="terminos.html" target="_blank" rel="noopener">Términos y Condiciones</a> y que ${esc(responsable)} (SOMA) use estos datos para agendar mi cita. ${politica}.</span></label>
       ${horario ? `<button type="button" class="btn btn-oscuro reservar" aria-disabled="true">Reservar este horario</button>` : ""}
       <a class="btn btn-oscuro" aria-disabled="true" target="_blank" rel="noopener"${horario ? " hidden" : ""}>${horario ? "Confirma también tu cita por WhatsApp" : "Enviar por WhatsApp"}</a>
       <small class="ayuda-envio" aria-live="polite"></small>

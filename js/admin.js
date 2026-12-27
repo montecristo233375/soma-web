@@ -253,6 +253,9 @@ if (window.top !== window.self) {
         tarjeta("Responsable de los datos",
           campo("Nombre completo", "legal.nombreCompleto", { ph: C.paola.nombre, ayuda: "Como aparece en la cédula. Si queda vacío se usa el nombre de «Sobre Paola»." }) +
           `<small>Como contacto, la política muestra solo el correo y el teléfono de la sección Contacto.</small>`) +
+        tarjeta("Condiciones del servicio",
+          `<div class="fila">${campo("Horas de aviso para cancelar", "legal.horasCancelacion", { ph: "12" })}${campo("Medios de pago", "legal.mediosPago", { ph: "efectivo, Nequi o transferencia" })}</div>
+           <small>Se muestran en los <a href="terminos.html" target="_blank" rel="noopener">Términos y Condiciones</a>.</small>`) +
         tarjeta("Política",
           `<div class="fila">${campo("Fecha de entrada en vigencia", "legal.fechaVigencia", { ph: "Ej. 15 de enero de 2027" })}${campo("Versión", "legal.version", { ph: "1" })}</div>` +
           campo("Tiempo que se guardan los chats de agendamiento", "legal.plazoChats", { ph: "El borrador propone 6 meses", ayuda: "Solo de personas que no llegaron a ser pacientes. Los datos de la atención van en el aviso impreso de la primera visita." }) +
@@ -460,6 +463,8 @@ if (window.top !== window.self) {
       });
     });
     its.forEach(s => (s.beneficios || []).forEach((b, j) => { if (!String(b.titulo || "").trim()) e.push(`«${s.nombre}»: el beneficio ${j + 1} necesita un título.`); }));
+    if (!/^\d{1,3}$/.test(String(C.legal.horasCancelacion || "").trim())) e.push("Datos legales: las horas de aviso para cancelar deben ser un número (ej. 12).");
+    if (!String(C.legal.mediosPago || "").trim()) e.push("Datos legales: escribe los medios de pago.");
     if (!C.cobertura.zonas.length) e.push("Agrega al menos una zona.");
     C.cobertura.zonas.forEach((z, i) => { if (!String(z.nombre).trim()) e.push(`La zona ${i + 1} no tiene nombre.`); });
     if (C.contacto.whatsapp && !/^573\d{9}$/.test(C.contacto.whatsapp)) e.push("El WhatsApp debe ser un celular colombiano de 10 dígitos (ej. 300 123 4567).");
