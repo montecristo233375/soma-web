@@ -6,7 +6,9 @@ window.SomaGestion = (() => {
   const TZ = "America/Bogota";
   let G = { solicitudes: [], pacientes: [], citas: [] };
   let ctx = null;          // { contenido(), toast(), irA(), raiz, seccion }
-  const vista = { semana: 0, filtroPac: "activos", busca: "", pacienteId: null, filtroSol: "nueva", verCanceladas: false };
+  const EST_EMP = { nueva: "Nueva", contactada: "Contactada", propuesta: "Propuesta enviada", cliente: "Cliente", descartada: "Descartada" };
+  const TIPOS_EMP = ["Hogar geriátrico", "Empresa u oficina", "Comercio", "Gimnasio o club", "Otro"];
+  const vista = { sub: "pacientes", filtroEmp: "activas", semana: 0, filtroPac: "activos", busca: "", pacienteId: null, filtroSol: "nueva", verCanceladas: false };
 
   const ESTADOS = { programada: "Programada", confirmada: "Confirmada", realizada: "Realizada", cancelada: "Cancelada", no_asistio: "No asistió" };
   const EST_SOL = { nueva: "Nueva", contactada: "Contactada", agendada: "Agendada", descartada: "Descartada" };
@@ -52,13 +54,16 @@ window.SomaGestion = (() => {
   async function cargar() {
     const [s, p, c] = await Promise.all(["solicitudes", "pacientes", "citas"].map(t => D.crmListar(t)));
     const b = await D.crmListar("registro_borrados").catch(() => null);   // si falla, no bloquea el panel
-    G = { solicitudes: s, pacientes: p, citas: c, borrados: b };
+    const e = await D.crmListar("empresas").catch(() => []);
+    G = { solicitudes: s, pacientes: p, citas: c, borrados: b, empresas: e };
     actualizarInsignia();
   }
   const nuevas = () => G.solicitudes.filter(s => s.estado === "nueva").length;
   function actualizarInsignia() {
     const pendientes = nuevas();
     document.title = pendientes ? `(${pendientes}) Panel SOMA` : "Panel SOMA";
+    const cli = document.querySelector('#nav [data-sec="pacientes"]');
+    if (cli) { cli.querySelector(".insignia")?.remove(); const m = empresasNuevas().length; if (m) cli.insertAdjacentHTML("beforeend", `<span class="insignia" aria-label="${m} empresas nuevas">${m}</span>`); }
     const b = document.querySelector('#nav [data-sec="solicitudes"]'); if (!b) return;
     b.querySelector(".insignia")?.remove();
     const n = nuevas(); if (n) b.insertAdjacentHTML("beforeend", `<span class="insignia" aria-label="${n} nuevas">${n}</span>`);
@@ -231,10 +236,58 @@ window.SomaGestion = (() => {
     </article>`).join("")}</div>`;
   }
 
+  const empresasNuevas = () => (G.empresas || []).filter(x => x.estado === "nueva" && x.origen === "pagina");
+  const subPestanas = () => `<div class="pestanas">${[["pacientes", "Pacientes"], ["empresas", "Empresas"]].map(([v, t]) =>
+    `<button type="button" class="pestana" data-g-acc="sub" data-v="${v}" aria-selected="${vista.sub === v}">${t}${v === "empresas" && empresasNuevas().length ? ` (${empresasNuevas().length})` : ""}</button>`).join("")}</div>`;
+
+  // Seguimiento de negocios: contactada → propuesta → cliente
+  function vEmpresas() {
+    const filtros = [["activas", "En curso"], ["cliente", "Clientes"], ["descartada", "Descartadas"], ["todas", "Todas"]];
+    const todas = G.empresas || [];
+    const lista = todas.filter(x => vista.filtroEmp === "todas" || (vista.filtroEmp === "activas" ? !["cliente", "descartada"].includes(x.estado) : x.estado === vista.filtroEmp));
+    const enlace = location.href.split("#")[0].replace(/[^/]*$/, "") + "empresas.html";
+    const tarjetas = lista.map(x => {
+      const saludo = `Hola ${primerNombre(x.contacto) || ""}, te escribe SOMA, fisioterapia a domicilio.`.replace("  ", " ").replace("Hola ,", "Hola,");
+      return `<article class="g-tarjeta">
+        <div class="g-tarjeta-cab"><b>${esc(x.empresa)}</b>${chip(x.estado, EST_EMP)}<span class="g-cuando">${hace(x.creado)}</span></div>
+        <div class="g-datos">${x.tipo ? `<span>${esc(x.tipo)}</span>` : ""}${x.contacto ? `<span>${esc(x.contacto)}</span>` : ""}${x.telefono ? `<span>Cel. ${esc(x.telefono)}</span>` : ""}${x.interes ? `<span>Le interesa: ${esc(x.interes)}</span>` : ""}</div>
+        ${x.notas ? `<span class="g-notas">${esc(x.notas)}</span>` : ""}
+        <div class="g-cita-acc">
+          ${x.telefono ? `<a class="btn btn-oscuro btn-mini" href="${esc(waUrl(x.telefono, saludo))}" target="_blank" rel="noopener">Escribir por WhatsApp</a>
+          <a class="btn btn-suave btn-mini" href="${esc(waUrl(x.telefono, saludo + " Aquí puedes ver lo que ofrecemos para negocios: " + enlace))}" target="_blank" rel="noopener">Enviar presentación</a>` : ""}
+          ${boton("Editar", "editar-empresa", `data-id="${x.id}"`)}
+        </div></article>`;
+    }).join("");
+    return `<div class="g-cab"><div><h1>Clientes</h1><p>${todas.filter(x => x.estado === "cliente").length} empresas cliente · ${todas.filter(x => !["cliente", "descartada"].includes(x.estado)).length} en curso</p></div>
+        <div class="g-acciones">${boton("+ Nueva empresa", "nueva-empresa", "", "btn-oscuro")}<a class="btn btn-suave btn-mini" href="empresas.html" target="_blank" rel="noopener">Ver presentación</a></div></div>
+      ${subPestanas()}
+      <div class="g-filtros">${filtros.map(([v, t]) => `<button type="button" class="g-chip" data-g-acc="filtro-emp" data-v="${v}" aria-pressed="${vista.filtroEmp === v}">${t}</button>`).join("")}</div>
+      ${lista.length ? `<div class="g-lista">${tarjetas}</div>` : `<div class="g-vacio">${todas.length ? "No hay empresas en esta lista." : "Aún no hay empresas. Anota aquí los negocios que vas a visitar; las que escriban desde la página aparecen solas."}</div>`}`;
+  }
+
+  function formEmpresa(x = {}) {
+    abrirDialogo(x.id ? "Editar empresa" : "Nueva empresa", `
+      ${campo("Nombre de la empresa o negocio", "empresa", x.empresa, { req: true, attrs: 'maxlength="100"' })}
+      <div class="fila">${campo("Persona de contacto", "contacto", x.contacto, { attrs: 'maxlength="80"' })}${campo("Celular", "telefono", x.telefono, { tipo: "tel", attrs: 'maxlength="20"' })}</div>
+      <div class="fila">${selector("Tipo de negocio", "tipo", ["", ...TIPOS_EMP], x.tipo)}${selector("Estado", "estado", Object.entries(EST_EMP), x.estado || "nueva")}</div>
+      ${campo("Le interesa", "interes", x.interes, { attrs: 'maxlength="80"' })}
+      ${area("Notas", "notas", x.notas, { ph: "Ej.: hablar con la administradora los martes; enviar precios." })}`,
+      async datos => {
+        datos.empresa = String(datos.empresa || "").trim();
+        if (datos.empresa.length < 2) throw new Error("Escribe el nombre de la empresa.");
+        datos.telefono = String(datos.telefono || "").replace(/[^\d+ ]/g, "").trim();
+        const d = datos.telefono.replace(/\D/g, "").length;
+        if (datos.telefono && (d < 7 || d > 15)) throw new Error("El celular debe tener entre 7 y 15 dígitos.");
+        await D.crmGuardar("empresas", { ...(x.id ? { id: x.id } : { origen: "manual" }), ...datos });
+        await refrescar(); ctx.toast(x.id ? "Empresa actualizada." : "Empresa anotada.");
+      },
+      x.id ? { borrar: { pregunta: `¿Eliminar a ${x.empresa}? No se puede deshacer.`, accion: async () => { await D.crmBorrar("empresas", x.id); await refrescar(); ctx.toast("Empresa eliminada."); } } } : {});
+  }
+
   function vPacientes() {
     const filtros = [["activos", "Activos"], ["saldo", "Con saldo por cobrar"], ["inactivos", "Inactivos"], ["todos", "Todos"]];
     const saldoTotal = G.pacientes.reduce((s, p) => s + statsPaciente(p).saldo, 0);
-    return `<div class="g-cab"><div><h1>Pacientes y cartera</h1><p>${G.pacientes.length} ${G.pacientes.length === 1 ? "paciente" : "pacientes"} · por cobrar ${fmt(saldoTotal)}</p></div>
+    return `${subPestanas()}<div class="g-cab"><div><h1>Pacientes y cartera</h1><p>${G.pacientes.length} ${G.pacientes.length === 1 ? "paciente" : "pacientes"} · por cobrar ${fmt(saldoTotal)}</p></div>
         <div class="g-acciones">${boton("+ Nuevo paciente", "nuevo-paciente", "", "btn-oscuro")}${G.pacientes.length ? boton("Descargar cartera (Excel)", "exportar") : ""}</div></div>
       <div class="g-filtros">
         <input type="search" class="g-busca" data-g-busca placeholder="Buscar por nombre o celular" value="${esc(vista.busca)}" aria-label="Buscar paciente">
@@ -271,7 +324,7 @@ window.SomaGestion = (() => {
 
   function render() {
     if (!ctx) return;
-    const v = { resumen: vResumen, solicitudes: vSolicitudes, agenda: vAgenda, pacientes: () => vista.pacienteId ? vPaciente() : vPacientes() }[ctx.seccion];
+    const v = { resumen: vResumen, solicitudes: vSolicitudes, agenda: vAgenda, pacientes: () => vista.sub === "empresas" ? vEmpresas() : vista.pacienteId ? vPaciente() : vPacientes() }[ctx.seccion];
     ctx.raiz.innerHTML = v();
   }
 
@@ -308,7 +361,7 @@ window.SomaGestion = (() => {
       form.querySelectorAll("input[type=checkbox]").forEach(cb => datos[cb.name] = cb.checked);
       // Confirmación antes de guardar (si falta un dato obligatorio, primero se muestra ese aviso)
       if (!form.querySelector(":invalid")) {
-        const quien = form.elements.paciente_id?.selectedOptions[0]?.textContent || form.elements.nombre?.value || "";
+        const quien = form.elements.paciente_id?.selectedOptions[0]?.textContent || form.elements.nombre?.value || form.elements.empresa?.value || "";
         const cuando = form.elements.fecha?.value ? `\n${fDia(form.elements.fecha.value)}, ${form.elements.hora.value}` : "";
         if (!confirm(`¿Guardar los datos?\n\n${titulo}${quien ? ": " + quien : ""}${cuando}`)) return;
       }
@@ -472,7 +525,7 @@ window.SomaGestion = (() => {
         case "ir": vista.pacienteId = null; return ctx.irA(v);
         case "nueva-cita": return formCita({}, { pacienteId: id });
         case "nuevo-paciente": return formPaciente({}, g => { vista.pacienteId = g.id; ctx.seccion === "pacientes" ? render() : ctx.irA("pacientes"); });
-        case "ver-paciente": vista.pacienteId = id; return ctx.seccion === "pacientes" ? render() : ctx.irA("pacientes");
+        case "ver-paciente": vista.sub = "pacientes"; vista.pacienteId = id; return ctx.seccion === "pacientes" ? render() : ctx.irA("pacientes");
         case "volver": vista.pacienteId = null; return render();
         case "editar-paciente": return formPaciente(paciente(id));
         case "editar-cita": return formCita(cita());
@@ -484,6 +537,10 @@ window.SomaGestion = (() => {
         case "filtro-pac": vista.filtroPac = v; return render();
         case "semana": vista.semana = v === "0" ? 0 : vista.semana + Number(v); return render();
         case "ver-canceladas": vista.verCanceladas = !vista.verCanceladas; return render();
+        case "sub": vista.sub = v; vista.pacienteId = null; history.replaceState(null, "", "#" + (v === "empresas" ? "empresas" : "pacientes")); return render();
+        case "filtro-emp": vista.filtroEmp = v; return render();
+        case "nueva-empresa": return formEmpresa();
+        case "editar-empresa": return formEmpresa((G.empresas || []).find(x => x.id === id));
         case "exportar": return exportar();
         case "borrado-wa": await D.crmGuardar("registro_borrados", { tipo: "whatsapp" }); await refrescar(); return ctx.toast("Anotado. Te lo recordaré en un mes.");
       }
@@ -513,5 +570,5 @@ window.SomaGestion = (() => {
   }
   const solicitudesNuevas = () => G.solicitudes.filter(s => s.estado === "nueva");
 
-  return { montar, actualizar, solicitudesNuevas, cargar: () => cargar().catch(() => {}), nuevas, actualizarInsignia, verPaciente: id => { vista.pacienteId = id; } };
+  return { montar, actualizar, solicitudesNuevas, empresasNuevas, subvista: v => { vista.sub = v; vista.pacienteId = null; }, cargar: () => cargar().catch(() => {}), nuevas, actualizarInsignia, verPaciente: id => { vista.pacienteId = id; } };
 })();

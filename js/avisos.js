@@ -32,9 +32,11 @@ window.SomaAvisos = (() => {
     if (!b) { b = document.createElement("div"); b.id = "av-banner"; b.className = "av-banner"; b.setAttribute("role", "alert"); document.body.appendChild(b); }
     const s = nuevas[0];
     const texto = nuevas.length > 1 ? `<b>${nuevas.length} solicitudes nuevas</b>`
+      : s.empresa ? `<b>Empresa interesada</b> <span>${esc(s.empresa)}</span>`
       : s.franja === "Duda" ? `<b>Nueva duda</b> <span>${esc(s.nombre)}</span>`
       : `<b>${s.inicio ? "Nueva reserva" : "Nueva solicitud"}</b> <span>${esc(s.inicio ? cuando(s.inicio) : s.franja)} · ${esc(s.nombre)}</span>`;
     b.innerHTML = `<div class="av-texto">${texto}</div><button type="button" class="btn btn-mini av-ver" data-av="ver">Ver</button><button type="button" class="av-cerrar" data-av="cerrar" aria-label="Cerrar aviso">×</button>`;
+    b.dataset.ir = s.empresa ? "empresas" : "solicitudes";
     b.hidden = false;
   }
 
@@ -121,7 +123,7 @@ window.SomaAvisos = (() => {
       const acc = b.dataset.av;
       try {
         if (acc === "cerrar" || acc === "ver") document.getElementById("av-banner").hidden = true;
-        if (acc === "ver") ctx.irA("solicitudes");
+        if (acc === "ver") ctx.irA(document.getElementById("av-banner").dataset.ir || "solicitudes");
         if (acc === "activar") { b.disabled = true; await activar(); }
         if (acc === "desactivar") await desactivar();
         if (acc === "probar") { await D.pushProbar(); ctx.toast("Enviada. Debe llegar en unos segundos."); }
@@ -136,7 +138,7 @@ window.SomaAvisos = (() => {
     document.addEventListener("pointerdown", () => { try { audio = audio || new (window.AudioContext || window.webkitAudioContext)(); audio.resume(); } catch {} }, { once: true });
     document.addEventListener("visibilitychange", () => { if (!document.hidden) comprobar(); });
     setInterval(() => { if (!document.hidden) comprobar(); }, 60000);   // respaldo si se cae la conexión en vivo
-    navigator.serviceWorker?.addEventListener("message", e => { if (e.data?.tipo === "abrir-solicitudes") { ctx.irA("solicitudes"); comprobar(); } });
+    navigator.serviceWorker?.addEventListener("message", e => { if (e.data?.tipo === "abrir-solicitudes") { ctx.irA(e.data.seccion || "solicitudes"); comprobar(); } });
   }
   async function iniciar(contexto) {
     ctx = contexto;

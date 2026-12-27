@@ -19,7 +19,7 @@ self.addEventListener("notificationclick", e => {
   const url = new URL(e.notification.data?.url || "admin.html#solicitudes", self.registration.scope).href;
   e.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(ventanas => {
     const panel = ventanas.find(v => new URL(v.url).pathname.endsWith("/admin.html"));
-    if (panel) { panel.postMessage({ tipo: "abrir-solicitudes" }); return panel.focus(); }
+    if (panel) { panel.postMessage({ tipo: "abrir-solicitudes", seccion: new URL(url).hash.slice(1) }); return panel.focus(); }
     return self.clients.openWindow(url);
   }));
 });

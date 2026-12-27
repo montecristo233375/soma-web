@@ -19,7 +19,7 @@ if (window.top !== window.self) {
     ["resumen", "Resumen"],
     ["solicitudes", "Solicitudes"],
     ["agenda", "Agenda"],
-    ["pacientes", "Pacientes"],
+    ["pacientes", "Clientes"],
     ["#", ""],
     ["pagina", "Mi página"],
     ["ajustes", "Ajustes"]
@@ -30,7 +30,8 @@ if (window.top !== window.self) {
       ["p-servicios", "Servicios y zonas", ["servicios", "zonas"]],
       ["p-sobre", "Sobre mí y fotos", ["paola", "fotos"]],
       ["p-textos", "Textos y preguntas", ["textos", "necesidades", "faq", "resenas"]],
-      ["p-contacto", "Contacto y chat", ["contacto", "chat"]]
+      ["p-contacto", "Contacto y chat", ["contacto", "chat"]],
+      ["p-empresas", "Empresas", ["paraEmpresas"]]
     ] },
     ajustes: { titulo: "Ajustes", ayuda: "Horario de citas, avisos, datos para la política de privacidad y copias de seguridad.", pestanas: [
       ["a-horario", "Horario de citas", ["horario"]],
@@ -56,7 +57,8 @@ if (window.top !== window.self) {
     bloqueo: () => ({ desde: "", hasta: "", motivo: "" }),
     beneficio: () => ({ titulo: "", texto: "", foto: "" }),
     necesidad: () => ({ texto: "", servicio: C.servicios.items[0]?.id || "" }),
-    confianza: () => ({ titulo: "", texto: "" })
+    confianza: () => ({ titulo: "", texto: "" }),
+    bloque: () => ({ titulo: "", texto: "", foto: "" })
   };
   const ICONOS = [["casa", "Casa"], ["equipo", "Maletín / equipos"], ["reloj", "Reloj"], ["persona", "Persona"], ["corazon", "Corazón"], ["hoja", "Hoja"]];
 
@@ -231,6 +233,17 @@ if (window.top !== window.self) {
             <label class="campo"><span>Lleva al servicio</span><select data-p="${q}.servicio">${opciones(leer(q + ".servicio"))}</select></label></div>`));
     },
 
+    paraEmpresas() {
+      const bloques = (p, txt) => listaObjetos(p, "bloque", txt, q => campo("Título", q + ".titulo", { max: 60 }) + campo("Texto", q + ".texto", { tipo: "textarea", filas: 2, max: 160 }) +
+        `<div class="fotos" style="grid-template-columns:minmax(0,260px)">${slotFoto(q + ".foto", "Foto (opcional)", "Se recorta en formato horizontal.", "horizontal")}</div>`);
+      return cab("SOMA para empresas", `La página para negocios y hogares geriátricos. No ofrezcas programas de seguridad y salud en el trabajo sin licencia. <a href="empresas.html" target="_blank" rel="noopener">Ver la página</a>`) +
+        tarjeta("Encabezado", campo("Título", "empresas.titulo") + campo("Introducción", "empresas.intro", { tipo: "textarea", filas: 2 }) +
+          `<div class="fotos" style="grid-template-columns:minmax(0,320px)">${slotFoto("empresas.foto", "Foto principal", "Aparece arriba de la página.", "horizontal")}</div>`) +
+        tarjeta("¿Para quién?", bloques("empresas.publicos", "Agregar tipo de cliente")) +
+        tarjeta("Cómo trabajamos juntos", bloques("empresas.paquetes", "Agregar paquete")) +
+        tarjeta("Pasos y aclaración", listaTextos("Así empezamos", "empresas.pasos", { txt: "Agregar paso" }) + campo("Aclaración al final", "empresas.nota", { tipo: "textarea", filas: 2 }));
+    },
+
     faq() {
       return cab("Preguntas frecuentes", "Aparecen en la página y en el chat, en la opción «Tengo una pregunta».") +
         listaObjetos("faq", "faq", "Agregar pregunta", q => campo("Pregunta", q + ".pregunta") + campo("Respuesta", q + ".respuesta", { tipo: "textarea", filas: 3 }));
@@ -335,6 +348,8 @@ if (window.top !== window.self) {
   // historial: "push" agrega la sección al historial (el botón atrás vuelve a la anterior), "replace" o "ninguno"
   function irA(k, historial = "push") {
     let ancla = null;
+    if (k === "empresas") { window.SomaGestion.subvista("empresas"); k = "pacientes"; }   // «Clientes → Empresas»
+    else if (k === "pacientes" && location.hash !== "#pacientes") window.SomaGestion.subvista("pacientes");
     if (CATEGORIAS[k]) k = CATEGORIAS[k].pestanas[0][0];                  // "pagina" -> primera pestaña
     else if (VISTAS[k]) { ancla = k; k = pestanaDe(k); }                   // nombres anteriores (ej. #servicios, «Agregarlo en Contacto»)
     if (!PESTANAS[k] && !GESTION.includes(k)) k = "resumen";
@@ -473,6 +488,8 @@ if (window.top !== window.self) {
       const d = s.detalle; d.paraQuien = sinVacios(d.paraQuien || []); d.preparar = sinVacios(d.preparar || []);
       d.urgencias = sinVacios(d.urgencias || []);
       d.preguntas = (d.preguntas || []).filter(q => String(q.pregunta || "").trim() || String(q.respuesta || "").trim()); });
+    const E = C.empresas; E.pasos = sinVacios(E.pasos || []);
+    ["publicos", "paquetes"].forEach(k => E[k] = (E[k] || []).filter(x => String(x.titulo || "").trim() || String(x.texto || "").trim()));
     C.faq = C.faq.filter(f => f.pregunta.trim() || f.respuesta.trim());
     C.resenas = C.resenas.filter(r => r.texto.trim() || r.nombre.trim());
     C.contacto.whatsapp = D.normalizarWhatsapp(C.contacto.whatsapp);
@@ -530,7 +547,7 @@ if (window.top !== window.self) {
   // Nombres de las partes del contenido que cambiaron, para el aviso de confirmación
   const PARTES = { servicios: "Servicios y precios", cobertura: "Zonas y recargos", contacto: "Contacto", paola: "Fundadora", fotos: "Fotos",
     inicio: "Textos de la página", valores: "Textos de la página", edades: "Textos de la página", pasos: "Textos de la página", cierre: "Textos de la página",
-    chat: "Chat", faq: "Preguntas frecuentes", resenas: "Reseñas", legal: "Datos legales", agenda: "Horario de citas", confianza: "Franja de confianza", necesidades: "Qué necesitas" };
+    chat: "Chat", faq: "Preguntas frecuentes", resenas: "Reseñas", legal: "Datos legales", agenda: "Horario de citas", confianza: "Franja de confianza", necesidades: "Qué necesitas", empresas: "SOMA para empresas" };
   function partesCambiadas() {
     const antes = JSON.parse(guardado);
     return [...new Set(Object.keys(C).filter(k => JSON.stringify(C[k]) !== JSON.stringify(antes[k])).map(k => PARTES[k] || k))];
@@ -573,7 +590,7 @@ if (window.top !== window.self) {
     irA(location.hash.slice(1) || "resumen", "replace");
     window.SomaAvisos.iniciar({
       actualizar: () => window.SomaGestion.actualizar(),   // relee solicitudes y repinta el menú y la sección
-      nuevas: () => window.SomaGestion.solicitudesNuevas(),
+      nuevas: () => [...window.SomaGestion.solicitudesNuevas(), ...window.SomaGestion.empresasNuevas()],
       irA: k => irA(k), toast: m => toast(m)
     });
   }

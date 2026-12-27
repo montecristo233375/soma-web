@@ -187,6 +187,25 @@ window.SOMA_BASE = {
     ]
   },
 
+  // Página «SOMA para empresas» (empresas.html). Borrador: lo aprueba Paola. No ofrece programas de SST (requieren licencia).
+  empresas: {
+    titulo: "SOMA para empresas",
+    foto: "assets/fotos/empresas-principal.jpg",
+    intro: "Fisioterapia y bienestar para tus residentes, tu equipo o tus socios, en Cúcuta y municipios cercanos.",
+    publicos: [
+      { titulo: "Hogares geriátricos", texto: "Terapia física y respiratoria para residentes, en su propio espacio.", foto: "assets/fotos/empresas-hogar.jpg" },
+      { titulo: "Empresas y comercios", texto: "Un beneficio de salud para colaboradores y sus familias.", foto: "assets/fotos/empresas-oficina.jpg" },
+      { titulo: "Gimnasios y clubes", texto: "Descargas musculares para socios y deportistas.", foto: "assets/fotos/empresas-gimnasio.jpg" }
+    ],
+    paquetes: [
+      { titulo: "Plan para hogares geriátricos", texto: "Un número de sesiones al mes para los residentes, en días fijos." },
+      { titulo: "Convenio para colaboradores", texto: "Tarifas preferentes para tu equipo y su familia, sin costo para la empresa." },
+      { titulo: "Jornada de descargas", texto: "Vamos a tu empresa o gimnasio: sesiones cortas de 15 minutos por persona." }
+    ],
+    pasos: ["Cuéntanos de tu negocio.", "Te enviamos una propuesta.", "Acordamos los días y empezamos."],
+    nota: "Son servicios de bienestar y atención en salud. No reemplazan el programa de seguridad y salud en el trabajo de la empresa."
+  },
+
   resenas: [],   // Solo reseñas reales, con permiso: { nombre, texto, detalle }
 
   faq: [

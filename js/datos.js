@@ -159,8 +159,8 @@ window.SomaDatos = (() => {
 
   /* ---- Gestión: solicitudes, pacientes y citas (supabase/gestion.sql) ----
      En modo demostración se guardan en este navegador. */
-  const TABLAS = ["solicitudes", "pacientes", "citas", "registro_borrados"];
-  const ORDEN = { solicitudes: ["creado", false], pacientes: ["nombre", true], citas: ["inicio", true], registro_borrados: ["creado", false] };
+  const TABLAS = ["solicitudes", "pacientes", "citas", "registro_borrados", "empresas"];
+  const ORDEN = { solicitudes: ["creado", false], pacientes: ["nombre", true], citas: ["inicio", true], registro_borrados: ["creado", false], empresas: ["creado", false] };
   const claveCrm = t => "soma-crm-" + t;
   const leerLocal = t => JSON.parse(localStorage.getItem(claveCrm(t)) || "[]");
   const escribirLocal = (t, arr) => localStorage.setItem(claveCrm(t), JSON.stringify(arr));
@@ -297,7 +297,7 @@ window.SomaDatos = (() => {
   /* ---- Avisos de solicitudes nuevas (js/avisos.js, supabase/avisos.sql) ---- */
   async function escucharSolicitudes(alLlegar) {
     if (modo === "local") {   // demostración: avisa cuando otra pestaña guarda una solicitud
-      addEventListener("storage", e => { if (e.key === claveCrm("solicitudes")) alLlegar(); });
+      addEventListener("storage", e => { if (e.key === claveCrm("solicitudes") || e.key === claveCrm("empresas")) alLlegar(); });
       return;
     }
     const sb = await obtenerCliente();
@@ -305,6 +305,7 @@ window.SomaDatos = (() => {
     if (data.session) await sb.realtime.setAuth(data.session.access_token);   // las reglas de acceso aplican al canal
     sb.channel("solicitudes-nuevas")
       .on("postgres_changes", { event: "INSERT", schema: "public", table: "solicitudes" }, () => alLlegar())
+      .on("postgres_changes", { event: "INSERT", schema: "public", table: "empresas" }, () => alLlegar())
       .subscribe(estado => { if (estado === "CHANNEL_ERROR" || estado === "TIMED_OUT") console.warn("SOMA: avisos en vivo", estado); });
   }
   async function rpcAdmin(nombre) {
@@ -326,6 +327,24 @@ window.SomaDatos = (() => {
     if (error) throw errorAmigable(error);
   }
 
+  /* Formulario de «SOMA para empresas»: solo puede crear; espera la respuesta para confirmar al visitante */
+  async function enviarEmpresa(e) {
+    const fila = { empresa: e.empresa, contacto: e.contacto, telefono: e.telefono, tipo: e.tipo, interes: e.interes };
+    if (modo === "local") {
+      const arr = leerLocal("empresas");
+      arr.unshift({ id: crypto.randomUUID(), creado: new Date().toISOString(), estado: "nueva", origen: "pagina", ...fila });
+      escribirLocal("empresas", arr); return { ok: true };
+    }
+    try {
+      const r = await fetch(`${CFG.supabaseUrl}/rest/v1/empresas`, {
+        method: "POST", headers: { apikey: CFG.supabaseAnonKey, "Content-Type": "application/json", Prefer: "return=minimal" }, body: JSON.stringify(fila)
+      });
+      if (r.ok) return { ok: true };
+      const j = await r.json().catch(() => ({}));
+      return { ok: false, mensaje: j.code === "P0001" && j.message ? j.message : "No pudimos enviar tus datos. Escríbenos por WhatsApp." };
+    } catch { return { ok: false, mensaje: "No hay conexión. Revisa tu internet o escríbenos por WhatsApp." }; }
+  }
+
   /* ---- Utilidades compartidas ---- */
   const formatoPesos = v => "$" + Number(v || 0).toLocaleString("es-CO");
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -334,6 +353,6 @@ window.SomaDatos = (() => {
 
   return { modo, tipoEnlace, cargar, guardar, restablecer, sesionActual, iniciarSesion, cerrarSesion, recuperarClave, alRecuperarClave, cambiarClave, subirFoto,
            escucharSolicitudes, pushClave, pushProbar, pushGuardar, pushBorrar,
-           crmListar, crmGuardar, crmBorrar, enviarSolicitud, horariosLibres, horariosOcupados, reservarHorario, minutos, etiquetaDiaLarga,
+           enviarEmpresa, crmListar, crmGuardar, crmBorrar, enviarSolicitud, horariosLibres, horariosOcupados, reservarHorario, minutos, etiquetaDiaLarga,
            formatoPesos, esc, textoRecargo, normalizarWhatsapp, fusionar, clonar };
 })();

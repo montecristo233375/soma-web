@@ -177,7 +177,7 @@
     (wa ? `<li><a data-wa href="#">WhatsApp +${wa.replace(/^(57)(\d{3})(\d{3})(\d{4})$/, "$1 $2 $3 $4")}</a></li>` : pend("WhatsApp")) +
     (ct.correo ? `<li><a href="mailto:${esc(ct.correo)}">${esc(ct.correo)}</a></li>` : pend("Correo")) +
     (ct.horario ? `<li>Horario: ${esc(ct.horario)}</li>` : pend("Horario"));
-  $("#enlaces").innerHTML = `<li><a href="#servicios">Servicios</a></li><li><a href="#cobertura">Cobertura</a></li>` +
+  $("#enlaces").innerHTML = `<li><a href="#servicios">Servicios</a></li><li><a href="#cobertura">Cobertura</a></li><li><a href="empresas.html">Para empresas</a></li>` +
     `<li><a href="terminos.html">Términos y Condiciones</a></li>` +
     (ct.politicaDatosUrl ? `<li><a href="${esc(ct.politicaDatosUrl)}">Política de tratamiento de datos</a></li>` : "") +
     `<li><a href="https://www.sic.gov.co" target="_blank" rel="noopener">Superintendencia de Industria y Comercio</a></li>` +
