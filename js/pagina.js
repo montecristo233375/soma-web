@@ -72,9 +72,27 @@
       <h3>${esc(v.titulo)}</h3><p>${esc(v.texto)}</p>
     </article>`).join("");
 
+  /* Carrusel de la tarjeta: la foto del servicio y luego una lámina por beneficio. Sin avance automático. */
+  const fotoServicio = s => s.foto ? `<div class="servicio-foto"><img src="${esc(s.foto)}" alt="${esc(s.nombre)} a domicilio en Cúcuta" loading="lazy" style="object-position:${esc(s.fotoEncuadre || "center")}">${rotuloIA(s.foto)}</div>` : "";
+  const media = s => {
+    const bs = (s.beneficios || []).filter(b => b.titulo || b.texto);
+    if (!bs.length) return fotoServicio(s);
+    const laminas = [
+      ...(s.foto ? [`<div class="lamina">${fotoServicio(s)}<button type="button" class="car-ver" data-ir="1">Ver beneficios ›</button></div>`] : []),
+      ...bs.map(b => `<div class="lamina beneficio${b.foto ? " con-foto" : ""}">${b.foto ? `<img src="${esc(b.foto)}" alt="" loading="lazy">` : ""}
+        <div class="ben-texto"><img class="ben-marca" src="assets/isotipo.svg" alt=""><h4>${esc(b.titulo)}</h4><p>${esc(b.texto)}</p></div></div>`)
+    ];
+    return `<div class="carrusel" role="group" aria-roledescription="carrusel" aria-label="Beneficios de ${esc(s.nombre)}">
+      <div class="pista" tabindex="0">${laminas.join("")}</div>
+      <div class="car-barra">
+        <button type="button" class="car-flecha" data-paso="-1" aria-label="Anterior">‹</button>
+        <div class="car-puntos">${laminas.map((_, i) => `<button type="button" data-ir="${i}" aria-label="Lámina ${i + 1} de ${laminas.length}"></button>`).join("")}</div>
+        <button type="button" class="car-flecha" data-paso="1" aria-label="Siguiente">›</button>
+      </div></div>`;
+  };
   $("#lista-servicios").innerHTML = servicios.map(s => `
     <article class="servicio">
-      ${s.foto ? `<div class="servicio-foto"><img src="${esc(s.foto)}" alt="${esc(s.nombre)} a domicilio en Cúcuta" loading="lazy" style="object-position:${esc(s.fotoEncuadre || "center")}">${rotuloIA(s.foto)}</div>` : ""}
+      ${media(s)}
       <h3>${esc(s.nombre)}</h3>
       <p>${esc(s.descripcion)}</p>
       <ul>${(s.incluye || []).filter(Boolean).map(i => `<li>${esc(i)}</li>`).join("")}</ul>
@@ -89,6 +107,29 @@
     ? `Fuera de ${zonasSin.map(z => z.nombre).join(", ") || "la zona principal"}${conNombres.length ? " (por ejemplo, " + conNombres.join(" o ") + ")" : ""} se suma un recargo por movilidad. Te lo confirmamos antes de la cita.`
     : "";
   $("#nota-recargo").hidden = !zonasCon.length;
+
+  document.querySelectorAll(".carrusel").forEach(c => {
+    const pista = c.querySelector(".pista"), puntos = [...c.querySelectorAll(".car-puntos button")], flechas = c.querySelectorAll(".car-flecha");
+    const actual = () => Math.round(pista.scrollLeft / (pista.clientWidth || 1));
+    let destino = 0;   // lámina a la que se va: así dos toques seguidos avanzan dos
+    const marcar = i => {
+      destino = i;
+      puntos.forEach((p, j) => p.setAttribute("aria-current", j === i ? "true" : "false"));
+      flechas[0].disabled = i <= 0; flechas[1].disabled = i >= puntos.length - 1;
+    };
+    const ir = i => {
+      i = Math.max(0, Math.min(puntos.length - 1, i));
+      marcar(i);
+      pista.scrollTo({ left: i * pista.clientWidth, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    };
+    c.addEventListener("click", e => {
+      const b = e.target.closest("button"); if (!b) return;
+      if (b.dataset.paso) ir(destino + Number(b.dataset.paso)); else if (b.dataset.ir) ir(Number(b.dataset.ir));
+    });
+    let espera;
+    pista.addEventListener("scroll", () => { clearTimeout(espera); espera = setTimeout(() => marcar(actual()), 150); }, { passive: true });
+    marcar(0);
+  });
 
   $("#edades").innerHTML = C.edades.items.map(e => `<li><b>${esc(e.titulo)}</b><span>${esc(e.texto)}</span></li>`).join("");
   $("#pasos").innerHTML = C.pasos.map((p, i) => `<li><div class="piedra"><span>${i + 1}</span></div><h3>${esc(p.titulo)}</h3><p>${esc(p.texto)}</p></li>`).join("");

@@ -29,18 +29,33 @@ window.SOMA_BASE = {
       { id: "fisica", activo: true, nombre: "Terapia física",
         descripcion: "Rehabilitación y recuperación del movimiento, en casa.",
         incluye: ["Valoración y plan personalizado", "Ejercicio terapéutico", "Para todas las edades"],
+        beneficios: [   // carrusel de la tarjeta
+          { titulo: "En tu casa", texto: "Sin traslados ni salas de espera: la sesión se hace en tu espacio.", foto: "" },
+          { titulo: "Un plan a tu medida", texto: "Ejercicios pensados según tu valoración y tus objetivos.", foto: "" },
+          { titulo: "Para volver a moverte", texto: "Acompañamiento para recuperar movimiento y fuerza en tu día a día.", foto: "" }
+        ],
         precios: [{ etiqueta: "Por sesión", valor: 60000 }],
         foto: "assets/fotos/fisica.jpg", fotoEncuadre: "72% center" },
       // Nombre provisional "Fisioterapia respiratoria" mientras el abogado confirma el alcance frente a la Ley 1240/2008 (docs/legal, R7)
       { id: "respiratoria", activo: true, nombre: "Fisioterapia respiratoria",
         descripcion: "Cuidado respiratorio en casa a cargo de una fisioterapeuta.",
         incluye: ["Manejo de secreciones", "Apoyo a pacientes con traqueostomía", "Apoyo a pacientes con ventilación mecánica", "Lavados nasales y nebulizaciones"],
+        beneficios: [   // carrusel de la tarjeta
+          { titulo: "Cuidado sin salir", texto: "Ideal para quien se fatiga o tiene dificultad para desplazarse.", foto: "" },
+          { titulo: "Manejo de secreciones", texto: "Apoyo para despejar las vías respiratorias, en tu hogar.", foto: "" },
+          { titulo: "Experiencia en UCI", texto: "Atención de una fisioterapeuta con experiencia en pacientes complejos.", foto: "" }
+        ],
         precios: [{ etiqueta: "Por sesión", valor: 60000 }],
         avisoEmergencia: true,
         foto: "assets/fotos/respiratoria.jpg", fotoEncuadre: "center 30%" },
       { id: "descarga", activo: true, nombre: "Descargas musculares",
         descripcion: "Liberan tensión y cansancio acumulado.",
         incluye: ["Alivio de la sobrecarga muscular", "Sensación de ligereza y descanso"],
+        beneficios: [   // carrusel de la tarjeta
+          { titulo: "Después del esfuerzo", texto: "Para aliviar la tensión tras el ejercicio o una jornada pesada.", foto: "" },
+          { titulo: "Tú eliges", texto: "Solo piernas o cuerpo completo, según lo que necesites.", foto: "" },
+          { titulo: "Descansas en casa", texto: "Terminas la sesión y ya estás donde quieres estar.", foto: "" }
+        ],
         precios: [{ etiqueta: "Piernas", valor: 80000 }, { etiqueta: "Cuerpo completo", valor: 160000 }],
         foto: "assets/fotos/descarga.jpg", fotoEncuadre: "center 55%" }
     ]

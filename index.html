@@ -243,6 +243,30 @@ section{padding:96px 0}
 .rotulo-ia{position:absolute;left:14px;bottom:14px;z-index:2;background:rgba(236,234,226,.9);color:var(--texto);font:400 12px/1 var(--f-texto);padding:7px 10px;border-radius:999px}
 .arco .rotulo-ia{left:50%;transform:translateX(-50%);bottom:22px}
 .servicio-foto{position:relative}
+/* Carrusel de beneficios (arcos y colores del manual) */
+.servicio .carrusel{margin:-38px -32px 14px;flex-shrink:0}
+.pista{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;aspect-ratio:4/3;background:var(--blush)}
+.pista::-webkit-scrollbar{display:none}
+.pista:focus-visible{outline:2px solid var(--texto);outline-offset:-4px}
+.lamina{position:relative;flex:0 0 100%;min-width:0;height:100%;scroll-snap-align:start;overflow:hidden}
+.lamina .servicio-foto{margin:0;width:100%;height:100%;aspect-ratio:auto}
+.beneficio{display:grid;place-items:center;padding:14px;background:var(--blush)}
+.beneficio .ben-texto{display:grid;justify-items:center;align-content:center;gap:6px;width:100%;height:100%;text-align:center;border:1px solid rgba(78,60,54,.35);border-radius:999px 999px 14px 14px;padding:18px 22px 12px;overflow-y:auto}
+.beneficio h4{font:400 24px/1.15 var(--f-secundaria);margin:0;color:var(--carbon);text-wrap:balance}
+.servicio .beneficio p{font-size:14px;line-height:1.45;margin:0;max-width:30ch;text-wrap:balance}
+.ben-marca{width:30px;height:auto}
+.beneficio.con-foto{padding:0;place-items:end stretch}
+.beneficio.con-foto>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.beneficio.con-foto .ben-texto{position:relative;height:auto;max-height:100%;margin:10px;width:auto;background:rgba(236,234,226,.94);border:none;border-radius:14px;padding:12px 14px}
+.beneficio.con-foto .ben-marca{display:none}
+.car-ver{position:absolute;right:12px;bottom:12px;z-index:3;min-height:36px;padding:0 14px;border:none;border-radius:999px;background:var(--texto);color:var(--crema);font:500 13px/1 var(--f-texto);cursor:pointer}
+.car-barra{display:flex;align-items:center;justify-content:center;gap:6px;padding:8px 12px 0}
+.car-flecha{width:44px;height:44px;border-radius:50%;border:1px solid rgba(78,60,54,.35);background:transparent;color:var(--texto);font-size:22px;line-height:1;cursor:pointer}
+.car-flecha:disabled{opacity:.35;cursor:default}
+.car-puntos{display:flex;align-items:center}
+.car-puntos button{width:24px;height:44px;border:none;background:transparent;padding:0;cursor:pointer;display:grid;place-items:center}
+.car-puntos button::after{content:"";width:8px;height:8px;border-radius:999px;background:rgba(78,60,54,.3);transition:width .2s}
+.car-puntos button[aria-current="true"]::after{width:18px;background:var(--texto)}
 .aviso-privacidad{grid-column:1/-1;font-size:13px;line-height:1.6;margin:0;max-width:820px}
 .aviso-privacidad a{text-decoration:underline;text-underline-offset:3px}
 .chat-pie{padding:8px 16px 10px;font-size:11.5px;line-height:1.45;border-top:1px solid rgba(163,143,133,.3)}
@@ -308,7 +332,7 @@ section{padding:96px 0}
       <p class="rotulo">Servicios</p>
       <h2 class="titulo-sec" id="serv-t" data-t="servicios.titulo">Tratamientos a domicilio</h2>
       <p class="intro" data-t="servicios.intro">Valores por sesión dentro de Cúcuta.</p>
-      <div class="servicios" id="lista-servicios"><!--pre--><article class="servicio"><h3>Terapia física</h3><p>Rehabilitación y recuperación del movimiento, en casa.</p><ul><li>Valoración y plan personalizado</li><li>Ejercicio terapéutico</li><li>Para todas las edades</li></ul></article><article class="servicio"><h3>Fisioterapia respiratoria</h3><p>Cuidado respiratorio en casa a cargo de una fisioterapeuta.</p><ul><li>Manejo de secreciones</li><li>Apoyo a pacientes con traqueostomía</li><li>Apoyo a pacientes con ventilación mecánica</li><li>Lavados nasales y nebulizaciones</li></ul></article><article class="servicio"><h3>Descargas musculares</h3><p>Liberan tensión y cansancio acumulado.</p><ul><li>Alivio de la sobrecarga muscular</li><li>Sensación de ligereza y descanso</li></ul></article><!--/pre--></div>
+      <div class="servicios" id="lista-servicios"><!--pre--><article class="servicio"><h3>Terapia física</h3><p>Rehabilitación y recuperación del movimiento, en casa.</p><ul><li>Valoración y plan personalizado</li><li>Ejercicio terapéutico</li><li>Para todas las edades</li></ul><h4>En tu casa</h4><p>Sin traslados ni salas de espera: la sesión se hace en tu espacio.</p><h4>Un plan a tu medida</h4><p>Ejercicios pensados según tu valoración y tus objetivos.</p><h4>Para volver a moverte</h4><p>Acompañamiento para recuperar movimiento y fuerza en tu día a día.</p></article><article class="servicio"><h3>Fisioterapia respiratoria</h3><p>Cuidado respiratorio en casa a cargo de una fisioterapeuta.</p><ul><li>Manejo de secreciones</li><li>Apoyo a pacientes con traqueostomía</li><li>Apoyo a pacientes con ventilación mecánica</li><li>Lavados nasales y nebulizaciones</li></ul><h4>Cuidado sin salir</h4><p>Ideal para quien se fatiga o tiene dificultad para desplazarse.</p><h4>Manejo de secreciones</h4><p>Apoyo para despejar las vías respiratorias, en tu hogar.</p><h4>Experiencia en UCI</h4><p>Atención de una fisioterapeuta con experiencia en pacientes complejos.</p></article><article class="servicio"><h3>Descargas musculares</h3><p>Liberan tensión y cansancio acumulado.</p><ul><li>Alivio de la sobrecarga muscular</li><li>Sensación de ligereza y descanso</li></ul><h4>Después del esfuerzo</h4><p>Para aliviar la tensión tras el ejercicio o una jornada pesada.</p><h4>Tú eliges</h4><p>Solo piernas o cuerpo completo, según lo que necesites.</p><h4>Descansas en casa</h4><p>Terminas la sesión y ya estás donde quieres estar.</p></article><!--/pre--></div>
       <p class="nota" id="nota-recargo"></p>
     </div>
   </section>
@@ -426,8 +450,8 @@ section{padding:96px 0}
 </div>
 
 <script src="js/config.js?v=f2d9a63b"></script>
-<script src="js/contenido-base.js?v=2645f198"></script>
+<script src="js/contenido-base.js?v=7686905a"></script>
 <script src="js/datos.js?v=5fcfcded"></script>
-<script src="js/pagina.js?v=0a2befcf"></script>
+<script src="js/pagina.js?v=e668ac08"></script>
 </body>
 </html>

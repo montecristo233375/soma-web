@@ -46,13 +46,14 @@ if (window.top !== window.self) {
   const NUEVOS = {
     texto: () => "",
     precio: () => ({ etiqueta: "", valor: 0 }),
-    servicio: () => ({ id: "s" + Date.now().toString(36), activo: true, nombre: "Nuevo servicio", descripcion: "", incluye: [], precios: [{ etiqueta: "Por sesión", valor: 0 }], foto: "" }),
+    servicio: () => ({ id: "s" + Date.now().toString(36), activo: true, nombre: "Nuevo servicio", descripcion: "", incluye: [], beneficios: [], precios: [{ etiqueta: "Por sesión", valor: 0 }], foto: "" }),
     zona: () => ({ nombre: "", recargo: null }),
     faq: () => ({ pregunta: "", respuesta: "" }),
     resena: () => ({ nombre: "", detalle: "", texto: "" }),
     valor: () => ({ icono: "hoja", titulo: "", texto: "" }),
     edad: () => ({ titulo: "", texto: "" }),
-    bloqueo: () => ({ desde: "", hasta: "", motivo: "" })
+    bloqueo: () => ({ desde: "", hasta: "", motivo: "" }),
+    beneficio: () => ({ titulo: "", texto: "", foto: "" })
   };
   const ICONOS = [["casa", "Casa"], ["equipo", "Maletín / equipos"], ["reloj", "Reloj"], ["persona", "Persona"], ["corazon", "Corazón"], ["hoja", "Hoja"]];
 
@@ -62,9 +63,9 @@ if (window.top !== window.self) {
   function escribir(p, v) { const ks = partes(p), ult = ks.pop(); ks.reduce((o, k) => o[k], C)[ult] = v; }
 
   /* ---------- Constructores de campos ---------- */
-  function campo(etq, p, { tipo = "text", ayuda = "", ph = "", filas = 3, cab = false } = {}) {
+  function campo(etq, p, { tipo = "text", ayuda = "", ph = "", filas = 3, cab = false, max = 0 } = {}) {
     const v = leer(p) ?? "";
-    const extra = `data-p="${p}"${cab ? " data-cab" : ""} placeholder="${esc(ph)}"`;
+    const extra = `data-p="${p}"${cab ? " data-cab" : ""}${max ? ` maxlength="${max}"` : ""} placeholder="${esc(ph)}"`;
     const ctrl = tipo === "textarea" ? `<textarea ${extra} rows="${filas}">${esc(v)}</textarea>` : `<input type="${tipo}" ${extra} value="${esc(v)}">`;
     return `<label class="campo"><span>${etq}</span>${ctrl}${ayuda ? `<small>${ayuda}</small>` : ""}</label>`;
   }
@@ -102,6 +103,9 @@ if (window.top !== window.self) {
   const cab = (t, ayuda) => `<h1>${t}</h1><p class="ayuda">${ayuda}</p>`;
   const tarjeta = (titulo, html) => `<section class="tarjeta"><div class="tarjeta-cab"><h2>${titulo}</h2></div>${html}</section>`;
 
+  // Contenidos guardados antes del carrusel no traen la lista de beneficios
+  const conBeneficios = c => c.servicios.items.forEach(s => { s.beneficios = s.beneficios || []; });
+
   /* ---------- Vistas ---------- */
   const VISTAS = {
     servicios() {
@@ -116,6 +120,10 @@ if (window.top !== window.self) {
             ${campo("Nombre", p + ".nombre", { cab: true, ph: "Ej. Terapia física" })}
             ${campo("Descripción corta", p + ".descripcion", { tipo: "textarea", filas: 2 })}
             ${listaTextos("Qué incluye", p + ".incluye", { txt: "Agregar punto", ph: "Ej. Ejercicio terapéutico" })}
+            <div class="campo"><span>Beneficios (carrusel de la tarjeta)</span><small>Cada beneficio es una lámina que la persona desliza después de la foto. Frases cortas y sin prometer resultados («cura», «elimina el dolor»): la publicidad en salud tiene límites.</small>
+              ${listaObjetos(p + ".beneficios", "beneficio", "Agregar beneficio", q => campo("Título", q + ".titulo", { ph: "Ej. En tu casa", max: 40 }) + campo("Texto corto", q + ".texto", { tipo: "textarea", filas: 2, max: 110 }) +
+                `<div class="fotos" style="grid-template-columns:minmax(0,260px)">${slotFoto(q + ".foto", "Foto (opcional)", "Sin foto, la lámina usa los colores de la marca.", "horizontal")}</div>`)}
+            </div>
             <div class="campo"><span>Precios</span><small>Puede tener varias opciones, por ejemplo «Piernas» y «Cuerpo completo».</small>
               ${listaObjetos(p + ".precios", "precio", "Agregar opción de precio", q => `<div class="fila">${campo("Opción", q + ".etiqueta", { ph: "Por sesión" })}${campoPesos("Valor", q + ".valor", { ph: "60000" })}</div>`)}
             </div>
@@ -385,7 +393,7 @@ if (window.top !== window.self) {
     const p = input.dataset.foto, archivo = input.files[0], estado = principal.querySelector(`[data-estado="${p}"]`);
     if (!archivo) return;
     estado.textContent = "Procesando foto…";
-    const nombre = p.replace(/^fotos\./, "").replace(/^servicios\.items\.(\d+)\.foto$/, (_, i) => "servicio-" + (C.servicios.items[+i].id || i));
+    const nombre = p.replace(/^servicios\.items\.(\d+)\.beneficios\.(\d+)\.foto$/, (_, i, j) => `beneficio-${C.servicios.items[+i].id || i}-${+j + 1}`).replace(/^fotos\./, "").replace(/^servicios\.items\.(\d+)\.foto$/, (_, i) => "servicio-" + (C.servicios.items[+i].id || i));
     try { escribir(p, await D.subirFoto(archivo, nombre)); render(); marcarCambio(); toast("Foto lista. Recuerda guardar los cambios."); }
     catch (err) { estado.textContent = err.message; }
   }
@@ -399,7 +407,7 @@ if (window.top !== window.self) {
     try {
       const datos = JSON.parse(await input.files[0].text());
       if (!copiaValida(datos)) throw new Error("El archivo no parece una copia del contenido de SOMA.");
-      C = D.fusionar(window.SOMA_BASE, datos); render(); marcarCambio();
+      C = D.fusionar(window.SOMA_BASE, datos); conBeneficios(C); render(); marcarCambio();
       toast("Copia cargada. Revisa y guarda para aplicarla.");
     } catch (err) { aviso(err.message.startsWith("El archivo") ? err.message : "No se pudo leer el archivo de copia."); }
   }
@@ -432,7 +440,8 @@ if (window.top !== window.self) {
     ag.duracionMin = ent(ag.duracionMin, 60); ag.desplazamientoMin = ent(ag.desplazamientoMin, 30);
     ag.anticipacionHoras = ent(ag.anticipacionHoras, 12); ag.diasVista = ent(ag.diasVista, 7);
     ag.bloqueos = (ag.bloqueos || []).filter(b => b.desde || b.hasta || String(b.motivo || "").trim()).map(b => ({ ...b, hasta: b.hasta || b.desde }));
-    C.servicios.items.forEach(s => { s.incluye = sinVacios(s.incluye); s.nombre = s.nombre.trim(); });
+    C.servicios.items.forEach(s => { s.incluye = sinVacios(s.incluye); s.nombre = s.nombre.trim();
+      s.beneficios = (s.beneficios || []).filter(b => String(b.titulo || "").trim() || String(b.texto || "").trim() || b.foto); });
     C.faq = C.faq.filter(f => f.pregunta.trim() || f.respuesta.trim());
     C.resenas = C.resenas.filter(r => r.texto.trim() || r.nombre.trim());
     C.contacto.whatsapp = D.normalizarWhatsapp(C.contacto.whatsapp);
@@ -450,6 +459,7 @@ if (window.top !== window.self) {
         if (!(p.valor > 0)) e.push(`«${n}»: el valor de «${p.etiqueta || "opción " + (j + 1)}» debe ser mayor que cero.`);
       });
     });
+    its.forEach(s => (s.beneficios || []).forEach((b, j) => { if (!String(b.titulo || "").trim()) e.push(`«${s.nombre}»: el beneficio ${j + 1} necesita un título.`); }));
     if (!C.cobertura.zonas.length) e.push("Agrega al menos una zona.");
     C.cobertura.zonas.forEach((z, i) => { if (!String(z.nombre).trim()) e.push(`La zona ${i + 1} no tiene nombre.`); });
     if (C.contacto.whatsapp && !/^573\d{9}$/.test(C.contacto.whatsapp)) e.push("El WhatsApp debe ser un celular colombiano de 10 dígitos (ej. 300 123 4567).");
@@ -510,7 +520,7 @@ if (window.top !== window.self) {
 
   /* ---------- Ingreso y arranque ---------- */
   async function abrirPanel() {
-    C = await D.cargar(); guardado = JSON.stringify(C);
+    C = await D.cargar(); conBeneficios(C); guardado = JSON.stringify(C);
     $("#v-ingreso").hidden = true; $("#v-panel").hidden = false;
     $("#salir").hidden = D.modo === "local";
     irA(location.hash.slice(1) || "resumen", "replace");
