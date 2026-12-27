@@ -32,7 +32,8 @@ if (window.top !== window.self) {
       ["p-textos", "Textos y preguntas", ["textos", "faq", "resenas"]],
       ["p-contacto", "Contacto y chat", ["contacto", "chat"]]
     ] },
-    ajustes: { titulo: "Ajustes", ayuda: "Datos para la política de privacidad y copias de seguridad del contenido.", pestanas: [
+    ajustes: { titulo: "Ajustes", ayuda: "Horario de citas, datos para la política de privacidad y copias de seguridad.", pestanas: [
+      ["a-horario", "Horario de citas", ["horario"]],
       ["a-legal", "Datos legales", ["legal"]],
       ["a-copia", "Copia de seguridad", ["avanzado"]]
     ] }
@@ -49,7 +50,8 @@ if (window.top !== window.self) {
     faq: () => ({ pregunta: "", respuesta: "" }),
     resena: () => ({ nombre: "", detalle: "", texto: "" }),
     valor: () => ({ icono: "hoja", titulo: "", texto: "" }),
-    edad: () => ({ titulo: "", texto: "" })
+    edad: () => ({ titulo: "", texto: "" }),
+    bloqueo: () => ({ desde: "", hasta: "", motivo: "" })
   };
   const ICONOS = [["casa", "Casa"], ["equipo", "Maletín / equipos"], ["reloj", "Reloj"], ["persona", "Persona"], ["corazon", "Corazón"], ["hoja", "Hoja"]];
 
@@ -208,6 +210,34 @@ if (window.top !== window.self) {
         listaObjetos("resenas", "resena", "Agregar reseña", q => `<div class="fila">${campo("Nombre", q + ".nombre", { ph: "Ej. Marta G." })}${campo("Detalle (opcional)", q + ".detalle", { ph: "Ej. Fisioterapia respiratoria · Cúcuta" })}</div>${campo("Reseña", q + ".texto", { tipo: "textarea", filas: 3 })}`);
     },
 
+    horario() {
+      const ag = C.agenda, DIAS = ["", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"];
+      // Vista previa con el mismo cálculo del chat (sin citas: muestra el máximo de horarios por día)
+      const previa = D.horariosLibres(ag, [], Date.now()).slice(0, 2);
+      const filaDia = (d, i) => {
+        const q = `agenda.semana.${i}`;
+        return `<div class="item sub dia-horario${d.abre ? "" : " apagado"}"><div class="crece">
+          <label class="interruptor"><input type="checkbox" data-p="${q}.abre" data-rerender ${d.abre ? "checked" : ""}> <b>${DIAS[d.dia]}</b>${d.abre ? "" : " · no atiende"}</label>
+          ${d.abre ? `<div class="fila fila-4">${campo("Desde", q + ".desde", { tipo: "time" })}${campo("Hasta", q + ".hasta", { tipo: "time" })}
+            ${campo("Descanso desde", q + ".descansoDesde", { tipo: "time", ayuda: "Opcional" })}${campo("Descanso hasta", q + ".descansoHasta", { tipo: "time" })}</div>` : ""}
+        </div></div>`;
+      };
+      return cab("Horario de citas", "Con este horario, el chat de la página muestra solo los días y horas libres. Las reservas llegan a «Solicitudes» y a la Agenda como «por confirmar»: tú las confirmas creando la cita.") +
+        tarjeta("Reservas desde el chat",
+          `<label class="interruptor"><input type="checkbox" data-p="agenda.activa" data-rerender ${ag.activa ? "checked" : ""}> Permitir que los pacientes elijan día y hora en el chat</label>
+           <small style="display:block;margin:6px 0 0">Si lo apagas, el chat vuelve a preguntar solo «Mañana», «Tarde»… (las opciones de la pestaña Contacto y chat).</small>`) +
+        (ag.activa ? tarjeta("Duración y tiempos",
+          `<div class="fila">${campo("Duración de la sesión (min)", "agenda.duracionMin", { tipo: "number" })}${campo("Desplazamiento entre visitas (min)", "agenda.desplazamientoMin", { tipo: "number", ayuda: "Tiempo libre que se deja entre una visita y la siguiente." })}</div>
+           <div class="fila">${campo("Anticipación mínima (horas)", "agenda.anticipacionHoras", { tipo: "number", ayuda: "Ej. 12: nadie puede reservar para dentro de menos de 12 horas." })}${campo("Días hacia adelante", "agenda.diasVista", { tipo: "number", ayuda: "Entre 1 y 30." })}</div>`) +
+        tarjeta("Días y horas de atención", `<div class="lista">${ag.semana.map(filaDia).join("")}</div>`) +
+        tarjeta("Días sin atención", `<small style="display:block;margin:0 0 10px">Vacaciones, incapacidad, festivos o compromisos: esos días el chat no ofrece horarios.</small>` +
+          listaObjetos("agenda.bloqueos", "bloqueo", "Agregar días sin atención", q => `<div class="fila fila-3">${campo("Desde", q + ".desde", { tipo: "date" })}${campo("Hasta (opcional)", q + ".hasta", { tipo: "date" })}${campo("Motivo (solo lo ves tú)", q + ".motivo", { ph: "Ej. Vacaciones" })}</div>`)) +
+        tarjeta("Así lo verán los pacientes", previa.length
+          ? previa.map(d => `<p style="margin:0 0 6px"><b>${esc(d.etiquetaLarga)}:</b> ${d.horas.map(h => esc(h.etiqueta)).join(" · ")}</p>`).join("") + `<small>Ejemplo con la agenda vacía. Las horas ocupadas por citas o reservas no aparecen. Guarda los cambios para que el chat los use.</small>`
+          : `<p style="margin:0">Con este horario no hay horas disponibles en los próximos días. Revisa los días de atención, la anticipación y los bloqueos.</p>`)
+        : "");
+    },
+
     legal() {
       return cab("Datos legales", "Estos datos completan la Política de tratamiento de datos y el aviso de privacidad del pie (Ley 1581 de 2012). Mientras falten, la política los muestra resaltados.") +
         `<div class="aviso">La política es un <b>borrador</b> preparado con ayuda de IA: debe revisarlo un abogado antes del lanzamiento. Cuando esté aprobada, desmarca «Mostrar aviso de borrador». <a href="politica-datos.html" target="_blank" rel="noopener">Ver la política</a></div>` +
@@ -300,6 +330,11 @@ if (window.top !== window.self) {
     const el = e.target;
     if (el.type === "checkbox" && el.dataset.p) { escribir(el.dataset.p, el.checked); if (el.hasAttribute("data-rerender")) render(); marcarCambio(); return; }
     if (el.tagName === "SELECT" && el.dataset.p) { escribir(el.dataset.p, el.value); marcarCambio(); return; }
+    // Horario de citas: al terminar de editar una hora, número o fecha, se actualiza la vista previa
+    if (el.dataset.p?.startsWith("agenda.") && /^(time|number|date)$/.test(el.type)) {
+      const y = scrollY; render(); scrollTo(0, y);
+      principal.querySelector(`[data-p="${el.dataset.p}"]`)?.focus({ preventScroll: true }); return;
+    }
     if (el.dataset.zonaSin !== undefined) { C.cobertura.zonas[+el.dataset.zonaSin].recargo = el.checked ? 0 : null; render(); marcarCambio(); return; }
     if (el.dataset.foto) return subirFoto(el);
     if (el.hasAttribute("data-copia")) return cargarCopia(el);
@@ -381,6 +416,11 @@ if (window.top !== window.self) {
     C.inicio.sellos = sinVacios(C.inicio.sellos);
     C.paola.credenciales = sinVacios(C.paola.credenciales);
     C.chat.franjas = sinVacios(C.chat.franjas);
+    // Horario de citas: números enteros y bloqueos sin filas vacías
+    const ag = C.agenda, ent = (v, d) => { const n = parseInt(v, 10); return Number.isFinite(n) ? n : d; };
+    ag.duracionMin = ent(ag.duracionMin, 60); ag.desplazamientoMin = ent(ag.desplazamientoMin, 30);
+    ag.anticipacionHoras = ent(ag.anticipacionHoras, 12); ag.diasVista = ent(ag.diasVista, 7);
+    ag.bloqueos = (ag.bloqueos || []).filter(b => b.desde || b.hasta || String(b.motivo || "").trim()).map(b => ({ ...b, hasta: b.hasta || b.desde }));
     C.servicios.items.forEach(s => { s.incluye = sinVacios(s.incluye); s.nombre = s.nombre.trim(); });
     C.faq = C.faq.filter(f => f.pregunta.trim() || f.respuesta.trim());
     C.resenas = C.resenas.filter(r => r.texto.trim() || r.nombre.trim());
@@ -408,6 +448,24 @@ if (window.top !== window.self) {
     const pol = C.contacto.politicaDatosUrl;
     if (pol && !/^https:\/\//.test(pol) && !/^[\w./-]+(\.html?)?(#[\w-]*)?$/.test(pol)) e.push("El enlace de la Política de datos debe ser una página de este sitio (ej. politica-datos.html) o empezar por https://");
     if (!C.chat.franjas.length) e.push("El chat necesita al menos una opción de horario.");
+    const ag = C.agenda, min = D.minutos, DIAS = ["", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo"];
+    if (ag.activa) {
+      if (ag.duracionMin < 15 || ag.duracionMin > 240) e.push("Horario de citas: la duración de la sesión debe estar entre 15 y 240 minutos.");
+      if (ag.desplazamientoMin < 0 || ag.desplazamientoMin > 180) e.push("Horario de citas: el tiempo de desplazamiento debe estar entre 0 y 180 minutos.");
+      if (ag.anticipacionHoras < 1 || ag.anticipacionHoras > 168) e.push("Horario de citas: la anticipación debe estar entre 1 y 168 horas (una semana).");
+      if (ag.diasVista < 1 || ag.diasVista > 30) e.push("Horario de citas: los días hacia adelante deben estar entre 1 y 30.");
+      if (!ag.semana.some(d => d.abre)) e.push("Horario de citas: marca al menos un día de atención o apaga las reservas desde el chat.");
+      ag.semana.filter(d => d.abre).forEach(d => {
+        const n = DIAS[d.dia], a = min(d.desde), b = min(d.hasta), dd = min(d.descansoDesde), dh = min(d.descansoHasta);
+        if (a == null || b == null || a >= b) e.push(`Horario de citas: revisa las horas del ${n} («Desde» debe ser antes de «Hasta»).`);
+        else if (b - a < ag.duracionMin) e.push(`Horario de citas: el ${n} no alcanza para una sesión de ${ag.duracionMin} minutos.`);
+        if ((d.descansoDesde || d.descansoHasta) && (dd == null || dh == null || dd >= dh || dd < a || dh > b)) e.push(`Horario de citas: el descanso del ${n} debe tener inicio y fin, dentro del horario de ese día.`);
+      });
+      ag.bloqueos.forEach((x, i) => {
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(x.desde || "")) e.push(`Horario de citas: el bloqueo ${i + 1} necesita la fecha «Desde».`);
+        else if (x.hasta < x.desde) e.push(`Horario de citas: en el bloqueo ${i + 1}, «Hasta» no puede ser antes de «Desde».`);
+      });
+    }
     C.faq.forEach((f, i) => { if (!f.pregunta.trim() || !f.respuesta.trim()) e.push(`La pregunta frecuente ${i + 1} está incompleta.`); });
     C.resenas.forEach((r, i) => { if (!r.texto.trim() || !r.nombre.trim()) e.push(`La reseña ${i + 1} necesita nombre y texto.`); });
     return e;

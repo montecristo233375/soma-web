@@ -205,33 +205,71 @@
       estado.zona = z;
       if (z.recargo == null) msj("Para esa zona se suma un recargo por movilidad. Paola te confirma el valor exacto.");
       else if (z.recargo > 0) msj(`Para esa zona se suma un recargo por movilidad de ${fmt(z.recargo)}.`);
-      preguntarFranja();
+      C.agenda?.activa ? preguntarDia() : preguntarFranja();
     });
   }
-  function preguntarFranja() { msj("¿Qué horario te queda mejor?"); opciones(C.chat.franjas.filter(Boolean), v => { estado.franja = v; resumen(); }); }
+  function preguntarFranja() {
+    delete estado.horario;
+    msj("¿Qué horario te queda mejor?");
+    opciones(C.chat.franjas.filter(Boolean), v => { estado.franja = v; resumen(); });
+  }
+  /* Mejora 1: días y horas libres según el horario que Paola configuró en el panel */
+  const capital = t => t.charAt(0).toUpperCase() + t.slice(1);
+  async function preguntarDia() {
+    delete estado.horario;
+    const espera = msj("Buscando horarios disponibles…");
+    let dias;
+    try {
+      const desde = new Date(), hasta = new Date(Date.now() + ((+C.agenda.diasVista || 7) + 1) * 864e5);
+      dias = D.horariosLibres(C.agenda, await D.horariosOcupados(desde.toISOString(), hasta.toISOString(), C.agenda));
+    } catch (e) {
+      console.warn("SOMA: no se pudo consultar la agenda", e);
+      espera.textContent = "No pude consultar la agenda en este momento. Dime qué horario prefieres y Paola te propone el día.";
+      return preguntarFranja();
+    }
+    if (!dias.length) {
+      espera.textContent = "No hay horarios libres en los próximos días. Dime qué horario prefieres y Paola te propone el día más cercano.";
+      return preguntarFranja();
+    }
+    espera.textContent = "¿Qué día te queda mejor?";
+    opciones([...dias.map(d => ({ t: capital(d.etiqueta), v: d })), { t: "Ninguno me sirve", v: "ninguno" }],
+      d => d === "ninguno" ? preguntarFranja() : preguntarHora(d));
+  }
+  function preguntarHora(d) {
+    msj(`Horas libres el ${d.etiquetaLarga}:`);
+    opciones([...d.horas.map(h => ({ t: h.etiqueta, v: h })), { t: "Ver otro día", v: "otro" }], h => {
+      if (h === "otro") return preguntarDia();
+      estado.horario = { iso: h.iso, texto: `${d.etiquetaLarga}, ${h.etiqueta}` };
+      estado.franja = `${d.etiqueta}, ${h.etiqueta}`.slice(0, 40);   // texto corto para el panel
+      resumen();
+    });
+  }
   function resumen() {
-    const { zona, franja } = estado;
+    const { zona, franja, horario } = estado;
     const lg = C.legal || {}, responsable = lg.nombreCompleto || C.paola.nombre;
     const politica = ct.politicaDatosUrl ? `<a href="${esc(ct.politicaDatosUrl)}" target="_blank" rel="noopener">Política de datos</a>` : "Política de datos";
     const movilidad = zona.recargo > 0 ? `Recargo de ${fmt(zona.recargo)}` : zona.recargo == null ? "Recargo a confirmar" : "Sin recargo";
     // Zona genérica («Otro municipio»): se pregunta cuál
     const otraZona = /^otr[oa]s?\b/i.test(String(zona.nombre).trim());
     if (!wa) { msj("Pronto podrás escribirnos por WhatsApp. Mientras tanto, vuelve a intentarlo más tarde."); return; }
-    msj("Listo. Déjanos tu nombre y tu celular, y envía la solicitud por WhatsApp. Paola te confirma día, hora y valor.");
+    msj(horario
+      ? "Déjanos tu nombre y tu celular para reservar ese horario. Paola te confirma la cita y el valor."
+      : "Listo. Déjanos tu nombre y tu celular, y envía la solicitud por WhatsApp. Paola te confirma día, hora y valor.");
     const r = document.createElement("div"); r.className = "resumen";
-    r.innerHTML = `<dl><dt>Zona</dt><dd>${esc(zona.nombre)}</dd><dt>Horario</dt><dd>${esc(franja)}</dd><dt>Movilidad</dt><dd>${esc(movilidad)}</dd></dl>
+    r.innerHTML = `<dl><dt>Zona</dt><dd>${esc(zona.nombre)}</dd>${horario ? `<dt>Día y hora</dt><dd>${esc(capital(horario.texto))}</dd>` : `<dt>Horario</dt><dd>${esc(franja)}</dd>`}<dt>Movilidad</dt><dd>${esc(movilidad)}</dd></dl>
       ${otraZona ? `<label class="campo-chat"><span>¿En qué municipio?</span><input type="text" name="municipio" maxlength="40" autocomplete="address-level2" required></label>` : ""}
       <label class="campo-chat"><span>Tu nombre</span><input type="text" name="nombre" autocomplete="name" maxlength="80" required></label>
       <label class="campo-chat"><span>Tu celular</span><input type="tel" name="telefono" autocomplete="tel" inputmode="tel" maxlength="20" placeholder="300 123 4567" required></label>
       <label class="trampa" aria-hidden="true">No llenar<input type="text" name="sitio" tabindex="-1" autocomplete="off"></label>
       <label class="consent-corto"><input type="checkbox" name="acepto"> <span>Acepto que ${esc(responsable)} (SOMA) use estos datos para agendar mi cita. ${politica}.</span></label>
-      <a class="btn btn-oscuro" aria-disabled="true" target="_blank" rel="noopener">Enviar por WhatsApp</a>
+      ${horario ? `<button type="button" class="btn btn-oscuro reservar" aria-disabled="true">Reservar este horario</button>` : ""}
+      <a class="btn btn-oscuro" aria-disabled="true" target="_blank" rel="noopener"${horario ? " hidden" : ""}>${horario ? "Avisar a Paola por WhatsApp" : "Enviar por WhatsApp"}</a>
       <small class="ayuda-envio" aria-live="polite"></small>
       <div class="opciones" style="margin-top:8px"><button type="button">Empezar de nuevo</button></div>`;
     cuerpo.appendChild(r); bajar();
     const municipio = r.querySelector("[name=municipio]");
     const nombre = r.querySelector("[name=nombre]"), tel = r.querySelector("[name=telefono]"), acepto = r.querySelector("[name=acepto]");
-    const trampa = r.querySelector("[name=sitio]"), enviar = r.querySelector("a.btn"), ayuda = r.querySelector(".ayuda-envio");
+    const trampa = r.querySelector("[name=sitio]"), enviar = r.querySelector("a.btn"), reservar = r.querySelector(".reservar"), ayuda = r.querySelector(".ayuda-envio");
     const telDigitos = () => tel.value.replace(/\D/g, "");
     const zonaFinal = () => otraZona ? `${zona.nombre}: ${municipio.value.trim()}` : zona.nombre;
     // Lo primero que falta, con un mensaje concreto y el campo al que hay que ir
@@ -242,21 +280,46 @@
       if (!d) return [tel, "Escribe tu celular."];
       if (d < 7) return [tel, "El celular está incompleto."];
       if (d > 15) return [tel, "El celular tiene demasiados dígitos."];
-      if (!acepto.checked) return [acepto, "Marca la casilla de autorización para enviar."];
+      if (!acepto.checked) return [acepto, `Marca la casilla de autorización para ${horario ? "reservar" : "enviar"}.`];
       return null;
     };
-    let intentado = false, enviada = false;
+    let intentado = false, enviada = false, reservada = false;
+    const mensajeWa = () => horario
+      ? `Hola Paola, soy ${nombre.value.trim() || "…"}. Reservé una sesión a domicilio desde la página.\n• Día y hora: ${capital(horario.texto)}\n• Zona: ${zonaFinal()}`
+      : `Hola Paola, soy ${nombre.value.trim() || "…"}. Quiero agendar una sesión a domicilio.\n• Zona: ${zonaFinal()}\n• Horario preferido: ${franja}`;
     const actualizar = () => {
-      const f = falta();
-      enviar.setAttribute("aria-disabled", f ? "true" : "false");
+      const f = reservada ? null : falta();
+      (reservar || enviar).setAttribute("aria-disabled", f ? "true" : "false");
+      if (reservada) enviar.setAttribute("aria-disabled", "false");
       ayuda.hidden = !f; ayuda.textContent = f ? f[1] : "";
       [municipio, nombre, tel].forEach(el => el && el.removeAttribute("aria-invalid"));
       if (f && intentado && f[0] !== acepto) f[0].setAttribute("aria-invalid", "true");
-      enviar.href = waLink(`Hola Paola, soy ${nombre.value.trim() || "…"}. Quiero agendar una sesión a domicilio.\n• Zona: ${zonaFinal()}\n• Horario preferido: ${franja}`);
+      enviar.href = waLink(mensajeWa());
     };
     [municipio, nombre, tel, acepto].forEach(el => el && el.addEventListener("input", actualizar));
     acepto.addEventListener("change", actualizar); actualizar();
+    // Reserva en firme: la base revisa que el horario siga libre antes de confirmarlo
+    reservar?.addEventListener("click", async () => {
+      if (reservada || reservar.disabled) return;
+      const f = falta();
+      if (f) { intentado = true; actualizar(); f[0].focus(); return; }
+      reservar.disabled = true; reservar.textContent = "Reservando…";
+      const res = trampa.value ? { ok: true }   // robot: no se guarda nada
+        : await D.reservarHorario({ nombre: nombre.value.trim(), telefono: telDigitos(), zona: zonaFinal(), franja, inicio: horario.iso, agenda: C.agenda });
+      if (!res.ok) {
+        reservar.textContent = "Horario no disponible";   // queda desactivado: se elige otro horario abajo
+        msj(res.mensaje, "bot", "aviso");
+        opciones([{ t: "Elegir otro horario", v: 1 }, { t: "Prefiero que Paola me proponga", v: 2 }], v => v === 1 ? preguntarDia() : preguntarFranja());
+        return;
+      }
+      reservada = true;
+      [municipio, nombre, tel, acepto].forEach(el => el && (el.disabled = true));
+      reservar.hidden = true; enviar.hidden = false; actualizar();
+      msj(`¡Listo! Reservaste el ${horario.texto} y queda pendiente de confirmación: Paola te escribe para confirmar la cita y el valor. Si quieres, avísale ya por WhatsApp.`);
+      enviar.focus({ preventScroll: true });
+    });
     enviar.addEventListener("click", e => {
+      if (horario) { if (!reservada) e.preventDefault(); return; }   // con reserva, WhatsApp es solo para avisar
       const f = falta();
       if (f) { e.preventDefault(); intentado = true; actualizar(); f[0].focus(); return; }
       if (enviada) return;   // ya quedó registrada: solo se vuelve a abrir WhatsApp

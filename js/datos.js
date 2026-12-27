@@ -218,6 +218,82 @@ window.SomaDatos = (() => {
     }).then(r => { if (!r.ok) throw new Error("HTTP " + r.status); }).catch(e => console.warn("SOMA: no se guardó la solicitud en el panel", e));
   }
 
+  /* ---- Horarios para reservar desde el chat (mejora 1) ----
+     Mismo cálculo en el chat y en la vista previa del panel; la base vuelve a validar al reservar. */
+  const TZ_CO = "America/Bogota";
+  const diaCO = d => new Date(d).toLocaleDateString("en-CA", { timeZone: TZ_CO });                    // AAAA-MM-DD
+  const aISO = (dia, hhmm) => new Date(`${dia}T${hhmm}:00-05:00`).toISOString();                     // Colombia no cambia de hora
+  const minutos = hhmm => { const m = /^(\d{1,2}):(\d{2})$/.exec(String(hhmm || "")); return m ? +m[1] * 60 + +m[2] : null; };
+  const hhmm = min => String(Math.floor(min / 60)).padStart(2, "0") + ":" + String(min % 60).padStart(2, "0");
+  const sumarDia = (dia, n) => { const d = new Date(dia + "T12:00:00-05:00"); d.setUTCDate(d.getUTCDate() + n); return diaCO(d); };
+  const diaSemana = dia => ((new Date(dia + "T12:00:00-05:00").getUTCDay() + 6) % 7) + 1;           // 1 = lunes … 7 = domingo
+  const etiquetaHora = iso => new Date(iso).toLocaleTimeString("es-CO", { timeZone: TZ_CO, hour: "numeric", minute: "2-digit" });
+  const etiquetaDia = dia => new Date(dia + "T12:00:00-05:00").toLocaleDateString("es-CO", { timeZone: TZ_CO, weekday: "short", day: "numeric", month: "short" });
+  const etiquetaDiaLarga = dia => new Date(dia + "T12:00:00-05:00").toLocaleDateString("es-CO", { timeZone: TZ_CO, weekday: "long", day: "numeric", month: "long" });
+
+  function horariosLibres(ag, ocupados = [], ahora = Date.now()) {
+    const dur = Math.max(15, +ag.duracionMin || 60), desp = Math.max(0, +ag.desplazamientoMin || 0), paso = dur + desp;
+    const minimo = ahora + Math.max(1, +ag.anticipacionHoras || 0) * 3600e3;
+    const ocup = ocupados.map(o => [new Date(o.inicio).getTime(), new Date(o.fin).getTime()]);
+    const bloqueado = dia => (ag.bloqueos || []).some(b => b.desde && dia >= b.desde && dia <= (b.hasta || b.desde));
+    const hoy = diaCO(ahora), dias = [];
+    for (let i = 0; i < Math.min(30, Math.max(1, +ag.diasVista || 7)); i++) {
+      const dia = sumarDia(hoy, i), cfg = (ag.semana || []).find(x => +x.dia === diaSemana(dia));
+      if (!cfg || !cfg.abre || bloqueado(dia)) continue;
+      const ini = minutos(cfg.desde), fin = minutos(cfg.hasta), dd = minutos(cfg.descansoDesde), dh = minutos(cfg.descansoHasta);
+      if (ini == null || fin == null || ini >= fin) continue;
+      const horas = [];
+      for (let t = ini; t + dur <= fin; ) {
+        if (dd != null && dh != null && dd < dh && t < dh && t + dur > dd) { t = dh; continue; }   // salta el descanso
+        const iso = aISO(dia, hhmm(t)), s = new Date(iso).getTime(), e = s + dur * 60000;
+        const choca = ocup.some(([oi, of]) => s < of + desp * 60000 && oi < e + desp * 60000);
+        if (s >= minimo && !choca) horas.push({ iso, etiqueta: etiquetaHora(iso) });
+        t += paso;
+      }
+      if (horas.length) dias.push({ dia, etiqueta: etiquetaDia(dia), etiquetaLarga: etiquetaDiaLarga(dia), horas });
+    }
+    return dias;
+  }
+  // Rangos ocupados (sin datos personales): función horarios_ocupados en Supabase, o los datos de prueba del navegador
+  async function horariosOcupados(desde, hasta, ag) {
+    if (modo === "local") {
+      const dur = +ag?.duracionMin || 60, en = (a, b) => a < hasta && b > desde;
+      const citas = leerLocal("citas").filter(c => c.estado === "programada" || c.estado === "confirmada")
+        .map(c => ({ inicio: c.inicio, fin: new Date(new Date(c.inicio).getTime() + (c.duracion_min || 60) * 60000).toISOString() }));
+      const sols = leerLocal("solicitudes").filter(x => x.inicio && (x.estado === "nueva" || x.estado === "contactada"))
+        .map(x => ({ inicio: x.inicio, fin: new Date(new Date(x.inicio).getTime() + dur * 60000).toISOString() }));
+      return [...citas, ...sols].filter(o => en(o.inicio, o.fin));
+    }
+    const r = await fetch(`${CFG.supabaseUrl}/rest/v1/rpc/horarios_ocupados`, {
+      method: "POST", headers: { apikey: CFG.supabaseAnonKey, "Content-Type": "application/json" },
+      body: JSON.stringify({ p_desde: desde, p_hasta: hasta })
+    });
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    return r.json();
+  }
+  // Reserva en firme: espera la respuesta de la base (que revisa que el horario siga libre) antes de confirmar al paciente
+  async function reservarHorario(sol) {
+    const fila = { nombre: sol.nombre, telefono: sol.telefono, zona: sol.zona, franja: sol.franja, inicio: sol.inicio };
+    if (modo === "local") {
+      const ag = sol.agenda || {}, ocup = await horariosOcupados(new Date(Date.now() - 864e5).toISOString(), new Date(Date.now() + 62 * 864e5).toISOString(), ag);
+      const dur = (+ag.duracionMin || 60) * 60000, desp = (+ag.desplazamientoMin || 0) * 60000, s = new Date(fila.inicio).getTime();
+      if (ocup.some(o => s < new Date(o.fin).getTime() + desp && new Date(o.inicio).getTime() < s + dur + desp))
+        return { ok: false, mensaje: "Ese horario se acaba de ocupar. Elige otro, por favor." };
+      const arr = leerLocal("solicitudes");
+      arr.unshift({ id: crypto.randomUUID(), creado: new Date().toISOString(), estado: "nueva", ...fila });
+      escribirLocal("solicitudes", arr); return { ok: true };
+    }
+    try {
+      const r = await fetch(`${CFG.supabaseUrl}/rest/v1/solicitudes`, {
+        method: "POST", headers: { apikey: CFG.supabaseAnonKey, "Content-Type": "application/json", Prefer: "return=minimal" },
+        body: JSON.stringify(fila)
+      });
+      if (r.ok) return { ok: true };
+      const j = await r.json().catch(() => ({}));
+      return { ok: false, mensaje: j.code === "P0001" && j.message ? j.message : "No pudimos guardar tu reserva. Escríbenos por WhatsApp y te agendamos." };
+    } catch { return { ok: false, mensaje: "No hay conexión. Revisa tu internet o escríbenos por WhatsApp." }; }
+  }
+
   /* ---- Utilidades compartidas ---- */
   const formatoPesos = v => "$" + Number(v || 0).toLocaleString("es-CO");
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -225,6 +301,6 @@ window.SomaDatos = (() => {
   const normalizarWhatsapp = t => { let d = String(t || "").replace(/\D/g, ""); if (d.length === 10 && d.startsWith("3")) d = "57" + d; return d; };
 
   return { modo, tipoEnlace, cargar, guardar, restablecer, sesionActual, iniciarSesion, cerrarSesion, recuperarClave, alRecuperarClave, cambiarClave, subirFoto,
-           crmListar, crmGuardar, crmBorrar, enviarSolicitud,
+           crmListar, crmGuardar, crmBorrar, enviarSolicitud, horariosLibres, horariosOcupados, reservarHorario, minutos, etiquetaDiaLarga,
            formatoPesos, esc, textoRecargo, normalizarWhatsapp, fusionar, clonar };
 })();

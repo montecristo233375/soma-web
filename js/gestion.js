@@ -88,15 +88,19 @@ window.SomaGestion = (() => {
     </article>`;
   }
 
+  const reservaPendiente = s => !!s.inicio && (s.estado === "nueva" || s.estado === "contactada");
+  const saludoSolicitud = s => s.inicio
+    ? `Hola ${primerNombre(s.nombre)}, soy Paola de SOMA. Recibí tu reserva para el ${fDia(diaLocal(s.inicio))} (${fHora(s.inicio)}) en ${s.zona}. ¿Te confirmo la cita?`
+    : `Hola ${primerNombre(s.nombre)}, soy Paola de SOMA. Recibí tu solicitud para una sesión a domicilio en ${s.zona} (${String(s.franja).toLowerCase()}). ¿Qué día te queda mejor?`;
   function tarjetaSolicitud(s) {
-    const saludo = `Hola ${primerNombre(s.nombre)}, soy Paola de SOMA. Recibí tu solicitud para una sesión a domicilio en ${s.zona} (${String(s.franja).toLowerCase()}). ¿Qué día te queda mejor?`;
     const pac = s.paciente_id && paciente(s.paciente_id);
     return `<article class="g-tarjeta">
       <div class="g-tarjeta-cab"><b>${esc(s.nombre)}</b>${chip(s.estado, EST_SOL)}<span class="g-cuando">${hace(s.creado)}</span></div>
-      <div class="g-datos"><span>Cel. ${esc(s.telefono)}</span><span>${esc(s.zona)}</span><span>${esc(s.franja)}</span></div>
+      <div class="g-datos"><span>Cel. ${esc(s.telefono)}</span><span>${esc(s.zona)}</span>${s.inicio
+        ? `<span><b>Reservó: ${esc(fDia(diaLocal(s.inicio)))}, ${esc(fHora(s.inicio))}</b></span>` : `<span>${esc(s.franja)}</span>`}</div>
       <div class="g-cita-acc">
-        <a class="btn btn-oscuro btn-mini" href="${esc(waUrl(s.telefono, saludo))}" target="_blank" rel="noopener">Escribir por WhatsApp</a>
-        ${s.estado !== "agendada" ? boton("Agendar cita", "agendar-sol", `data-id="${s.id}"`) : ""}
+        <a class="btn btn-oscuro btn-mini" href="${esc(waUrl(s.telefono, saludoSolicitud(s)))}" target="_blank" rel="noopener">Escribir por WhatsApp</a>
+        ${s.estado !== "agendada" ? boton(s.inicio ? "Confirmar cita" : "Agendar cita", "agendar-sol", `data-id="${s.id}"`) : ""}
         ${s.estado === "nueva" ? boton("Ya la contacté", "sol-estado", `data-id="${s.id}" data-v="contactada"`) : ""}
         ${s.estado !== "descartada" && s.estado !== "agendada" ? boton("Descartar", "sol-estado", `data-id="${s.id}" data-v="descartada"`) : ""}
         ${pac ? boton("Ver paciente", "ver-paciente", `data-id="${pac.id}"`) : ""}
@@ -104,11 +108,33 @@ window.SomaGestion = (() => {
     </article>`;
   }
 
+  // Reserva hecha desde el chat que Paola aún no confirma: ocupa el horario en la página hasta que se agenda o se descarta
+  function tarjetaReserva(s, { conFecha = false } = {}) {
+    return `<article class="g-cita reserva">
+      <div class="g-cita-hora"><b>${fHora(s.inicio)}</b>${conFecha ? `<span>${fCorta(s.inicio)}</span>` : ""}</div>
+      <div class="g-cita-info">
+        <b>${esc(s.nombre)}</b>
+        <span>${esc(s.zona)} · Cel. ${esc(s.telefono)}</span>
+        <span class="g-estado g-por-confirmar">Por confirmar · reservó en la página</span>
+      </div>
+      <div class="g-cita-acc">
+        ${boton("Confirmar cita", "agendar-sol", `data-id="${s.id}"`, "btn-oscuro")}
+        <a class="btn btn-suave btn-mini" href="${esc(waUrl(s.telefono, saludoSolicitud(s)))}" target="_blank" rel="noopener">Escribir por WhatsApp</a>
+        ${boton("Descartar", "sol-estado", `data-id="${s.id}" data-v="descartada"`)}
+      </div>
+    </article>`;
+  }
+  const mezclar = (citas, reservas, opciones = {}) => [
+    ...citas.map(c => [c.inicio, tarjetaCita(c, opciones)]), ...reservas.map(r => [r.inicio, tarjetaReserva(r, opciones)])
+  ].sort((a, b) => a[0].localeCompare(b[0])).map(x => x[1]).join("");
+
   /* ---------- Vistas ---------- */
   function vResumen() {
     const h = hoy(), fin7 = sumarDias(h, 7), mes = h.slice(0, 7);
     const deHoy = G.citas.filter(c => diaLocal(c.inicio) === h && c.estado !== "cancelada");
     const proximas = G.citas.filter(c => { const d = diaLocal(c.inicio); return d > h && d <= fin7 && pendiente(c); });
+    const reservas = G.solicitudes.filter(reservaPendiente);
+    const resHoy = reservas.filter(s => diaLocal(s.inicio) === h), resProx = reservas.filter(s => { const d = diaLocal(s.inicio); return d > h && d <= fin7; });
     const ingresos = G.citas.filter(c => c.estado === "realizada" && c.pagado && diaLocal(c.inicio).startsWith(mes)).reduce((s, c) => s + total(c), 0);
     const porCobrar = G.citas.filter(c => c.estado === "realizada" && !c.pagado).reduce((s, c) => s + total(c), 0);
     const sinConf = l => l.filter(c => c.estado === "programada").length;
@@ -121,21 +147,21 @@ window.SomaGestion = (() => {
         <div class="g-acciones">${boton("+ Nueva cita", "nueva-cita", "", "btn-oscuro")}${boton("+ Nuevo paciente", "nuevo-paciente")}</div></div>
       <div class="g-kpis">
         ${kpi(deHoy.length, conAviso(sinHoy, deHoy.length === 1 ? "cita hoy" : "citas hoy"), "agenda", sinHoy > 0)}
-        ${kpi(proximas.length, conAviso(sinProx, "próximos 7 días"), "agenda", sinProx > 0)}
+        ${kpi(proximas.length, conAviso(sinProx, "próximos 7 días") + (resProx.length ? ` · ${resProx.length} por confirmar` : ""), "agenda", sinProx > 0 || resProx.length > 0)}
         ${kpi(sols.length, sols.length === 1 ? "solicitud nueva" : "solicitudes nuevas", "solicitudes", sols.length > 0)}
         ${kpi(fmt(ingresos), "cobrado en " + nombreMes(), "pacientes")}
         ${kpi(fmt(porCobrar), "por cobrar", "pacientes", porCobrar > 0)}
         ${kpi(G.pacientes.filter(p => p.activo !== false).length, "pacientes activos", "pacientes")}
       </div>
       <section class="g-bloque"><h2>Hoy</h2>
-        ${deHoy.length ? `<div class="g-lista">${deHoy.sort((a, b) => a.inicio.localeCompare(b.inicio)).map(c => tarjetaCita(c)).join("")}</div>`
+        ${deHoy.length || resHoy.length ? `<div class="g-lista">${mezclar(deHoy, resHoy)}</div>`
                        : `<div class="g-vacio">No tienes citas para hoy.${boton("+ Agendar", "nueva-cita")}</div>`}
       </section>
       <section class="g-bloque"><h2>Solicitudes nuevas ${sols.length > 3 ? `<button type="button" class="g-enlace g-ver" data-g-acc="ir" data-v="solicitudes">Ver todas (${sols.length})</button>` : ""}</h2>
         ${sols.length ? `<div class="g-lista">${sols.slice(0, 3).map(tarjetaSolicitud).join("")}</div>` : `<div class="g-vacio">Cuando alguien pida una cita desde el chat de la página, aparecerá aquí.</div>`}
       </section>
       <section class="g-bloque"><h2>Próximos 7 días</h2>
-        ${proximas.length ? `<div class="g-lista">${proximas.sort((a, b) => a.inicio.localeCompare(b.inicio)).map(c => tarjetaCita(c, { conFecha: true })).join("")}</div>`
+        ${proximas.length || resProx.length ? `<div class="g-lista">${mezclar(proximas, resProx, { conFecha: true })}</div>`
                           : `<div class="g-vacio">Sin citas programadas para los próximos días.</div>`}
       </section>`;
   }
@@ -152,8 +178,9 @@ window.SomaGestion = (() => {
     const lunes = sumarDias(lunesDe(hoy()), vista.semana * 7), dias = [...Array(7)].map((_, i) => sumarDias(lunes, i));
     const enSemana = G.citas.filter(c => { const d = diaLocal(c.inicio); return d >= dias[0] && d <= dias[6] && (vista.verCanceladas || c.estado !== "cancelada"); });
     const esperado = enSemana.filter(c => c.estado !== "cancelada" && c.estado !== "no_asistio").reduce((s, c) => s + total(c), 0);
-    return `<div class="g-cab"><div><h1>Agenda</h1><p>${enSemana.length} ${enSemana.length === 1 ? "cita" : "citas"} esta semana · ${fmt(esperado)}</p></div>
-        <div class="g-acciones">${boton("+ Nueva cita", "nueva-cita", "", "btn-oscuro")}</div></div>
+    const resSemana = G.solicitudes.filter(s => reservaPendiente(s) && diaLocal(s.inicio) >= dias[0] && diaLocal(s.inicio) <= dias[6]);
+    return `<div class="g-cab"><div><h1>Agenda</h1><p>${enSemana.length} ${enSemana.length === 1 ? "cita" : "citas"} esta semana · ${fmt(esperado)}${resSemana.length ? ` · <b>${resSemana.length} por confirmar</b>` : ""}</p></div>
+        <div class="g-acciones">${boton("+ Nueva cita", "nueva-cita", "", "btn-oscuro")}${boton("Horario de citas", "ir", 'data-v="a-horario"')}</div></div>
       <div class="g-filtros g-semana">
         <button type="button" class="g-chip" data-g-acc="semana" data-v="-1" aria-label="Semana anterior">‹</button>
         <b>${fCorta(dias[0])} – ${fCorta(dias[6])}</b>
@@ -161,9 +188,9 @@ window.SomaGestion = (() => {
         ${vista.semana !== 0 ? `<button type="button" class="g-chip" data-g-acc="semana" data-v="0">Esta semana</button>` : ""}
         <button type="button" class="g-chip" data-g-acc="ver-canceladas" aria-pressed="${vista.verCanceladas}">Mostrar canceladas</button>
       </div>
-      ${dias.map(d => { const cs = enSemana.filter(c => diaLocal(c.inicio) === d).sort((a, b) => a.inicio.localeCompare(b.inicio));
+      ${dias.map(d => { const cs = enSemana.filter(c => diaLocal(c.inicio) === d), rs = resSemana.filter(s => diaLocal(s.inicio) === d);
         return `<section class="g-dia"><h3>${fDia(d)}${d === hoy() ? '<span class="g-hoy">Hoy</span>' : ""}</h3>
-          ${cs.length ? `<div class="g-lista">${cs.map(c => tarjetaCita(c)).join("")}</div>` : `<p class="g-sin">Sin citas.</p>`}</section>`; }).join("")}`;
+          ${cs.length || rs.length ? `<div class="g-lista">${mezclar(cs, rs)}</div>` : `<p class="g-sin">Sin citas.</p>`}</section>`; }).join("")}`;
   }
 
   function listaPacientes() {
@@ -302,7 +329,7 @@ window.SomaGestion = (() => {
         accion: async () => { await D.crmBorrar("pacientes", p.id); vista.pacienteId = null; await refrescar(); ctx.toast("Paciente eliminado."); } } } : {});
   }
 
-  function formCita(c = {}, { pacienteId, alGuardar } = {}) {
+  function formCita(c = {}, { pacienteId, alGuardar, solicitudId } = {}) {
     const ct = contenido();
     if (!G.pacientes.length && !c.id) { ctx.toast("Primero crea el paciente."); return formPaciente({}, g => formCita({}, { pacienteId: g.id })); }
     const pid = c.paciente_id || pacienteId || "";
@@ -345,6 +372,10 @@ window.SomaGestion = (() => {
         const ini = new Date(fila.inicio).getTime(), fin = ini + fila.duracion_min * 60000;
         const cruce = G.citas.find(x => x.id !== c.id && x.estado !== "cancelada" && x.estado !== "no_asistio" &&
           new Date(x.inicio).getTime() < fin && new Date(x.inicio).getTime() + (x.duracion_min || 60) * 60000 > ini);
+        const durRes = (+contenido().agenda?.duracionMin || 60) * 60000;
+        const cruceRes = !cruce && G.solicitudes.find(x => x.id !== solicitudId && reservaPendiente(x) &&
+          new Date(x.inicio).getTime() < fin && new Date(x.inicio).getTime() + durRes > ini);
+        if (cruceRes && !confirm(`Se cruza con la reserva por confirmar de ${cruceRes.nombre} (${fHora(cruceRes.inicio)}). ¿Guardar de todos modos?`)) throw new Error("No se guardó la cita.");
         if (cruce && !confirm(`Se cruza con la cita de ${paciente(cruce.paciente_id)?.nombre || "otro paciente"} (${fHora(cruce.inicio)}). ¿Guardar de todos modos?`)) throw new Error("No se guardó la cita.");
         await D.crmGuardar("citas", fila);
         if (alGuardar) await alGuardar(fila);
@@ -361,13 +392,13 @@ window.SomaGestion = (() => {
       if (p.zona && !$f("zona").value) { $f("zona").value = p.zona; $f("zona").dispatchEvent(new Event("change")); }
       if (p.direccion && !$f("direccion").value) $f("direccion").value = p.direccion;
     });
-    form.querySelector(".g-nuevo-pac").onclick = () => { document.getElementById("g-dialogo").close(); formPaciente({}, g => formCita({ ...c, paciente_id: g.id }, { alGuardar })); };
+    form.querySelector(".g-nuevo-pac").onclick = () => { document.getElementById("g-dialogo").close(); formPaciente({}, g => formCita({ ...c, paciente_id: g.id }, { alGuardar, solicitudId })); };
   }
 
   async function agendarSolicitud(s) {
     const existente = G.pacientes.find(p => p.telefono && waNum(p.telefono) === waNum(s.telefono));
     // La solicitud pasa a «Agendada» solo cuando la cita queda guardada; si se cancela, sigue pendiente
-    const seguir = pac => formCita({ zona: s.zona }, { pacienteId: pac.id,
+    const seguir = pac => formCita({ zona: s.zona, ...(s.inicio ? { inicio: s.inicio, duracion_min: +contenido().agenda?.duracionMin || 60 } : {}) }, { pacienteId: pac.id, solicitudId: s.id,
       alGuardar: () => D.crmGuardar("solicitudes", { id: s.id, estado: "agendada", paciente_id: pac.id }) });
     if (existente && confirm(`${existente.nombre} ya está en tu cartera con ese celular. ¿Agendar para esa persona?`)) return seguir(existente);
     // Si eligió no usar el paciente existente, no se vuelve a preguntar por el celular repetido
@@ -402,7 +433,11 @@ window.SomaGestion = (() => {
         case "estado": await D.crmGuardar("citas", { id, estado: v }); await refrescar(); return ctx.toast(v === "realizada" ? "Cita marcada como realizada." : "Cita confirmada.");
         case "pagar": await D.crmGuardar("citas", { id, pagado: true }); await refrescar(); return ctx.toast("Pago registrado. Puedes anotar el medio de pago en «Editar».");
         case "agendar-sol": return agendarSolicitud(G.solicitudes.find(s => s.id === id));
-        case "sol-estado": await D.crmGuardar("solicitudes", { id, estado: v }); await refrescar(); return ctx.toast(v === "descartada" ? "Solicitud descartada." : "Solicitud marcada como contactada.");
+        case "sol-estado": {
+          const sol = G.solicitudes.find(x => x.id === id);
+          if (v === "descartada" && sol?.inicio && !confirm(`¿Descartar la reserva de ${sol.nombre}? El horario vuelve a quedar libre en la página.`)) return;
+        }
+          await D.crmGuardar("solicitudes", { id, estado: v }); await refrescar(); return ctx.toast(v === "descartada" ? "Solicitud descartada." : "Solicitud marcada como contactada.");
         case "filtro-sol": vista.filtroSol = v; return render();
         case "filtro-pac": vista.filtroPac = v; return render();
         case "semana": vista.semana = v === "0" ? 0 : vista.semana + Number(v); return render();

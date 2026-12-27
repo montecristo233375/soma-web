@@ -106,6 +106,25 @@ window.SOMA_BASE = {
     franjas: ["Mañana", "Tarde", "Lo antes posible"]
   },
 
+  // Horarios para reservar desde el chat (mejora 1). La base valida duracionMin y desplazamientoMin al reservar.
+  agenda: {
+    activa: true,             // si se apaga, el chat vuelve a preguntar solo la franja (Mañana / Tarde…)
+    duracionMin: 60,          // duración de cada sesión
+    desplazamientoMin: 30,    // tiempo entre visitas para trasladarse
+    anticipacionHoras: 12,    // con cuánta anticipación mínima se puede reservar
+    diasVista: 7,             // cuántos días hacia adelante se muestran
+    semana: [                 // dia: 1 = lunes … 7 = domingo; descanso opcional
+      { dia: 1, abre: true,  desde: "06:00", hasta: "18:00", descansoDesde: "", descansoHasta: "" },
+      { dia: 2, abre: true,  desde: "06:00", hasta: "18:00", descansoDesde: "", descansoHasta: "" },
+      { dia: 3, abre: true,  desde: "06:00", hasta: "18:00", descansoDesde: "", descansoHasta: "" },
+      { dia: 4, abre: true,  desde: "06:00", hasta: "18:00", descansoDesde: "", descansoHasta: "" },
+      { dia: 5, abre: true,  desde: "06:00", hasta: "18:00", descansoDesde: "", descansoHasta: "" },
+      { dia: 6, abre: true,  desde: "06:00", hasta: "18:00", descansoDesde: "", descansoHasta: "" },
+      { dia: 7, abre: false, desde: "08:00", hasta: "12:00", descansoDesde: "", descansoHasta: "" }
+    ],
+    bloqueos: []              // días sin atención: { desde: "AAAA-MM-DD", hasta: "AAAA-MM-DD", motivo }
+  },
+
   resenas: [],   // Solo reseñas reales, con permiso: { nombre, texto, detalle }
 
   faq: [

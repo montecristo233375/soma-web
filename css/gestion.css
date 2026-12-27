@@ -134,3 +134,13 @@ input[type=number],input[type=date],input[type=time],input[type=search]{width:10
   .principal .tarjeta-cab{flex-wrap:wrap}
   .principal .tarjeta-cab h2{flex-basis:100%;white-space:normal}
 }
+
+/* Horario de citas (Ajustes) */
+.fila-4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:10px}
+.fila-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.dia-horario.apagado{opacity:.75}
+@media (max-width:640px){.fila-4{grid-template-columns:repeat(2,minmax(0,1fr))}.fila-3{grid-template-columns:minmax(0,1fr)}}
+
+/* Reserva del chat por confirmar (mejora 1) */
+.g-cita.reserva{background:transparent;border:1.5px dashed var(--taupe)}
+.g-por-confirmar{background:var(--blush);color:var(--carbon)}
